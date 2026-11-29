@@ -8,7 +8,7 @@ const millisecondsPerHour = 60 * 60 * 1000;
 
 const reconcileKnowledgeBaseCrawlSchedules = async () => {
   const enabledSources = await KnowledgeSource.find({ enabled: true })
-    .select("_id crawl.cadenceHours")
+    .select("_id crawl.cadenceHours lastCrawl.completedAt")
     .lean();
 
   const desiredSchedulerIds = new Set<string>();
@@ -37,19 +37,28 @@ const reconcileKnowledgeBaseCrawlSchedules = async () => {
       existingScheduler.name === knowledgeBaseCrawlJobName &&
       existingScheduler.template?.data?.sourceId === sourceId;
 
-    if (schedulerIsCurrent) {
-      continue;
+    if (!schedulerIsCurrent) {
+      await knowledgeBaseCrawlQueue.upsertJobScheduler(
+        schedulerId,
+        { every: intervalMs },
+        {
+          name: knowledgeBaseCrawlJobName,
+          data: { sourceId },
+        },
+      );
+      upsertedSchedules += 1;
     }
 
-    await knowledgeBaseCrawlQueue.upsertJobScheduler(
-      schedulerId,
-      { every: intervalMs },
-      {
-        name: knowledgeBaseCrawlJobName,
-        data: { sourceId },
-      },
-    );
-    upsertedSchedules += 1;
+    if (!source.lastCrawl?.completedAt) {
+      await knowledgeBaseCrawlQueue.add(
+        knowledgeBaseCrawlJobName,
+        { sourceId },
+        {
+          jobId: `knowledgeBaseCrawl-initial-${sourceId}`,
+          removeOnComplete: true,
+        },
+      );
+    }
   }
 
   let removedSchedules = 0;
