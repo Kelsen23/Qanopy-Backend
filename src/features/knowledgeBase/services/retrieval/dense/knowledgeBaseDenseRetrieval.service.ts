@@ -5,6 +5,8 @@ import type {
   KnowledgeBaseRetrievalCandidate,
 } from "../retrieval.types.js";
 
+import { KnowledgeBaseIndexUnavailableError } from "../knowledgeBaseSearch.error.js";
+
 import llmGateway from "../../../../../infrastructure/llmGateway/services/llmGateway.service.js";
 import { getKnowledgeBaseDenseIndex } from "./knowledgeBaseDenseCorpus.service.js";
 import { knowledgeBaseDenseRepresentationVersion } from "../../indexing/knowledgeBaseDenseEmbedding.service.js";
@@ -13,11 +15,13 @@ import { getLlmFeatureRoute } from "../../../../../infrastructure/llmGateway/llm
 
 import KnowledgeChunk from "../../../models/knowledgeChunk.model.js";
 import KnowledgeDocument from "../../../models/knowledgeDocument.model.js";
+import KnowledgeSource from "../../../models/knowledgeSource.model.js";
 
 type KnowledgeBaseChunkCandidateRecord = {
   _id: Types.ObjectId;
   documentId: Types.ObjectId;
   revisionId: Types.ObjectId;
+  sourceId: Types.ObjectId;
   text: string;
   headingPath: string[];
   contentType: KnowledgeBaseRetrievalCandidate["contentType"];
@@ -31,16 +35,55 @@ type KnowledgeBaseChunkCandidateRecord = {
 
 type ActiveDocumentRecord = {
   _id: Types.ObjectId;
+  sourceId: Types.ObjectId;
   activeRevisionId: Types.ObjectId;
+};
+
+type EnabledSourceRecord = {
+  _id: Types.ObjectId;
 };
 
 const knowledgeBaseDenseRetrievalVersion = "dense-hnsw-v1";
 const candidateOversampleFactor = 5;
 const minimumCandidateLimit = 101;
 
+const matchesRetrievalFilters = (
+  candidate: KnowledgeBaseChunkCandidateRecord,
+  filters: KnowledgeBaseDenseRetrievalInput["filters"],
+) => {
+  if (!filters) return true;
+
+  if (
+    filters.sourceType &&
+    filters.sourceType !== "BOTH" &&
+    candidate.sourceType !== filters.sourceType
+  ) {
+    return false;
+  }
+
+  if (
+    filters.technology &&
+    candidate.technology?.trim().toLowerCase() !==
+      filters.technology.trim().toLowerCase()
+  ) {
+    return false;
+  }
+
+  if (
+    filters.version &&
+    (candidate.versions ?? []).length > 0 &&
+    !candidate.versions.includes(filters.version)
+  ) {
+    return false;
+  }
+
+  return true;
+};
+
 const findKnowledgeBaseDenseCandidates = async ({
   query,
   limit,
+  filters,
 }: KnowledgeBaseDenseRetrievalInput): Promise<
   KnowledgeBaseRetrievalCandidate[]
 > => {
@@ -57,7 +100,25 @@ const findKnowledgeBaseDenseCandidates = async ({
   const configuredModel = getLlmFeatureRoute("embeddings").primary.model;
   const index = await getKnowledgeBaseDenseIndex(configuredModel);
 
-  if (!index) return [];
+  if (!index) {
+    const enabledSources = await KnowledgeSource.find({ enabled: true })
+      .select("_id")
+      .lean<EnabledSourceRecord[]>();
+    const enabledSourceIds = enabledSources.map(({ _id }) => _id);
+    const activeDocument = enabledSourceIds.length
+      ? await KnowledgeDocument.exists({
+          sourceId: { $in: enabledSourceIds },
+          status: "ACTIVE",
+          activeRevisionId: { $exists: true, $ne: null },
+        })
+      : null;
+
+    if (activeDocument) {
+      throw new KnowledgeBaseIndexUnavailableError();
+    }
+
+    return [];
+  }
 
   const embedding = await llmGateway.embed({
     input: query,
@@ -87,21 +148,34 @@ const findKnowledgeBaseDenseCandidates = async ({
     _id: { $in: matches.map(({ id }) => new Types.ObjectId(id)) },
   })
     .select(
-      "_id documentId revisionId text headingPath contentType canonicalUrl title publisher sourceType technology versions",
+      "_id documentId revisionId sourceId text headingPath contentType canonicalUrl title publisher sourceType technology versions",
     )
     .lean<KnowledgeBaseChunkCandidateRecord[]>();
+
   const chunkById = new Map(chunks.map((chunk) => [String(chunk._id), chunk]));
+
   const documents = await KnowledgeDocument.find({
     _id: { $in: chunks.map(({ documentId }) => documentId) },
     status: "ACTIVE",
   })
-    .select("_id activeRevisionId")
+    .select("_id sourceId activeRevisionId")
     .lean<ActiveDocumentRecord[]>();
+
   const activeRevisionByDocumentId = new Map(
     documents.map((document) => [
       String(document._id),
       String(document.activeRevisionId),
     ]),
+  );
+
+  const enabledSources = await KnowledgeSource.find({
+    _id: { $in: documents.map(({ sourceId }) => sourceId) },
+    enabled: true,
+  })
+    .select("_id")
+    .lean<EnabledSourceRecord[]>();
+  const enabledSourceIds = new Set(
+    enabledSources.map(({ _id }) => String(_id)),
   );
 
   return matches
@@ -115,7 +189,9 @@ const findKnowledgeBaseDenseCandidates = async ({
         !chunk ||
         String(chunk.documentId) !== payload.documentId ||
         String(chunk.revisionId) !== payload.revisionId ||
-        activeRevisionId !== payload.revisionId
+        activeRevisionId !== payload.revisionId ||
+        !enabledSourceIds.has(String(chunk.sourceId)) ||
+        !matchesRetrievalFilters(chunk, filters)
       ) {
         return [];
       }
