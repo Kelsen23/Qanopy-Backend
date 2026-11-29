@@ -1,0 +1,30 @@
+import type { KnowledgeBaseContentBlock } from "../../knowledgeBaseIndex.type.js";
+
+type KnowledgeBaseDenseRetrievalInput = {
+  query: string;
+  limit: number;
+};
+
+type KnowledgeBaseRetrievalCandidate = {
+  chunkId: string;
+  documentId: string;
+  revisionId: string;
+  text: string;
+  headingPath: string[];
+  contentType: KnowledgeBaseContentBlock["type"];
+  canonicalUrl: string;
+  title: string;
+  publisher: string;
+  sourceType: "OFFICIAL_DOCS" | "THIRD_PARTY";
+  technology?: string;
+  versions: string[];
+  score: number;
+  retrievalVersion: string;
+  model: string;
+  representationVersion: string;
+};
+
+export type {
+  KnowledgeBaseDenseRetrievalInput,
+  KnowledgeBaseRetrievalCandidate,
+};
