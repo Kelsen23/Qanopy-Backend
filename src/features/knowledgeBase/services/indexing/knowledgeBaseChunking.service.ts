@@ -99,18 +99,6 @@ const fitEmbeddingPrefix = (
   return tokenizer.decode(tokens.slice(-(targetTokens - 1)));
 };
 
-const findPreferredBoundary = (
-  text: string,
-  contentType: KnowledgeBaseContentBlock["type"],
-) => {
-  const boundary =
-    contentType === "CODE" || contentType === "TABLE" || contentType === "LIST"
-      ? text.lastIndexOf("\n")
-      : Math.max(text.lastIndexOf("\n\n"), text.lastIndexOf(". "));
-
-  return boundary >= text.length * 0.6 ? boundary : -1;
-};
-
 const createKnowledgeBaseChunks = ({
   title,
   content,
@@ -135,15 +123,6 @@ const createKnowledgeBaseChunks = ({
     while (start < bodyTokens.length) {
       let end = Math.min(start + contentBudget, bodyTokens.length);
       let text = tokenizer.decode(bodyTokens.slice(start, end));
-
-      if (end < bodyTokens.length) {
-        const boundary = findPreferredBoundary(text, group.contentType);
-
-        if (boundary > 0) {
-          text = text.slice(0, boundary).trimEnd();
-          end = start + tokenizer.encode(text).length;
-        }
-      }
 
       while (
         text &&
