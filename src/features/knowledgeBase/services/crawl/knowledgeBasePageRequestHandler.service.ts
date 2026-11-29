@@ -1,4 +1,3 @@
-import { setTimeout as delay } from "node:timers/promises";
 import {
   CheerioCrawler,
   Configuration,
@@ -19,6 +18,7 @@ import {
 } from "./knowledgeBaseRevisionPersistence.service.js";
 
 import {
+  applyKnowledgeBaseCrawlRateLimit,
   getHeaderValue,
   safeDnsLookup,
 } from "../../utils/knowledgeBaseCrawlHttp.util.js";
@@ -33,8 +33,6 @@ type CrawlBudget = {
   admitted: number;
   seenUrls: Set<string>;
 };
-
-const requestsByOrigin = new Map<string, number>();
 
 const createKnowledgeBasePageCrawler = (
   source: KnowledgeBaseCrawlSource,
@@ -129,7 +127,6 @@ const prepareRequest = async (
   gotOptions: object,
 ) => {
   await assertPublicUrl(url, source);
-  await applyRateLimit(url, source.crawl.maxRequestsPerMinute);
 
   setRequestOptions(gotOptions, source);
 
@@ -145,6 +142,11 @@ const prepareRequest = async (
   if (!isAllowedByRobots(robotsByOrigin.get(origin), url, source)) {
     throw new Error(`robots.txt disallows or could not be checked for ${url}`);
   }
+
+  await applyKnowledgeBaseCrawlRateLimit(
+    url,
+    source.crawl.maxRequestsPerMinute,
+  );
 };
 
 const setRequestOptions = (
@@ -160,22 +162,6 @@ const setRequestOptions = (
     ...(requestOptions.headers as Record<string, string> | undefined),
     "user-agent": source.crawl.userAgent,
   };
-};
-
-const applyRateLimit = async (url: string, requestsPerMinute: number) => {
-  const origin = new URL(url).origin;
-  const requestIntervalMs = 60_000 / requestsPerMinute;
-  const previousRequestAt = requestsByOrigin.get(origin) ?? 0;
-  const waitMs = Math.max(
-    0,
-    previousRequestAt + requestIntervalMs - Date.now(),
-  );
-
-  if (waitMs > 0) {
-    await delay(waitMs);
-  }
-
-  requestsByOrigin.set(origin, Date.now());
 };
 
 const isAllowedByRobots = (

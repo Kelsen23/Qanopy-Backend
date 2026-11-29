@@ -1,8 +1,10 @@
 import { lookup as nodeLookup } from "node:dns";
+import { setTimeout as delay } from "node:timers/promises";
 import type { LookupFunction } from "node:net";
 import { GotScrapingHttpClient } from "crawlee";
 
 import type { KnowledgeBaseCrawlSource } from "../knowledgeBaseCrawl.type.js";
+
 import {
   assertPublicUrl,
   isHostAllowed,
@@ -13,6 +15,23 @@ import {
 type UrlScope = "PATH" | "HOST" | "ANY";
 
 const httpClient = new GotScrapingHttpClient();
+const nextRequestAtByOrigin = new Map<string, number>();
+
+const applyKnowledgeBaseCrawlRateLimit = async (
+  rawUrl: string,
+  requestsPerMinute: number,
+) => {
+  const origin = new URL(rawUrl).origin;
+  const requestIntervalMs = 60_000 / requestsPerMinute;
+  const now = Date.now();
+  const scheduledAt = Math.max(now, nextRequestAtByOrigin.get(origin) ?? now);
+
+  nextRequestAtByOrigin.set(origin, scheduledAt + requestIntervalMs);
+
+  if (scheduledAt > now) {
+    await delay(scheduledAt - now);
+  }
+};
 
 const safeDnsLookup: LookupFunction = (hostname, options, callback) => {
   nodeLookup(hostname, options, (error, address, family) => {
@@ -66,6 +85,11 @@ const fetchBoundedText = async (
   let url = await validateScopedUrl(rawUrl, source, scope);
 
   for (let redirectCount = 0; redirectCount <= 5; redirectCount += 1) {
+    await applyKnowledgeBaseCrawlRateLimit(
+      url.toString(),
+      source.crawl.maxRequestsPerMinute,
+    );
+
     const remainingMs = deadlineAt - Date.now();
 
     if (remainingMs <= 0) {
@@ -119,4 +143,9 @@ const isRedirect = (statusCode: number) =>
 const getHeaderValue = (value: string | string[] | undefined) =>
   Array.isArray(value) ? value[0] : value;
 
-export { fetchBoundedText, getHeaderValue, safeDnsLookup };
+export {
+  applyKnowledgeBaseCrawlRateLimit,
+  fetchBoundedText,
+  getHeaderValue,
+  safeDnsLookup,
+};
