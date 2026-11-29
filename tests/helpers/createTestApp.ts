@@ -2,6 +2,7 @@ type CreateTestAppOptions = {
   includeAuthRoutes?: boolean;
   includeUserRoutes?: boolean;
   includeQuestionRoutes?: boolean;
+  includeAiAnswerRoutes?: boolean;
   includeModerationRoutes?: boolean;
 };
 
@@ -9,6 +10,7 @@ export const createTestApp = async ({
   includeAuthRoutes = true,
   includeUserRoutes = true,
   includeQuestionRoutes = true,
+  includeAiAnswerRoutes = true,
   includeModerationRoutes = true,
 }: CreateTestAppOptions = {}) => {
   const { default: createApp } = await import("../../src/app.js");
@@ -16,6 +18,7 @@ export const createTestApp = async ({
     includeAuthRoutes,
     includeUserRoutes,
     includeQuestionRoutes,
+    includeAiAnswerRoutes,
     includeModerationRoutes,
   });
 
@@ -40,6 +43,7 @@ export const createAuthTestApp = async () =>
   createTestApp({
     includeUserRoutes: false,
     includeQuestionRoutes: false,
+    includeAiAnswerRoutes: false,
     includeModerationRoutes: false,
   });
 
@@ -47,6 +51,7 @@ export const createUserTestApp = async () =>
   createTestApp({
     includeAuthRoutes: false,
     includeQuestionRoutes: false,
+    includeAiAnswerRoutes: false,
     includeModerationRoutes: false,
   });
 
@@ -54,6 +59,7 @@ export const createQuestionTestApp = async () =>
   createTestApp({
     includeAuthRoutes: false,
     includeUserRoutes: false,
+    includeAiAnswerRoutes: true,
     includeModerationRoutes: false,
   });
 
@@ -62,4 +68,5 @@ export const createModerationTestApp = async () =>
     includeAuthRoutes: false,
     includeUserRoutes: false,
     includeQuestionRoutes: false,
+    includeAiAnswerRoutes: false,
   });

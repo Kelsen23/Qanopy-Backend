@@ -1,5 +1,5 @@
-import type { LLMMetadata } from "../../src/services/llmGateway/llmGateway.types.js";
-import type { WebSearchAdapterResult } from "../../src/validations/question/aiAnswer/webSearch.schema.js";
+import type { LLMMetadata } from "../../src/infrastructure/llmGateway/services/llmGateway.types.js";
+import type { WebSearchAdapterResult } from "../../src/features/aiAnswer/validations/webSearch.schema.js";
 
 import type {
   WebSearchEvalCase,

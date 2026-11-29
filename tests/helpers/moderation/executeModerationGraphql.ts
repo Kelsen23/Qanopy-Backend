@@ -3,13 +3,13 @@ import { mergeResolvers } from "@graphql-tools/merge";
 import { mergeTypeDefs } from "@graphql-tools/merge";
 import type { GraphQLFormattedError } from "graphql";
 
-import rootTypeDefs from "../../../src/graphql/typeDefs/root.typeDefs.js";
-import scalarsTypeDefs from "../../../src/graphql/typeDefs/common/scalars.typeDefs.js";
-import userTypeDefs from "../../../src/graphql/typeDefs/user.typeDefs.js";
-import moderationTypeDefs from "../../../src/graphql/typeDefs/moderation.typeDefs.js";
+import rootTypeDefs from "../../../src/api/graphql/typeDefs/root.typeDefs.js";
+import scalarsTypeDefs from "../../../src/api/graphql/typeDefs/common/scalars.typeDefs.js";
+import userTypeDefs from "../../../src/features/user/api/graphql/typeDefs/user.typeDefs.js";
+import moderationTypeDefs from "../../../src/features/moderation/api/graphql/typeDefs/moderation.typeDefs.js";
 
-import commonScalarsResolver from "../../../src/graphql/resolvers/common/scalars.resolver.js";
-import moderationResolver from "../../../src/graphql/resolvers/moderation.resolver.js";
+import commonScalarsResolver from "../../../src/api/graphql/resolvers/common/scalars.resolver.js";
+import moderationResolver from "../../../src/features/moderation/api/graphql/resolvers/moderation.resolver.js";
 
 const typeDefs = mergeTypeDefs([
   rootTypeDefs,

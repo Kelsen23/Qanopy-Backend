@@ -11,23 +11,23 @@ import type {
   RerankerCorpusSource,
   RetrievalInput,
   SparseCorpusSource,
-} from "../../src/services/question/similarQuestions/retrieval/retrieval.types.js";
+} from "../../src/features/question/services/similarQuestions/retrieval/retrieval.types.js";
 
-import findDenseQuestionCandidates from "../../src/services/question/similarQuestions/similarQuestionsSearch.service.js";
-import findColbertQuestionCandidates from "../../src/services/question/similarQuestions/retrieval/colbert/colbertRetrieval.service.js";
-import findHybridQuestionCandidates from "../../src/services/question/similarQuestions/retrieval/hybrid/hybridRetrieval.service.js";
-import findDenseSpladeBm25QuestionCandidates from "../../src/services/question/similarQuestions/retrieval/hybrid/denseSpladeBm25Retrieval.service.js";
-import findDenseSpladeQuestionCandidates from "../../src/services/question/similarQuestions/retrieval/hybrid/denseSpladeRetrieval.service.js";
+import findDenseQuestionCandidates from "../../src/features/question/services/similarQuestions/similarQuestionsSearch.service.js";
+import findColbertQuestionCandidates from "../../src/features/question/services/similarQuestions/retrieval/colbert/colbertRetrieval.service.js";
+import findHybridQuestionCandidates from "../../src/features/question/services/similarQuestions/retrieval/hybrid/hybridRetrieval.service.js";
+import findDenseSpladeBm25QuestionCandidates from "../../src/features/question/services/similarQuestions/retrieval/hybrid/denseSpladeBm25Retrieval.service.js";
+import findDenseSpladeQuestionCandidates from "../../src/features/question/services/similarQuestions/retrieval/hybrid/denseSpladeRetrieval.service.js";
 import {
   findDenseBm25ExpansionQuestionCandidates,
   findDenseSpladeExpansionQuestionCandidates,
-} from "../../src/services/question/similarQuestions/retrieval/hybrid/densePrimaryExpansionRetrieval.service.js";
-import findDenseRerankerQuestionCandidates from "../../src/services/question/similarQuestions/retrieval/reranker/denseRerankerRetrieval.service.js";
-import findSpladeQuestionCandidates from "../../src/services/question/similarQuestions/retrieval/splade/spladeRetrieval.service.js";
+} from "../../src/features/question/services/similarQuestions/retrieval/hybrid/densePrimaryExpansionRetrieval.service.js";
+import findDenseRerankerQuestionCandidates from "../../src/features/question/services/similarQuestions/retrieval/reranker/denseRerankerRetrieval.service.js";
+import findSpladeQuestionCandidates from "../../src/features/question/services/similarQuestions/retrieval/splade/spladeRetrieval.service.js";
 
-import { closeColbertEmbeddingWorker } from "../../src/services/question/embedding/colbert/colbertEmbeddingWorker.service.js";
-import { closeRerankerWorker } from "../../src/services/question/embedding/reranker/rerankerWorker.service.js";
-import { closeSparseEmbeddingWorker } from "../../src/services/question/embedding/sparse/sparseEmbeddingWorker.service.js";
+import { closeColbertEmbeddingWorker } from "../../src/features/question/services/embedding/colbert/colbertEmbeddingWorker.service.js";
+import { closeRerankerWorker } from "../../src/features/question/services/embedding/reranker/rerankerWorker.service.js";
+import { closeSparseEmbeddingWorker } from "../../src/features/question/services/embedding/sparse/sparseEmbeddingWorker.service.js";
 
 import { loadRetrievalCorpus, loadRetrievalEvalDataset } from "./load.js";
 import {

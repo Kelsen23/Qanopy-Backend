@@ -4,12 +4,12 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { performance } from "node:perf_hooks";
 import { fileURLToPath } from "node:url";
 
-import { executeWebSearch } from "../../src/services/question/ai/answer/tools/webSearch/webSearch.service.js";
+import { executeWebSearch } from "../../src/features/aiAnswer/services/answer/tools/webSearch/webSearch.service.js";
 import {
   redisCacheClient,
   redisMessagingClientConnection,
-} from "../../src/config/redis.config.js";
-import { webSearchEvalJudgeEnvSchema } from "../../src/validations/config/llmGateway.schema.js";
+} from "../../src/infrastructure/redis/redis.config.js";
+import { webSearchEvalJudgeEnvSchema } from "../../src/infrastructure/llmGateway/validations/llmGateway.schema.js";
 
 import { judgeWebSearchBatch } from "./judge.js";
 import { loadWebSearchEvalCases } from "./load.js";

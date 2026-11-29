@@ -3,7 +3,7 @@ import z from "zod";
 import {
   webSearchEvidenceSchema,
   webSearchToolInputSchema,
-} from "../../src/validations/question/aiAnswer/webSearch.schema.js";
+} from "../../src/features/aiAnswer/validations/webSearch.schema.js";
 
 const uniqueStringArray = (name: string) =>
   z

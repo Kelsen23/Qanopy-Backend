@@ -3,9 +3,9 @@ import { execFileSync } from "node:child_process";
 import { performance } from "node:perf_hooks";
 import { fileURLToPath } from "node:url";
 
-import { aiModerateContentWithMetadata } from "../../src/services/moderation/ai/aiModeration.service.js";
+import { aiModerateContentWithMetadata } from "../../src/features/moderation/services/ai/aiModeration.service.js";
 
-import { llmGatewayConfig } from "../../src/config/llmGateway.config.js";
+import { llmGatewayConfig } from "../../src/infrastructure/llmGateway/llmGateway.config.js";
 
 import { loadModerationEvalCases } from "./load.js";
 import {

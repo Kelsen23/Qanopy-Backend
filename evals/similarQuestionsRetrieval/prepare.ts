@@ -9,14 +9,14 @@ import type {
   MultiVectorCorpusSource,
   MultiVectorEmbeddingRecord,
   RerankerCorpusSource,
-} from "../../src/services/question/similarQuestions/retrieval/retrieval.types.js";
+} from "../../src/features/question/services/similarQuestions/retrieval/retrieval.types.js";
 import type { RetrievalCorpus } from "./schema.js";
 
-import generateEmbedding from "../../src/services/question/ai/generateEmbedding.service.js";
-import buildQuestionEmbeddingInput from "../../src/services/question/embedding/dense/questionEmbeddingText.service.js";
-import { generateSparseEmbedding } from "../../src/services/question/embedding/sparse/sparseEmbedding.service.js";
-import { generateColbertEmbedding } from "../../src/services/question/embedding/colbert/colbertEmbedding.service.js";
-import { buildDenseAnnIndex } from "../../src/services/question/similarQuestions/retrieval/dense/denseAnnIndex.service.js";
+import generateEmbedding from "../../src/features/question/services/ai/generateEmbedding.service.js";
+import buildQuestionEmbeddingInput from "../../src/features/question/services/embedding/dense/questionEmbeddingText.service.js";
+import { generateSparseEmbedding } from "../../src/features/question/services/embedding/sparse/sparseEmbedding.service.js";
+import { generateColbertEmbedding } from "../../src/features/question/services/embedding/colbert/colbertEmbedding.service.js";
+import { buildDenseAnnIndex } from "../../src/features/question/services/similarQuestions/retrieval/dense/denseAnnIndex.service.js";
 
 type EmbeddingGenerator = (text: string) => Promise<{
   embedding: number[];

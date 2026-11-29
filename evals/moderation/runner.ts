@@ -1,6 +1,6 @@
-import type { AiModerationResult } from "../../src/services/moderation/ai/aiModeration.service.js";
-import type { LLMMetadata } from "../../src/services/llmGateway/llmGateway.types.js";
-import { buildContentFields } from "../../src/services/moderation/ai/contentModeration.shared.js";
+import type { AiModerationResult } from "../../src/features/moderation/services/ai/aiModeration.service.js";
+import type { LLMMetadata } from "../../src/infrastructure/llmGateway/services/llmGateway.types.js";
+import { buildContentFields } from "../../src/features/moderation/services/ai/contentModeration.shared.js";
 
 import type { ModerationEvalCase } from "./schema.js";
 import { scoreModerationCase } from "./score.js";

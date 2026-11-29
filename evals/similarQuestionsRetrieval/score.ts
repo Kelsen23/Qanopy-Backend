@@ -1,4 +1,4 @@
-import type { RetrievalCandidate } from "../../src/services/question/similarQuestions/retrieval/retrieval.types.js";
+import type { RetrievalCandidate } from "../../src/features/question/services/similarQuestions/retrieval/retrieval.types.js";
 
 import type {
   RetrievalEvalCase,

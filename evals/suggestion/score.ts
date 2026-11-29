@@ -1,7 +1,7 @@
 import {
   questionSuggestionSchema,
   type QuestionSuggestionResult,
-} from "../../src/validations/question/suggestion.schema.js";
+} from "../../src/features/question/validations/suggestion.schema.js";
 
 import type {
   SuggestionEvalAssertions,

@@ -3,10 +3,10 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { performance } from "node:perf_hooks";
 import { fileURLToPath } from "node:url";
 
-import generateQuestionImprovementSuggestion from "../../src/services/question/ai/suggestion/questionImprovementSuggestion.service.js";
+import generateQuestionImprovementSuggestion from "../../src/features/question/services/ai/suggestion/questionImprovementSuggestion.service.js";
 
-import { llmGatewayConfig } from "../../src/config/llmGateway.config.js";
-import { suggestionEvalJudgeEnvSchema } from "../../src/validations/config/llmGateway.schema.js";
+import { llmGatewayConfig } from "../../src/infrastructure/llmGateway/llmGateway.config.js";
+import { suggestionEvalJudgeEnvSchema } from "../../src/infrastructure/llmGateway/validations/llmGateway.schema.js";
 
 import { loadSuggestionEvalCases } from "./load.js";
 import {

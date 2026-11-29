@@ -1,4 +1,4 @@
-import type { QuestionEligibilityGateResult } from "../../src/validations/question.schema.js";
+import type { QuestionEligibilityGateResult } from "../../src/features/question/validations/question.schema.js";
 
 import type { QuestionEligibilityEvalExpected } from "./schema.js";
 

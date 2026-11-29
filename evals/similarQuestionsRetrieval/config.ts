@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 
-import colbertConfig from "../../src/config/colbert.config.js";
-import rerankerConfig from "../../src/config/reranker.config.js";
+import colbertConfig from "../../src/infrastructure/retrieval/colbert/colbert.config.js";
+import rerankerConfig from "../../src/infrastructure/retrieval/reranker/reranker.config.js";
 
 import type { DatasetConfig, DatasetName } from "./runner.js";
 import { getRetrievalMetadata, type RetrievalName } from "./retrievals.js";

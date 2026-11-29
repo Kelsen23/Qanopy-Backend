@@ -1,7 +1,7 @@
 import type {
   RetrievalCandidate,
   RetrievalInput,
-} from "../../src/services/question/similarQuestions/retrieval/retrieval.types.js";
+} from "../../src/features/question/services/similarQuestions/retrieval/retrieval.types.js";
 import type { RetrievalCorpus, RetrievalEvalCase } from "./schema.js";
 import { scoreRetrievalCase, type RetrievalCaseScore } from "./score.js";
 

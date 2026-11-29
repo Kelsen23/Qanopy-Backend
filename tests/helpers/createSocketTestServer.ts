@@ -5,7 +5,7 @@ import type { AddressInfo } from "net";
 
 import type { Socket } from "socket.io";
 
-import initSocket, { io } from "../../src/sockets/index.js";
+import initSocket, { io } from "../../src/infrastructure/realtime/socketServer.js";
 
 const require = createRequire(import.meta.url);
 const { io: createSocketClient } = require(

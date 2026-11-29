@@ -3,12 +3,12 @@ import { mergeResolvers } from "@graphql-tools/merge";
 import { mergeTypeDefs } from "@graphql-tools/merge";
 import type { GraphQLFormattedError } from "graphql";
 
-import rootTypeDefs from "../../../src/graphql/typeDefs/root.typeDefs.js";
-import scalarsTypeDefs from "../../../src/graphql/typeDefs/common/scalars.typeDefs.js";
-import userTypeDefs from "../../../src/graphql/typeDefs/user.typeDefs.js";
+import rootTypeDefs from "../../../src/api/graphql/typeDefs/root.typeDefs.js";
+import scalarsTypeDefs from "../../../src/api/graphql/typeDefs/common/scalars.typeDefs.js";
+import userTypeDefs from "../../../src/features/user/api/graphql/typeDefs/user.typeDefs.js";
 
-import commonScalarsResolver from "../../../src/graphql/resolvers/common/scalars.resolver.js";
-import userResolver from "../../../src/graphql/resolvers/user.resolver.js";
+import commonScalarsResolver from "../../../src/api/graphql/resolvers/common/scalars.resolver.js";
+import userResolver from "../../../src/features/user/api/graphql/resolvers/user.resolver.js";
 
 const typeDefs = mergeTypeDefs([rootTypeDefs, scalarsTypeDefs, userTypeDefs]);
 const resolvers = mergeResolvers([commonScalarsResolver, userResolver]);
