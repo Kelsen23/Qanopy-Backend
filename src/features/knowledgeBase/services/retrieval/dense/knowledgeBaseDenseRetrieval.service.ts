@@ -55,6 +55,10 @@ const findKnowledgeBaseDenseCandidates = async ({
   }
 
   const configuredModel = getLlmFeatureRoute("embeddings").primary.model;
+  const index = await getKnowledgeBaseDenseIndex(configuredModel);
+
+  if (!index) return [];
+
   const embedding = await llmGateway.embed({
     input: query,
     inputType: "query",
@@ -65,10 +69,6 @@ const findKnowledgeBaseDenseCandidates = async ({
       `Knowledge Base query used unexpected embedding model ${embedding.metadata.model}`,
     );
   }
-
-  const index = await getKnowledgeBaseDenseIndex(configuredModel);
-
-  if (!index) return [];
 
   if (embedding.embedding.length !== index.dimensions) {
     throw new Error(
