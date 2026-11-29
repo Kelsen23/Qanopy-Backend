@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { requiredString } from "./shared.js";
+import { requiredString } from "../../config/validations/shared.js";
 
 const mongodbEnvSchema = z.object({
   MONGO_URI: requiredString("MONGO_URI"),

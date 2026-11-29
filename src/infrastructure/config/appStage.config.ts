@@ -1,6 +1,6 @@
 import dotenv from "dotenv";
 
-import { appStageConfigSchema } from "../validations/config.schema.js";
+import { appStageConfigSchema } from "./validations/appStage.schema.js";
 
 dotenv.config();
 

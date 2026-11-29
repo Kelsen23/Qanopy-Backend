@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { appStageConfigSchema } from "../../../../src/validations/config/appStage.schema.js";
+import { appStageConfigSchema } from "../../../../../src/infrastructure/config/validations/appStage.schema.js";
 
 describe("appStageConfigSchema", () => {
   it("defaults STAGE to DEMO when it is not provided", () => {
