@@ -5,6 +5,7 @@ import type { KnowledgeBaseCrawlSource } from "../../knowledgeBaseCrawl.type.js"
 
 import type { extractKnowledgeContent } from "../../utils/knowledgeBaseContentExtraction.util.js";
 
+import KnowledgeChunk from "../../models/knowledgeChunk.model.js";
 import KnowledgeDocument from "../../models/knowledgeDocument.model.js";
 import KnowledgeDocumentRevision from "../../models/knowledgeDocumentRevision.model.js";
 import KnowledgeSource from "../../models/knowledgeSource.model.js";
@@ -80,8 +81,57 @@ const persistExtractedPage = async (
       }).session(session);
 
       if (existingRevision) {
+        Object.assign(existingRevision, {
+          canonicalUrl,
+          title: extracted.title,
+          publisher: source.publisher,
+          sourceType: source.sourceType,
+          technology: source.technology,
+          versions: source.versions,
+        });
+        await existingRevision.save({ session });
+
+        await KnowledgeChunk.updateMany(
+          { revisionId: existingRevision._id },
+          {
+            $set: {
+              canonicalUrl,
+              title: extracted.title,
+              publisher: source.publisher,
+              sourceType: source.sourceType,
+              technology: source.technology,
+              versions: source.versions,
+            },
+          },
+          { session },
+        );
+
+        document.desiredRevisionId = existingRevision._id;
+
+        const isActiveRevision =
+          String(document.activeRevisionId) === String(existingRevision._id);
+
+        if (isActiveRevision) {
+          document.status = "ACTIVE";
+          await document.save({ session });
+          return { changed: false, document };
+        }
+
+        if (
+          !["PENDING", "INDEXING", "FAILED"].includes(
+            existingRevision.status as string,
+          )
+        ) {
+          existingRevision.status = "PENDING";
+          await existingRevision.save({ session });
+        }
+
         await document.save({ session });
-        return { changed: false, document };
+        return {
+          changed: true,
+          document,
+          revisionId: existingRevision._id.toString(),
+        };
       }
 
       const revision = await createPendingRevision(
@@ -176,7 +226,7 @@ const getRestoredDocumentStatus = (
   status: unknown,
   activeRevisionId: unknown,
 ) => {
-  if (status !== "MISSING_PENDING_VERIFICATION") {
+  if (status !== "MISSING_PENDING_VERIFICATION" && status !== "REMOVED") {
     return status;
   }
 
