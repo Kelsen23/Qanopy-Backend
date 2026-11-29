@@ -25,12 +25,17 @@ Keep related imports together inside each group. Prefer stable, readable orderin
 
 ## File Naming And Folder Structure
 
-- Group code by feature first, then by layer.
-- Use `src/controllers/<feature>.controller.ts` for HTTP handlers.
-- Use `src/services/<feature>/` for feature services.
-- Put shared helpers in the same feature folder when they are only used there.
-- Keep cross-cutting helpers in `src/utils/`.
-- Keep config access in `src/config/`.
+- Keep feature-owned code under `src/features/<feature>/`, grouped by layer: `api/`, `services/`, `models/`, `queues/`, `workers/`, `validations/`, `prompts/`, `config/`, and `utils/` as needed.
+- Within `api/`, group HTTP handlers under `http/`, GraphQL modules under `graphql/`, and feature event handlers under `realtime/` when present.
+- Keep services that operate on the same capability in a subfolder of `services/` once that capability grows; worker entrypoints stay in `workers/`, while worker behavior stays in services.
+- Keep feature-specific models, validation schemas, prompts, configuration, and helpers with their owning feature.
+- Put technology integrations and shared runtime adapters under `src/infrastructure/` (database, Redis/BullMQ, LLM providers, storage, HTTP middleware, realtime transport, and shared retrieval indexes).
+- Put only genuinely cross-feature, low-level helpers under `src/shared/`. Keep a helper with its feature until another feature actually needs it.
+- Keep application composition in `src/app.ts`, `src/index.ts`, and `src/api/graphql/`; keep generated Prisma code in `src/generated/prisma/`.
+- Keep types beside their owning module instead of creating generic `types/` folders.
+- Keep tests feature-first under `tests/features/<feature>/{unit,integration}/`. Shared fixtures remain in `tests/helpers/`; infrastructure tests belong in `tests/infrastructure/`.
+- Keep runnable evaluation suites in the root `evals/` directory, grouped by evaluation. Update their imports when source modules move.
+- Create directories only when they contain files. Preserve the established `.js` relative-import convention; do not introduce path aliases without an explicit runtime-compatible design.
 - Prefer one meaningful service per file once a feature starts growing.
 
 ## Route Naming
