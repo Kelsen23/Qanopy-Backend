@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("../../../../src/config/s3.config.js", () => ({
+vi.mock("../../../../../src/infrastructure/storage/s3.config.js", () => ({
   cloudfrontDomain: "https://cdn.example.com",
 }));
 
 const { otpEmailHtml } = await import(
-  "../../../../src/utils/email/renderTemplate.util.js"
+  "../../../../../src/features/email/utils/renderTemplate.util.js"
 );
 
 describe("email render template util", () => {

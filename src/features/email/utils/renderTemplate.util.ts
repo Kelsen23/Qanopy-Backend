@@ -3,7 +3,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import mjml2html from "mjml";
 
-import { cloudfrontDomain } from "../../config/s3.config.js";
+import { cloudfrontDomain } from "../../../infrastructure/storage/s3.config.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -67,7 +67,7 @@ export function renderTemplate(
   templateName: string,
   variables: Record<string, string>,
 ) {
-  const filePath = path.join(__dirname, "../../emails", `${templateName}.mjml`);
+  const filePath = path.join(__dirname, "../templates", `${templateName}.mjml`);
   const mjml = fs.readFileSync(filePath, "utf-8");
 
   const { html } = mjml2html(mjml);

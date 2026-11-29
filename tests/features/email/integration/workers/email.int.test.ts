@@ -4,32 +4,32 @@ import {
   mockEmailWorkerModules,
   mockEmailWorkerTestEnvironment,
   resetEmailWorkerTestEnvironment,
-} from "../../../helpers/mockEmailWorkerTestEnvironment.js";
+} from "../../../../helpers/mockEmailWorkerTestEnvironment.js";
 
 vi.mock("bullmq", () => mockEmailWorkerModules.bullmq);
 vi.mock(
-  "../../../../src/config/redis.config.js",
+  "../../../../../src/infrastructure/redis/redis.config.js",
   () => mockEmailWorkerModules.redisConfig,
 );
 vi.mock(
-  "../../../../src/config/prisma.config.js",
+  "../../../../../src/infrastructure/database/prisma.config.js",
   () => mockEmailWorkerModules.prismaConfig,
 );
 vi.mock(
-  "../../../../src/config/nodemailer.config.js",
+  "../../../../../src/infrastructure/email/nodemailer.config.js",
   () => mockEmailWorkerModules.nodemailerConfig,
 );
 vi.mock(
-  "../../../../src/services/auth/unverifiedAccountCleanup.service.js",
+  "../../../../../src/features/auth/services/unverifiedAccountCleanup.service.js",
   () => mockEmailWorkerModules.unverifiedAccountCleanupService,
 );
 vi.mock(
-  "../../../../src/services/user/userData.service.js",
+  "../../../../../src/features/user/services/userData.service.js",
   () => mockEmailWorkerModules.userDataService,
 );
 
 const { startEmailWorker } = await import(
-  "../../../../src/workers/email/email.worker.js"
+  "../../../../../src/features/email/workers/email.worker.js"
 );
 
 describe("email worker", () => {

@@ -1,9 +1,9 @@
 import shouldSkipForPurpose, {
   type EmailJobPurpose,
 } from "../shouldSkipForPurpose.service.js";
-import { getFlattenedUserById } from "../../user/userData.service.js";
+import { getFlattenedUserById } from "../../../user/services/userData.service.js";
 
-import transporter from "../../../config/nodemailer.config.js";
+import transporter from "../../../../infrastructure/email/nodemailer.config.js";
 
 type EmailJobData = {
   email: string;

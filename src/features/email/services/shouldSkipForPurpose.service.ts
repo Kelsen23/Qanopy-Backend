@@ -1,4 +1,4 @@
-import { isExpiredUnverifiedLocalUser } from "../auth/unverifiedAccountCleanup.service.js";
+import { isExpiredUnverifiedLocalUser } from "../../auth/services/unverifiedAccountCleanup.service.js";
 
 type EmailJobPurpose =
   | "VERIFY_EMAIL"

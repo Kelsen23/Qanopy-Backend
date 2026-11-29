@@ -1,11 +1,11 @@
 import { Worker } from "bullmq";
 import { fileURLToPath } from "node:url";
 
-import processEmailJob from "../../services/email/worker/email.service.js";
+import processEmailJob from "../services/worker/email.service.js";
 
-import { redisMessagingClientConnection } from "../../config/redis.config.js";
+import { redisMessagingClientConnection } from "../../../infrastructure/redis/redis.config.js";
 
-import { createWorkerEventHandlers } from "../../utils/workers/shared.js";
+import { createWorkerEventHandlers } from "../../../infrastructure/queues/utils/shared.js";
 
 const workerFilePath = fileURLToPath(import.meta.url);
 const handlers = createWorkerEventHandlers("email");
