@@ -1,4 +1,4 @@
-import getS3, { bucketName } from "../../config/s3.config.js";
+import getS3, { bucketName } from "../../../infrastructure/storage/s3.config.js";
 import { DeleteObjectCommand } from "@aws-sdk/client-s3";
 
 const deleteSingleImageService = async ({

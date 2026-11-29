@@ -1,10 +1,10 @@
 import { Worker } from "bullmq";
 
-import processImageDeletionJob from "../../services/media/worker/imageDeletion.service.js";
+import processImageDeletionJob from "../services/worker/imageDeletion.service.js";
 
-import { redisMessagingClientConnection } from "../../config/redis.config.js";
+import { redisMessagingClientConnection } from "../../../infrastructure/redis/redis.config.js";
 
-import { createWorkerEventHandlers } from "../../utils/workers/shared.js";
+import { createWorkerEventHandlers } from "../../../infrastructure/queues/utils/shared.js";
 
 const handlers = createWorkerEventHandlers("imageDeletion");
 const worker = new Worker(

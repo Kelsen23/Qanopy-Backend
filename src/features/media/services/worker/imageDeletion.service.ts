@@ -1,4 +1,4 @@
-import deleteSingleImage from "../../media/deleteSingleImage.service.js";
+import deleteSingleImage from "../deleteSingleImage.service.js";
 
 const processImageDeletionJob = async (
   jobName: string,
