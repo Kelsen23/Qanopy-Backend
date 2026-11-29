@@ -91,6 +91,10 @@ const extractContentBlocks = (
       }
 
       const node = $(element);
+      if (node.parents("p,pre,table,ul,ol,blockquote").length > 0) {
+        return;
+      }
+
       const tagName = element.tagName.toLowerCase();
       const text = normalizeText(node.text());
 
