@@ -3,6 +3,13 @@ import type { KnowledgeBaseContentBlock } from "../../knowledgeBaseIndex.type.js
 type KnowledgeBaseDenseRetrievalInput = {
   query: string;
   limit: number;
+  filters?: KnowledgeBaseRetrievalFilters;
+};
+
+type KnowledgeBaseRetrievalFilters = {
+  technology?: string;
+  version?: string;
+  sourceType?: "OFFICIAL_DOCS" | "THIRD_PARTY" | "BOTH";
 };
 
 type KnowledgeBaseRetrievalCandidate = {
@@ -26,5 +33,6 @@ type KnowledgeBaseRetrievalCandidate = {
 
 export type {
   KnowledgeBaseDenseRetrievalInput,
+  KnowledgeBaseRetrievalFilters,
   KnowledgeBaseRetrievalCandidate,
 };
