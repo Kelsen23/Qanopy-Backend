@@ -1,11 +1,11 @@
-import { getUserSockets } from "../../redis/presence.service.js";
+import { getUserSockets } from "../../../../infrastructure/redis/services/presence.service.js";
 
-import prisma from "../../../config/prisma.config.js";
+import prisma from "../../../../infrastructure/database/prisma.config.js";
 
-import { clearNotificationCache } from "../../../utils/cache/clearCache.util.js";
-import publishSocketEvent from "../../../utils/socket/publishSocketEvent.util.js";
+import { clearNotificationCache } from "../../../../infrastructure/cache/clearCache.util.js";
+import publishSocketEvent from "../../../../infrastructure/realtime/utils/publishSocketEvent.util.js";
 
-import Notification from "../../../models/notification.model.js";
+import Notification from "../../models/notification.model.js";
 
 type NotificationJobData = {
   recipientId: string;

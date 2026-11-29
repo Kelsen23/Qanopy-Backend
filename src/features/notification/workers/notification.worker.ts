@@ -1,11 +1,11 @@
 import { Worker } from "bullmq";
 
-import processNotificationJob from "../../services/notification/worker/notification.service.js";
+import processNotificationJob from "../services/worker/notification.service.js";
 
-import connectMongoDB from "../../config/mongodb.config.js";
-import { redisMessagingClientConnection } from "../../config/redis.config.js";
+import connectMongoDB from "../../../infrastructure/database/mongodb.config.js";
+import { redisMessagingClientConnection } from "../../../infrastructure/redis/redis.config.js";
 
-import { createWorkerEventHandlers } from "../../utils/workers/shared.js";
+import { createWorkerEventHandlers } from "../../../infrastructure/queues/utils/shared.js";
 
 async function startWorker() {
   await connectMongoDB(process.env.MONGO_URI as string);

@@ -1,8 +1,8 @@
-import NotificationParams from "../../types/notification.type.js";
+import NotificationParams from "../notification.type.js";
 
-import { makeJobId } from "../job/makeJobId.util.js";
+import { makeJobId } from "../../../shared/makeJobId.util.js";
 
-import notificationQueue from "../../queues/notification/notification.queue.js";
+import notificationQueue from "../queues/notification.queue.js";
 
 const queueNotification = async ({
   recipientId,

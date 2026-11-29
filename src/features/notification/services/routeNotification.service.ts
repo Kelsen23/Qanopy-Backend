@@ -1,11 +1,11 @@
 import NotificationParams, {
   SystemEvent,
   UserNotificationParams,
-} from "../../types/notification.type.js";
+} from "../notification.type.js";
 
 import maybeQueueNotification from "./maybeQueueNotification.service.js";
 
-import queueNotification from "../../utils/notification/queueNotification.util.js";
+import queueNotification from "../utils/queueNotification.util.js";
 
 const SYSTEM_EVENTS = new Set([
   "AI_ANSWER_READY",

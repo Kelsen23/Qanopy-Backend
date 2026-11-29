@@ -1,8 +1,8 @@
-import { UserNotificationParams } from "../../types/notification.type.js";
+import { UserNotificationParams } from "../notification.type.js";
 
-import { getRedisCacheClient } from "../../config/redis.config.js";
+import { getRedisCacheClient } from "../../../infrastructure/redis/redis.config.js";
 
-import queueNotification from "../../utils/notification/queueNotification.util.js";
+import queueNotification from "../utils/queueNotification.util.js";
 
 import shouldNotify from "./notification.rules.js";
 

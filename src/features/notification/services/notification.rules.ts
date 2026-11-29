@@ -1,4 +1,4 @@
-import prisma from "../../config/prisma.config.js";
+import prisma from "../../../infrastructure/database/prisma.config.js";
 
 type SettingsKey =
   | "upvote"
