@@ -8,7 +8,7 @@ The public entrypoint is `../../similarQuestionsSearch.service.ts`.
 
 The application reads current eligible question versions from MongoDB.
 
-It builds a process-local HNSW index for each embedding model, queries an oversampled candidate set, scores those candidates with the application-owned cosine implementation, validates them again, and returns ranked candidates.
+It builds a process-local HNSW index for each embedding model with the shared index builder in `src/infrastructure/retrieval/ann/`, queries an oversampled candidate set, scores those candidates with the application-owned cosine implementation, validates them again, and returns ranked candidates.
 
 The index is lazily built and refreshed after five minutes at most; evaluation corpora may use the exact streaming fallback.
 

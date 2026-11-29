@@ -8,7 +8,7 @@ The entrypoint uses `dense/` and `retrieval.types.ts` to load eligible current v
 
 ## Production code
 
-- `dense/` contains the production corpus, scoring, and eligibility validation services.
+- `dense/` contains the production corpus, scoring, and eligibility validation services. It uses the shared HNSW builder in `src/infrastructure/retrieval/ann/` for index mechanics.
 - `retrieval.types.ts` contains the shared input and candidate types used by the production seam and offline adapters.
 
 ## Offline benchmark code

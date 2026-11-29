@@ -15,9 +15,9 @@ import {
   type DenseAnnIndex,
 } from "./denseAnnIndex.service.js";
 
-import Question from "../../../../../models/question.model.js";
-import QuestionEmbedding from "../../../../../models/questionEmbedding.model.js";
-import QuestionProcessingState from "../../../../../models/questionProcessingState.model.js";
+import Question from "../../../../models/question.model.js";
+import QuestionEmbedding from "../../../../models/questionEmbedding.model.js";
+import QuestionProcessingState from "../../../../models/questionProcessingState.model.js";
 
 const denseAnnIndexMaxAgeMs = 5 * 60 * 1000;
 const denseAnnCandidateOversampleFactor = 5;

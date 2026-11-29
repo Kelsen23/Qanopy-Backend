@@ -1,9 +1,9 @@
-import hnswlib from "hnswlib-node";
-
 import type {
   DenseEmbeddingRecord,
   RetrievalCandidate,
 } from "../retrieval.types.js";
+
+import { buildHnswVectorIndex } from "../../../../../../infrastructure/retrieval/ann/hnswVectorIndex.service.js";
 
 import { scoreDenseEmbedding } from "./denseScoring.service.js";
 
@@ -23,40 +23,25 @@ const buildDenseAnnIndex = (
   const validEmbeddings = embeddings.filter(isValidDenseEmbedding);
   if (validEmbeddings.length === 0) return null;
 
-  const index = new hnswlib.HierarchicalNSW("cosine", denseAnnIndexDimension);
-  index.initIndex({
-    maxElements: validEmbeddings.length,
-    m: 16,
-    efConstruction: 200,
+  const index = buildHnswVectorIndex({
+    dimensions: denseAnnIndexDimension,
+    entries: validEmbeddings.map((embedding, index) => ({
+      id: String(index),
+      vector: embedding.vector,
+      payload: embedding,
+    })),
   });
-  index.setEf(200);
 
-  validEmbeddings.forEach((embedding, label) => {
-    index.addPoint(embedding.vector, label);
-  });
+  if (!index) return null;
 
   return {
-    search: (queryVector, limit) => {
-      if (
-        queryVector.length !== denseAnnIndexDimension ||
-        queryVector.some((value) => !Number.isFinite(value))
-      )
-        return [];
-
-      const neighborCount = Math.min(
-        Math.max(Math.floor(limit), 1),
-        validEmbeddings.length,
-      );
-
-      return index
-        .searchKnn(queryVector, neighborCount)
-        .neighbors.map((label) =>
-          scoreDenseEmbedding(queryVector, validEmbeddings[label]),
-        )
+    search: (queryVector, limit) =>
+      index
+        .search(queryVector, limit)
+        .map(({ payload }) => scoreDenseEmbedding(queryVector, payload))
         .filter((candidate): candidate is RetrievalCandidate =>
           Boolean(candidate),
-        );
-    },
+        ),
   };
 };
 

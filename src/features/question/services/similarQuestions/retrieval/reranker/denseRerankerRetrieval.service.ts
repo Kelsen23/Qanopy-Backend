@@ -19,7 +19,7 @@ import {
   makeEligibleQuestionVersionSet,
 } from "../dense/denseValidation.service.js";
 
-import rerankerConfig from "../../../../../config/reranker.config.js";
+import rerankerConfig from "../../../../../../infrastructure/retrieval/reranker/reranker.config.js";
 
 type DenseRerankerRequest = RetrievalInput & {
   queryVector?: number[];

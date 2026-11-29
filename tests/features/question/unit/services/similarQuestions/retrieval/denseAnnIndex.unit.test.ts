@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildDenseAnnIndex,
   denseAnnIndexDimension,
-} from "../../../../../../src/services/question/similarQuestions/retrieval/dense/denseAnnIndex.service.js";
+} from "../../../../../../../src/features/question/services/similarQuestions/retrieval/dense/denseAnnIndex.service.js";
 
 const vector = (firstValue: number) => {
   const values = new Array(denseAnnIndexDimension).fill(0);

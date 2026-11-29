@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import findSimilarQuestionCandidates from "../../../../../../src/services/question/similarQuestions/similarQuestionsSearch.service.js";
+import findSimilarQuestionCandidates from "../../../../../../../src/features/question/services/similarQuestions/similarQuestionsSearch.service.js";
 
 const embedding = (questionId: string, version: number, vector: number[]) => ({
   questionId,

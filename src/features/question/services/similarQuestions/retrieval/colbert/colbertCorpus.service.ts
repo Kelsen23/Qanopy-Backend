@@ -10,8 +10,8 @@ import {
   loadCurrentLiveEligibleQuestionVersionsById,
 } from "../dense/denseCorpus.service.js";
 
-import colbertConfig from "../../../../../config/colbert.config.js";
-import QuestionMultiVectorEmbedding from "../../../../../models/questionMultiVectorEmbedding.model.js";
+import colbertConfig from "../../../../../../infrastructure/retrieval/colbert/colbert.config.js";
+import QuestionMultiVectorEmbedding from "../../../../models/questionMultiVectorEmbedding.model.js";
 
 const colbertRepresentationVersion = "colbert-v1";
 const colbertModel = colbertConfig.model;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { scanSparseEmbeddings } from "../../../../../../src/services/question/similarQuestions/retrieval/splade/sparseScoring.service.js";
+import { scanSparseEmbeddings } from "../../../../../../../src/features/question/services/similarQuestions/retrieval/splade/sparseScoring.service.js";
 
 const embedding = (
   questionId: string,

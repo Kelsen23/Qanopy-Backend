@@ -9,8 +9,8 @@ import {
   loadCurrentLiveEligibleQuestionVersionsById,
 } from "../dense/denseCorpus.service.js";
 
-import spladeConfig from "../../../../../config/splade.config.js";
-import QuestionSparseEmbedding from "../../../../../models/questionSparseEmbedding.model.js";
+import spladeConfig from "../../../../../../infrastructure/retrieval/splade/splade.config.js";
+import QuestionSparseEmbedding from "../../../../models/questionSparseEmbedding.model.js";
 
 const sparseRepresentationVersion = "splade-v1";
 const sparseModel = spladeConfig.model;

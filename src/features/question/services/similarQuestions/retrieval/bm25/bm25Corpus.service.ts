@@ -8,7 +8,7 @@ import {
   loadCurrentLiveEligibleQuestionVersionsById,
 } from "../dense/denseCorpus.service.js";
 
-import QuestionVersion from "../../../../../models/questionVersion.model.js";
+import QuestionVersion from "../../../../models/questionVersion.model.js";
 
 const loadCurrentEligibleQuestionDocuments = async () => {
   const questions = await loadCurrentLiveEligibleQuestionVersions();
