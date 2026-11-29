@@ -1,4 +1,4 @@
-import { cloudfrontDomain } from "../../config/s3.config.js";
+import { cloudfrontDomain } from "../../infrastructure/storage/s3.config.js";
 
 type TempContentImageMatch = {
   fullMarkdown: string;

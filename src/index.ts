@@ -7,23 +7,23 @@ import path from "path";
 import { ApolloServer } from "@apollo/server";
 import { expressMiddleware } from "@as-integrations/express5";
 
-import type AuthenticatedRequest from "./types/authenticatedRequest.type.js";
+import type AuthenticatedRequest from "./infrastructure/http/authenticatedRequest.type.js";
 import type { User } from "./generated/prisma/client.js";
 
-import prisma from "./config/prisma.config.js";
-import connectMongoDB from "./config/mongodb.config.js";
-import { getRedisCacheClient } from "./config/redis.config.js";
+import prisma from "./infrastructure/database/prisma.config.js";
+import connectMongoDB from "./infrastructure/database/mongodb.config.js";
+import { getRedisCacheClient } from "./infrastructure/redis/redis.config.js";
 
-import closeAllRedisConnections from "./utils/redis/closeAllRedisConnections.util.js";
+import closeAllRedisConnections from "./infrastructure/redis/utils/closeAllRedisConnections.util.js";
 
-import { appEnvSchema } from "./validations/config.schema.js";
-import createUserLoader from "./dataloaders/user.loader.js";
-import createQuestionProcessingStateLoader from "./dataloaders/questionProcessingState.loader.js";
-import createAiAnswerAvailabilityLoader from "./dataloaders/aiAnswerAvailability.loader.js";
-import typeDefs from "./graphql/typeDefs/index.js";
-import resolvers from "./graphql/resolvers/index.js";
-import authenticateGraphQLUser from "./middlewares/graphqlAuth.middleware.js";
-import initSocket from "./sockets/index.js";
+import { appEnvSchema } from "./infrastructure/config/config.schema.js";
+import createUserLoader from "./features/user/api/graphql/dataloaders/user.loader.js";
+import createQuestionProcessingStateLoader from "./features/question/api/graphql/dataloaders/questionProcessingState.loader.js";
+import createAiAnswerAvailabilityLoader from "./features/aiAnswer/api/graphql/dataloaders/aiAnswerAvailability.loader.js";
+import typeDefs from "./api/graphql/typeDefs/index.js";
+import resolvers from "./api/graphql/resolvers/index.js";
+import authenticateGraphQLUser from "./features/auth/api/http/middleware/graphqlAuth.middleware.js";
+import initSocket from "./infrastructure/realtime/socketServer.js";
 import createApp from "./app.js";
 
 dotenv.config({ path: path.resolve(process.cwd(), ".env") });
