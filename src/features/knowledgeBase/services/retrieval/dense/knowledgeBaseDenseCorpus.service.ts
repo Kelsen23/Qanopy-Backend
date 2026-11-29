@@ -36,7 +36,11 @@ type KnowledgeChunkDenseEmbedding = {
 const knowledgeBaseDenseAnnIndexMaxAgeMs = 5 * 60 * 1000;
 const knowledgeBaseDenseIndexCache = new Map<
   string,
-  { builtAt: number; promise: Promise<KnowledgeBaseDenseIndex | null> }
+  {
+    builtAt: number;
+    databaseVersionAtBuild: number;
+    promise: Promise<KnowledgeBaseDenseIndex | null>;
+  }
 >();
 
 const isValidEmbedding = (
@@ -120,17 +124,30 @@ const buildKnowledgeBaseDenseIndex = async (
   });
 };
 
-const getKnowledgeBaseDenseIndex = (model: string) => {
+const getKnowledgeBaseDenseIndex = async (model: string) => {
   const cacheKey = `${model}:${knowledgeBaseDenseRepresentationVersion}`;
+  const latestDocument = await KnowledgeDocument.findOne()
+    .sort({ updatedAt: -1 })
+    .select("updatedAt")
+    .lean<{ updatedAt?: Date }>();
+  const databaseVersionAtBuild = latestDocument?.updatedAt?.getTime() ?? 0;
   const cached = knowledgeBaseDenseIndexCache.get(cacheKey);
   const now = Date.now();
 
-  if (cached && now - cached.builtAt < knowledgeBaseDenseAnnIndexMaxAgeMs) {
+  if (
+    cached &&
+    now - cached.builtAt < knowledgeBaseDenseAnnIndexMaxAgeMs &&
+    databaseVersionAtBuild <= cached.databaseVersionAtBuild
+  ) {
     return cached.promise;
   }
 
   const promise = buildKnowledgeBaseDenseIndex(model);
-  knowledgeBaseDenseIndexCache.set(cacheKey, { builtAt: now, promise });
+  knowledgeBaseDenseIndexCache.set(cacheKey, {
+    builtAt: now,
+    databaseVersionAtBuild,
+    promise,
+  });
 
   void promise.catch(() => {
     if (knowledgeBaseDenseIndexCache.get(cacheKey)?.promise === promise) {

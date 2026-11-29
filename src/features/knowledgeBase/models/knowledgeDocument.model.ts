@@ -56,6 +56,7 @@ const KnowledgeDocumentSchema = new Schema(
 KnowledgeDocumentSchema.index({ sourceId: 1, urlHash: 1 }, { unique: true });
 KnowledgeDocumentSchema.index({ sourceId: 1, status: 1, lastCrawledAt: 1 });
 KnowledgeDocumentSchema.index({ activeRevisionId: 1 });
+KnowledgeDocumentSchema.index({ updatedAt: -1 });
 
 export default mongoose.model(
   "KnowledgeDocument",
