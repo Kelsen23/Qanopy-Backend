@@ -120,12 +120,19 @@ const runAnnWorkloadProfile = (
 
   const queryLatencies = new Map<number, { exact: number[]; hnsw: number[] }>();
   const queries = profile.queries.map((query) => {
-    const candidateDepth = Math.min(
-      Math.max(...query.candidateDepths),
-      profile.corpus.length,
-    );
-    const exactMatches = exactIndex.search(query.vector, candidateDepth);
-    const approximateMatches = hnswIndex.search(query.vector, candidateDepth);
+    const scores = query.candidateDepths.flatMap((requestedDepth) => {
+      const evaluatedDepth = Math.min(requestedDepth, profile.corpus.length);
+      const exactMatches = exactIndex.search(query.vector, evaluatedDepth);
+      const approximateMatches = hnswIndex.search(query.vector, evaluatedDepth);
+
+      return scoreAnnRecall({
+        queryId: query.id,
+        exactNeighborIds: exactMatches.map(({ id }) => id),
+        approximateNeighborIds: approximateMatches.map(({ id }) => id),
+        candidateDepths: [requestedDepth],
+        corpusSize: profile.corpus.length,
+      }).scores;
+    });
 
     for (const requestedDepth of query.candidateDepths) {
       const evaluatedDepth = Math.min(requestedDepth, profile.corpus.length);
@@ -145,13 +152,7 @@ const runAnnWorkloadProfile = (
       queryLatencies.set(requestedDepth, depthMetrics);
     }
 
-    return scoreAnnRecall({
-      queryId: query.id,
-      exactNeighborIds: exactMatches.map(({ id }) => id),
-      approximateNeighborIds: approximateMatches.map(({ id }) => id),
-      candidateDepths: query.candidateDepths,
-      corpusSize: profile.corpus.length,
-    });
+    return { queryId: query.id, scores };
   });
 
   return {
