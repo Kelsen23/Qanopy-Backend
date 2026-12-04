@@ -1,7 +1,8 @@
 import { Redis } from "ioredis";
+import dotenv from "dotenv";
+
 import createRedisClient from "./utils/createRedisClient.util.js";
 
-import dotenv from "dotenv";
 dotenv.config();
 
 let redisPub: Redis | null = null;

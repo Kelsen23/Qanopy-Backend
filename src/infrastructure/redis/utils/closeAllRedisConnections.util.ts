@@ -1,7 +1,4 @@
-import {
-  redisCacheClient,
-  redisMessagingClient,
-} from "../redis.config.js";
+import { redisCacheClient, redisMessagingClient } from "../redis.config.js";
 import { redisPub, redisSub } from "../redis.pubsub.js";
 
 const closeAllRedisConnections = async (): Promise<void> => {

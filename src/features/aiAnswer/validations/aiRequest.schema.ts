@@ -2,7 +2,10 @@ import z from "zod";
 
 import { hasMinimumBodyLengthAfterTempImageRemoval } from "../../question/utils/contentBodyValidation.util.js";
 
-import { leoProfanity, objectIdSchema } from "../../question/validations/shared.js";
+import {
+  leoProfanity,
+  objectIdSchema,
+} from "../../question/validations/shared.js";
 
 const generateAiAnswerSchema = z.object({
   version: z.coerce

@@ -1,6 +1,9 @@
 import bcrypt from "bcrypt";
 
-import { getDeviceIp, type DeviceInfo } from "../../auth/services/auth.shared.js";
+import {
+  getDeviceIp,
+  type DeviceInfo,
+} from "../../auth/services/auth.shared.js";
 import { getFlattenedUserById } from "./userData.service.js";
 import { removeEmailChangeAttempts } from "./emailChange.shared.js";
 

@@ -6,6 +6,7 @@ import type {
 } from "../retrieval.types.js";
 
 import { KnowledgeBaseIndexUnavailableError } from "../knowledgeBaseSearch.error.js";
+import { getKnowledgeBaseDenseCandidateDepth } from "./knowledgeBaseDenseCandidateDepth.util.js";
 
 import llmGateway from "../../../../../infrastructure/llmGateway/services/llmGateway.service.js";
 import { getKnowledgeBaseDenseIndex } from "./knowledgeBaseDenseCorpus.service.js";
@@ -44,9 +45,6 @@ type EnabledSourceRecord = {
 };
 
 const knowledgeBaseDenseRetrievalVersion = "dense-hnsw-v1";
-const candidateOversampleFactor = 5;
-const minimumCandidateLimit = 101;
-
 const matchesRetrievalFilters = (
   candidate: KnowledgeBaseChunkCandidateRecord,
   filters: KnowledgeBaseDenseRetrievalInput["filters"],
@@ -139,7 +137,7 @@ const findKnowledgeBaseDenseCandidates = async ({
 
   const matches = index.search(
     embedding.embedding,
-    Math.max(limit * candidateOversampleFactor, minimumCandidateLimit),
+    getKnowledgeBaseDenseCandidateDepth(limit),
   );
 
   if (matches.length === 0) return [];

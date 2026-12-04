@@ -7,7 +7,10 @@ import routeNotification from "../../notification/services/routeNotification.ser
 import { flattenUser, normalizedUserInclude } from "./userData.service.js";
 
 import { getRedisCacheClient } from "../../../infrastructure/redis/redis.config.js";
-import getS3, { bucketName, cloudfrontDomain } from "../../../infrastructure/storage/s3.config.js";
+import getS3, {
+  bucketName,
+  cloudfrontDomain,
+} from "../../../infrastructure/storage/s3.config.js";
 import prisma from "../../../infrastructure/database/prisma.config.js";
 
 import moveS3Object from "../../../infrastructure/storage/moveS3Object.util.js";

@@ -24,12 +24,44 @@ type BuildHnswVectorIndexOptions<TPayload> = {
   m?: number;
   efConstruction?: number;
   efSearch?: number;
+  randomSeed?: number;
 };
 
-const isValidVector = (vector: unknown, dimensions: number) =>
-  Array.isArray(vector) &&
-  vector.length === dimensions &&
-  vector.every((value) => typeof value === "number" && Number.isFinite(value));
+const isValidCosineVector = (vector: number[]) => {
+  let normSquared = 0;
+
+  for (const value of vector) {
+    const floatValue = Math.fround(value);
+
+    if (!Number.isFinite(floatValue)) return false;
+
+    normSquared = Math.fround(
+      normSquared + Math.fround(floatValue * floatValue),
+    );
+
+    if (!Number.isFinite(normSquared)) return false;
+  }
+
+  return normSquared > 0;
+};
+
+const isValidVector = (
+  vector: unknown,
+  dimensions: number,
+  space: SpaceName,
+) => {
+  if (
+    !Array.isArray(vector) ||
+    vector.length !== dimensions ||
+    !vector.every(
+      (value) => typeof value === "number" && Number.isFinite(value),
+    )
+  ) {
+    return false;
+  }
+
+  return space !== "cosine" || isValidCosineVector(vector);
+};
 
 const buildHnswVectorIndex = <TPayload>({
   entries,
@@ -37,14 +69,15 @@ const buildHnswVectorIndex = <TPayload>({
   space = "cosine",
   m = 16,
   efConstruction = 200,
-  efSearch = 200,
+  efSearch = 800,
+  randomSeed = 100,
 }: BuildHnswVectorIndexOptions<TPayload>): HnswVectorIndex<TPayload> | null => {
   if (!Number.isInteger(dimensions) || dimensions < 1) {
     throw new Error("HNSW index dimensions must be a positive integer");
   }
 
   const validEntries = entries.filter(
-    ({ id, vector }) => Boolean(id) && isValidVector(vector, dimensions),
+    ({ id, vector }) => Boolean(id) && isValidVector(vector, dimensions, space),
   );
 
   if (validEntries.length === 0) return null;
@@ -60,6 +93,7 @@ const buildHnswVectorIndex = <TPayload>({
     maxElements: validEntries.length,
     m,
     efConstruction,
+    randomSeed,
   });
   index.setEf(efSearch);
 
@@ -71,7 +105,7 @@ const buildHnswVectorIndex = <TPayload>({
     dimensions,
     search: (queryVector, limit) => {
       if (
-        !isValidVector(queryVector, dimensions) ||
+        !isValidVector(queryVector, dimensions, space) ||
         !Number.isFinite(limit) ||
         limit < 1
       ) {
