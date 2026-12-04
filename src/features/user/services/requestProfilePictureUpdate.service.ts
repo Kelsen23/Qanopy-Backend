@@ -1,7 +1,9 @@
 import { HeadObjectCommand } from "@aws-sdk/client-s3";
 
 import { getRedisCacheClient } from "../../../infrastructure/redis/redis.config.js";
-import getS3, { bucketName } from "../../../infrastructure/storage/s3.config.js";
+import getS3, {
+  bucketName,
+} from "../../../infrastructure/storage/s3.config.js";
 import prisma from "../../../infrastructure/database/prisma.config.js";
 
 import HttpError from "../../../infrastructure/http/utils/httpError.util.js";

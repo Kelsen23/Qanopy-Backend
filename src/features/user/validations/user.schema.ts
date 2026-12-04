@@ -5,7 +5,10 @@ import {
   profileDisplayNameSchema,
 } from "../utils/profileFieldValidation.util.js";
 
-import { activeEmailSchema, otpSchema } from "../../auth/validations/auth.schema.js";
+import {
+  activeEmailSchema,
+  otpSchema,
+} from "../../auth/validations/auth.schema.js";
 
 const displayNameSchema = profileDisplayNameSchema;
 const bioSchema = profileBioSchema;
