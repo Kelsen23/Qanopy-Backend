@@ -13,7 +13,13 @@ type ChunkKnowledgeRevisionInput = {
   title: string;
   content: unknown;
   tokenizer: KnowledgeBaseTokenizer;
+  settings?: KnowledgeBaseChunkingSettings;
 };
+
+type KnowledgeBaseChunkingSettings = Pick<
+  typeof knowledgeBaseIndexConfig,
+  "chunkTargetTokens" | "chunkOverlapTokens"
+>;
 
 type ContentGroup = {
   contentType: KnowledgeBaseContentBlock["type"];
@@ -99,13 +105,32 @@ const fitEmbeddingPrefix = (
   return tokenizer.decode(tokens.slice(-(targetTokens - 1)));
 };
 
+const getKnowledgeBaseChunkerVersion = ({
+  chunkTargetTokens,
+  chunkOverlapTokens,
+}: KnowledgeBaseChunkingSettings) =>
+  `structure-v1-${chunkTargetTokens}-${chunkOverlapTokens}`;
+
 const createKnowledgeBaseChunks = ({
   title,
   content,
   tokenizer,
+  settings = knowledgeBaseIndexConfig,
 }: ChunkKnowledgeRevisionInput): KnowledgeBaseChunkDraft[] => {
-  const { chunkTargetTokens, chunkOverlapTokens } = knowledgeBaseIndexConfig;
-  const chunkerVersion = `structure-v1-${chunkTargetTokens}-${chunkOverlapTokens}`;
+  const { chunkTargetTokens, chunkOverlapTokens } = settings;
+
+  if (
+    !Number.isSafeInteger(chunkTargetTokens) ||
+    chunkTargetTokens < 128 ||
+    chunkTargetTokens > 8192 ||
+    !Number.isSafeInteger(chunkOverlapTokens) ||
+    chunkOverlapTokens < 0 ||
+    chunkOverlapTokens >= chunkTargetTokens
+  ) {
+    throw new Error("Knowledge Base chunking settings are invalid");
+  }
+
+  const chunkerVersion = getKnowledgeBaseChunkerVersion(settings);
   const drafts: KnowledgeBaseChunkDraft[] = [];
 
   for (const group of getContentGroups(content)) {
@@ -178,4 +203,5 @@ const createKnowledgeBaseChunks = ({
   return drafts;
 };
 
-export { createKnowledgeBaseChunks };
+export { createKnowledgeBaseChunks, getKnowledgeBaseChunkerVersion };
+export type { KnowledgeBaseChunkingSettings };
