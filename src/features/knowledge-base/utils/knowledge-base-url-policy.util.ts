@@ -158,7 +158,10 @@ const isUrlAllowed = (rawUrl: string, policy: SourcePolicy) => {
     .filter(Boolean) as URL[];
   const isUrlHostAllowed = isHostAllowed(url.hostname, policy);
 
-  if (!isUrlHostAllowed || !roots.some((root) => root.protocol === url.protocol)) {
+  if (
+    !isUrlHostAllowed ||
+    !roots.some((root) => root.protocol === url.protocol)
+  ) {
     return false;
   }
 

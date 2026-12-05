@@ -24,14 +24,25 @@ async function verifyGoogleToken(idToken: string): Promise<{
 
     if (!payload) throw new HttpError("Invalid Google token payload", 400);
 
-    const { email, name, picture, email_verified: emailVerified, sub } =
-      payload as TokenPayload;
+    const {
+      email,
+      name,
+      picture,
+      email_verified: emailVerified,
+      sub,
+    } = payload as TokenPayload;
 
     if (!email || !name || !picture || !emailVerified) {
       throw new HttpError("Google token missing required fields", 400);
     }
 
-    return { email, name, picture, email_verified: emailVerified, googleId: sub };
+    return {
+      email,
+      name,
+      picture,
+      email_verified: emailVerified,
+      googleId: sub,
+    };
   } catch (error) {
     console.error(error);
     throw new HttpError("Google ID token verification failed", 500);

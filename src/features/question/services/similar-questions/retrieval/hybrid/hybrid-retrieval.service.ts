@@ -14,7 +14,10 @@ import {
   scoreBm25Index,
   tokenizeBm25,
 } from "../bm25/bm25-scoring.service.js";
-import { fuseByReciprocalRank, type RrfWeights } from "./rrf-scoring.service.js";
+import {
+  fuseByReciprocalRank,
+  type RrfWeights,
+} from "./rrf-scoring.service.js";
 import { findSimilarQuestionCandidates } from "../../similar-questions-search.service.js";
 import {
   denseCandidateLimit,

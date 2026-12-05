@@ -14,7 +14,10 @@ import {
   makeEligibleQuestionVersionSet,
 } from "../dense/dense-validation.service.js";
 import { scanColbertEmbeddings } from "./colbert-scoring.service.js";
-import { colbertModel, defaultColbertCorpus } from "./colbert-corpus.service.js";
+import {
+  colbertModel,
+  defaultColbertCorpus,
+} from "./colbert-corpus.service.js";
 
 type ColbertRetrievalRequest = RetrievalInput & {
   queryMultiVector?: number[][];

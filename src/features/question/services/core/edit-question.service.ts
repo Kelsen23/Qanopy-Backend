@@ -37,7 +37,11 @@ const editQuestion = async (
     tags.length === foundQuestion.tags.length &&
     [...tags].sort().join(",") === [...foundQuestion.tags].sort().join(",");
 
-  if (title === foundQuestion.title && body === foundQuestion.body && hasSameTags)
+  if (
+    title === foundQuestion.title &&
+    body === foundQuestion.body &&
+    hasSameTags
+  )
     throw new HttpError(
       "In order to edit the question, at least one field must be different from the old one",
       400,

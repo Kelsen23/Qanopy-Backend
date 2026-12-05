@@ -136,7 +136,8 @@ const applyContentModerationDecisionService = async (
       );
 
       if (!updatedContent) {
-        const foundContent = await contentModel.findById(contentId)
+        const foundContent = await contentModel
+          .findById(contentId)
           .select("moderationStatus moderationRevision isActive")
           .session(session)
           .lean();

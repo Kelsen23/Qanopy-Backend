@@ -13,7 +13,11 @@ const maybeQueueNotification = async ({
   target,
   meta,
 }: UserNotificationParams) => {
-  const shouldSendNotification = await shouldNotify({ recipientId, actorId, event });
+  const shouldSendNotification = await shouldNotify({
+    recipientId,
+    actorId,
+    event,
+  });
 
   if (!shouldSendNotification) return;
 

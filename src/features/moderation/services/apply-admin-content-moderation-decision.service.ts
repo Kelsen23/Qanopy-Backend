@@ -76,7 +76,8 @@ const applyAdminContentModerationDecisionService = async (
             : AiAnswerFeedback;
       const contentModel = model as any;
 
-      const existingContent = await contentModel.findById(contentId)
+      const existingContent = await contentModel
+        .findById(contentId)
         .select("moderationStatus moderationRevision isActive")
         .session(session);
 
