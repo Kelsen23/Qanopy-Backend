@@ -4,7 +4,7 @@ import {
   mockModerationUnitModules,
   mockModerationUnitTestEnvironment as moderationUnitTestEnvironment,
   resetModerationUnitTestEnvironment,
-} from "../../../../helpers/moderation/mockModerationUnitTestEnvironment.js";
+} from "../../../../helpers/moderation/mock-moderation-unit-test-environment.js";
 
 vi.mock(
   "../../../../../src/infrastructure/database/prisma.config.js",
@@ -27,7 +27,7 @@ vi.mock(
   () => mockModerationUnitModules.replyModel,
 );
 vi.mock(
-  "../../../../../src/features/aiAnswer/models/aiAnswerFeedback.model.js",
+  "../../../../../src/features/ai-answer/models/ai-answer-feedback.model.js",
   () => mockModerationUnitModules.aiAnswerFeedbackModel,
 );
 vi.mock(
@@ -35,49 +35,49 @@ vi.mock(
   () => mockModerationUnitModules.reportModel,
 );
 vi.mock(
-  "../../../../../src/infrastructure/cache/clearCache.util.js",
+  "../../../../../src/infrastructure/cache/clear-cache.util.js",
   () => mockModerationUnitModules.clearCacheUtil,
 );
 vi.mock(
-  "../../../../../src/features/user/utils/clearUserCache.util.js",
+  "../../../../../src/features/user/utils/clear-user-cache.util.js",
   () => mockModerationUnitModules.clearUserCache,
 );
 vi.mock(
-  "../../../../../src/shared/makeJobId.util.js",
+  "../../../../../src/shared/make-job-id.util.js",
   () => mockModerationUnitModules.makeJobId,
 );
 vi.mock(
-  "../../../../../src/features/email/utils/renderTemplate.util.js",
+  "../../../../../src/features/email/utils/render-template.util.js",
   () => mockModerationUnitModules.renderTemplateUtil,
 );
 vi.mock(
-  "../../../../../src/features/moderation/utils/formatBanNotice.util.js",
+  "../../../../../src/features/moderation/utils/format-ban-notice.util.js",
   () => mockModerationUnitModules.formatBanNoticeUtil,
 );
 vi.mock(
-  "../../../../../src/features/moderation/services/admin/report/adminReportModeration.service.js",
+  "../../../../../src/features/moderation/services/admin/report/admin-report-moderation.service.js",
   () => ({
     default: moderationUnitTestEnvironment.moderateReportBanPerm,
   }),
 );
 vi.mock(
-  "../../../../../src/features/moderation/services/admin/strike/adminStrikeModeration.service.js",
+  "../../../../../src/features/moderation/services/admin/strike/admin-strike-moderation.service.js",
   () => ({
     default: moderationUnitTestEnvironment.moderateStrikeBanPerm,
   }),
 );
 vi.mock(
-  "../../../../../src/features/moderation/services/modPoints.service.js",
+  "../../../../../src/features/moderation/services/mod-points.service.js",
   () => mockModerationUnitModules.modPointsService,
 );
 vi.mock(
-  "../../../../../src/features/moderation/services/resolveUserBanState.service.js",
+  "../../../../../src/features/moderation/services/resolve-user-ban-state.service.js",
   () => ({
     default: moderationUnitTestEnvironment.resolveReportStatus,
   }),
 );
 vi.mock(
-  "../../../../../src/features/moderation/services/getActiveBanState.service.js",
+  "../../../../../src/features/moderation/services/get-active-ban-state.service.js",
   () => mockModerationUnitModules.getActiveBanStateService,
 );
 vi.mock(
@@ -89,19 +89,19 @@ const { default: moderate } = await import(
   "../../../../../src/features/moderation/services/moderate.service.js"
 );
 const { default: createReport } = await import(
-  "../../../../../src/features/moderation/services/createReport.service.js"
+  "../../../../../src/features/moderation/services/create-report.service.js"
 );
 const { default: applyUserBan } = await import(
-  "../../../../../src/features/moderation/services/applyUserBan.service.js"
+  "../../../../../src/features/moderation/services/apply-user-ban.service.js"
 );
 const { default: getBan } = await import(
-  "../../../../../src/features/moderation/services/getBan.service.js"
+  "../../../../../src/features/moderation/services/get-ban.service.js"
 );
 const { default: sendBanNoticeEmail } = await import(
-  "../../../../../src/features/moderation/services/sendBanNoticeEmail.service.js"
+  "../../../../../src/features/moderation/services/send-ban-notice-email.service.js"
 );
 const { default: sendUnbanNoticeEmail } = await import(
-  "../../../../../src/features/moderation/services/sendUnbanNoticeEmail.service.js"
+  "../../../../../src/features/moderation/services/send-unban-notice-email.service.js"
 );
 
 describe("moderation core services", () => {

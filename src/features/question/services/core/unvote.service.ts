@@ -2,10 +2,10 @@ import mongoose from "mongoose";
 
 import { getRedisCacheClient } from "../../../../infrastructure/redis/redis.config.js";
 
-import { getContentTypeLabel } from "../../../../shared/content/contentTypeLabel.util.js";
-import HttpError from "../../../../infrastructure/http/utils/httpError.util.js";
-import invalidateCacheOnUnvote from "../../utils/invalidateCacheOnUnvote.util.js";
-import { makeJobId } from "../../../../shared/makeJobId.util.js";
+import { getContentTypeLabel } from "../../../../shared/content/content-type-label.util.js";
+import HttpError from "../../../../infrastructure/http/utils/http-error.util.js";
+import invalidateCacheOnUnvote from "../../utils/invalidate-cache-on-unvote.util.js";
+import { makeJobId } from "../../../../shared/make-job-id.util.js";
 
 import Question from "../../models/question.model.js";
 import Answer from "../../models/answer.model.js";

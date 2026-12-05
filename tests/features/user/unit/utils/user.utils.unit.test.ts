@@ -25,7 +25,7 @@ vi.mock("../../../../../src/infrastructure/redis/redis.config.js", () => ({
     del: redisDel,
   }),
 }));
-vi.mock("../../../../../src/infrastructure/cache/clearCache.util.js", () => ({
+vi.mock("../../../../../src/infrastructure/cache/clear-cache.util.js", () => ({
   clearReportsCache,
   clearStrikesCache,
 }));
@@ -36,31 +36,31 @@ vi.mock("../../../../../src/infrastructure/storage/s3.config.js", () => ({
   bucketName: "bucket",
 }));
 vi.mock("@aws-sdk/client-s3", () => ({
-  HeadObjectCommand: function HeadObjectCommand(input: unknown) {
+  HeadObjectCommand: function (input: unknown) {
     return input;
   },
-  CopyObjectCommand: function CopyObjectCommand(input: unknown) {
+  CopyObjectCommand: function (input: unknown) {
     return input;
   },
-  DeleteObjectCommand: function DeleteObjectCommand(input: unknown) {
+  DeleteObjectCommand: function (input: unknown) {
     return input;
   },
 }));
 
 const { default: updateUserStats } = await import(
-  "../../../../../src/features/user/utils/updateUserStats.util.js"
+  "../../../../../src/features/user/utils/update-user-stats.util.js"
 );
 const { default: clearModerationCachesForUser } = await import(
-  "../../../../../src/features/moderation/utils/clearModerationCachesForUser.util.js"
+  "../../../../../src/features/moderation/utils/clear-moderation-caches-for-user.util.js"
 );
 const { default: clearUserCache } = await import(
-  "../../../../../src/features/user/utils/clearUserCache.util.js"
+  "../../../../../src/features/user/utils/clear-user-cache.util.js"
 );
 const { default: getObjectKeyFromUrl } = await import(
-  "../../../../../src/infrastructure/storage/getObjectKeyFromUrl.util.js"
+  "../../../../../src/infrastructure/storage/get-object-key-from-url.util.js"
 );
 const { default: moveS3Object } = await import(
-  "../../../../../src/infrastructure/storage/moveS3Object.util.js"
+  "../../../../../src/infrastructure/storage/move-s3-object.util.js"
 );
 
 describe("user utils", () => {

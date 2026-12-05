@@ -4,7 +4,7 @@ import {
   mockModerationUnitModules,
   mockModerationUnitTestEnvironment as env,
   resetModerationUnitTestEnvironment,
-} from "../../../../helpers/moderation/mockModerationUnitTestEnvironment.js";
+} from "../../../../helpers/moderation/mock-moderation-unit-test-environment.js";
 
 const llmGatewayModerate = vi.fn();
 const s3Send = vi.fn();
@@ -15,14 +15,14 @@ vi.mock(
   () => mockModerationUnitModules.redisConfig,
 );
 vi.mock(
-  "../../../../../src/shared/makeJobId.util.js",
+  "../../../../../src/shared/make-job-id.util.js",
   () => mockModerationUnitModules.makeJobId,
 );
 vi.mock(
-  "../../../../../src/features/notification/services/routeNotification.service.js",
+  "../../../../../src/features/notification/services/route-notification.service.js",
   () => mockModerationUnitModules.routeNotificationService,
 );
-vi.mock("../../../../../src/infrastructure/llmGateway/services/llmGateway.service.js", () => ({
+vi.mock("../../../../../src/infrastructure/llm-gateway/services/llm-gateway.service.js", () => ({
   default: {
     moderate: llmGatewayModerate,
   },
@@ -48,59 +48,59 @@ vi.mock(
   "../../../../../src/features/question/models/reply.model.js",
   () => mockModerationUnitModules.replyModel,
 );
-vi.mock("../../../../../src/features/aiAnswer/models/aiAnswer.model.js", () => ({
+vi.mock("../../../../../src/features/ai-answer/models/ai-answer.model.js", () => ({
   default: {
     findById: vi.fn(),
   },
 }));
 vi.mock(
-  "../../../../../src/features/aiAnswer/models/aiAnswerFeedback.model.js",
+  "../../../../../src/features/ai-answer/models/ai-answer-feedback.model.js",
   () => mockModerationUnitModules.aiAnswerFeedbackModel,
 );
 vi.mock(
-  "../../../../../src/infrastructure/cache/clearCache.util.js",
+  "../../../../../src/infrastructure/cache/clear-cache.util.js",
   () => mockModerationUnitModules.clearCacheUtil,
 );
 vi.mock("@aws-sdk/client-rekognition", () => ({
-  Rekognition: function Rekognition() {
+  Rekognition: function () {
     return {
       send: rekognitionSend,
     };
   },
-  DetectModerationLabelsCommand: function DetectModerationLabelsCommand(
+  DetectModerationLabelsCommand: function (
     input: unknown,
   ) {
     return input;
   },
 }));
 vi.mock("@aws-sdk/client-s3", () => ({
-  DeleteObjectCommand: function DeleteObjectCommand(input: unknown) {
+  DeleteObjectCommand: function (input: unknown) {
     return input;
   },
 }));
 
 const { buildAiModerationPolicy, isLowConfidenceHighRiskCategory } =
-  await import("../../../../../src/features/moderation/services/ai/aiModeration.policy.js");
+  await import("../../../../../src/features/moderation/services/ai/ai-moderation.policy.js");
 const { default: aiModerateContent } = await import(
-  "../../../../../src/features/moderation/services/ai/aiModeration.service.js"
+  "../../../../../src/features/moderation/services/ai/ai-moderation.service.js"
 );
 const { checkAdminModPointsLimit, addAdminModPoints } = await import(
-  "../../../../../src/features/moderation/services/modPoints.service.js"
+  "../../../../../src/features/moderation/services/mod-points.service.js"
 );
 const { default: moderateFile } = await import(
-  "../../../../../src/features/moderation/services/fileModeration.service.js"
+  "../../../../../src/features/moderation/services/file-moderation.service.js"
 );
 const { default: buildAiModerationNotificationMeta } = await import(
-  "../../../../../src/features/moderation/utils/aiModerationNotificationMeta.util.js"
+  "../../../../../src/features/moderation/utils/ai-moderation-notification-meta.util.js"
 );
 const { default: calculateTempBanMs } = await import(
-  "../../../../../src/features/moderation/utils/calculateTempBanMs.util.js"
+  "../../../../../src/features/moderation/utils/calculate-temp-ban-ms.util.js"
 );
 const { default: computeRiskScore } = await import(
-  "../../../../../src/features/moderation/utils/computeRiskScore.util.js"
+  "../../../../../src/features/moderation/utils/compute-risk-score.util.js"
 );
 const { formatBanDurationBreakdown, formatBanNoticeExpiryUtc } = await import(
-  "../../../../../src/features/moderation/utils/formatBanNotice.util.js"
+  "../../../../../src/features/moderation/utils/format-ban-notice.util.js"
 );
 
 describe("moderation utils", () => {
@@ -385,7 +385,7 @@ describe("moderation utils", () => {
     }));
 
     const { default: deactivateContentReloaded } = await import(
-      "../../../../../src/features/moderation/utils/deactivateContent.util.js"
+      "../../../../../src/features/moderation/utils/deactivate-content.util.js"
     );
 
     await deactivateContentReloaded("QUESTION", "question_1");

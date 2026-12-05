@@ -2,7 +2,7 @@ import z from "zod";
 
 import { Interest } from "../../../generated/prisma/client.js";
 
-import { hasMinimumBodyLengthAfterTempImageRemoval } from "../utils/contentBodyValidation.util.js";
+import { hasMinimumBodyLengthAfterTempImageRemoval } from "../utils/content-body-validation.util.js";
 
 import { leoProfanity, objectIdSchema } from "./shared.js";
 

@@ -1,4 +1,4 @@
-import type { LLMMetadata } from "../../src/infrastructure/llmGateway/services/llmGateway.types.js";
+import type { LLMMetadata } from "../../src/infrastructure/llm-gateway/services/llm-gateway.types.js";
 
 import type { SuggestionEvalCase, SuggestionEvalInput } from "./schema.js";
 import {

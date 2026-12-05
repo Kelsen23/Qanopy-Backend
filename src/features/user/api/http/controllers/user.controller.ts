@@ -1,6 +1,6 @@
 import { Response } from "express";
 
-import AuthenticatedRequest from "../../../../../infrastructure/http/authenticatedRequest.type.js";
+import AuthenticatedRequest from "../../../../../infrastructure/http/authenticated-request.type.js";
 
 import {
   deleteAccount as deleteAccountService,
@@ -16,9 +16,9 @@ import {
   verifyEmailChange as verifyEmailChangeService,
 } from "../../../services/user.service.js";
 
-import getDeviceInfo from "../../../../auth/utils/getDeviceInfo.util.js";
+import getDeviceInfo from "../../../../auth/utils/get-device-info.util.js";
 
-import asyncHandler from "../../../../../infrastructure/http/middleware/asyncHandler.middleware.js";
+import asyncHandler from "../../../../../infrastructure/http/middleware/async-handler.middleware.js";
 
 const updateProfilePicture = asyncHandler(
   async (req: AuthenticatedRequest, res: Response) => {

@@ -4,14 +4,14 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import type { HnswAnnParameters } from "./hnswAdapter.js";
+import type { HnswAnnParameters } from "./hnsw-adapter.js";
 
 import {
   generateSyntheticANNWorkload,
   type ANNVectorDistribution,
-} from "./generateWorkload.js";
-import { defaultHnswAnnParameters } from "./hnswAdapter.js";
-import { createAnnWorkloadProfile } from "./profileWriter.js";
+} from "./generate-workload.js";
+import { defaultHnswAnnParameters } from "./hnsw-adapter.js";
+import { createAnnWorkloadProfile } from "./profile-writer.js";
 import { createAnnRunReport } from "./report.js";
 import { runAnnWorkloadProfile } from "./runner.js";
 
@@ -120,7 +120,7 @@ const measureIndexBuildRssDelta = (
   workload: (typeof workloads)[number],
   parameters: HnswAnnParameters,
 ) => {
-  const probePath = fileURLToPath(new URL("./memoryProbe.ts", import.meta.url));
+  const probePath = fileURLToPath(new URL("./memory-probe.ts", import.meta.url));
   const serializedInput = JSON.stringify({
     indexType,
     workload: {
@@ -189,14 +189,14 @@ const isDominated = (candidate: AnnSuiteRun, alternatives: AnnSuiteRun[]) => {
     if (alternative === candidate) return false;
 
     const alternativeMetrics = metrics(alternative);
-    const noWorse = alternativeMetrics.every(
+    const isNotWorse = alternativeMetrics.every(
       (value, index) => value >= (candidateMetrics[index] ?? 0),
     );
-    const strictlyBetter = alternativeMetrics.some(
+    const isStrictlyBetter = alternativeMetrics.some(
       (value, index) => value > (candidateMetrics[index] ?? 0),
     );
 
-    return noWorse && strictlyBetter;
+    return isNotWorse && isStrictlyBetter;
   });
 };
 

@@ -4,13 +4,13 @@ import { fileURLToPath } from "node:url";
 import type {
   ANNVectorDistribution,
   SyntheticANNWorkloadOptions,
-} from "./generateWorkload.js";
+} from "./generate-workload.js";
 
 import {
   defaultSyntheticANNWorkloadOptions,
   generateSyntheticANNWorkload,
-} from "./generateWorkload.js";
-import { writeAnnWorkloadProfile } from "./profileWriter.js";
+} from "./generate-workload.js";
+import { writeAnnWorkloadProfile } from "./profile-writer.js";
 
 const usage = `Usage: npm run prepare:ann -- [options]
 

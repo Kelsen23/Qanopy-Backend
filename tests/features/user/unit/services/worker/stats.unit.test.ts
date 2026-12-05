@@ -39,7 +39,7 @@ vi.mock("../../../../../../src/features/question/models/answer.model.js", () => 
   },
 }));
 
-vi.mock("../../../../../../src/features/user/utils/updateUserStats.util.js", () => ({
+vi.mock("../../../../../../src/features/user/utils/update-user-stats.util.js", () => ({
   default: updateUserStats,
 }));
 

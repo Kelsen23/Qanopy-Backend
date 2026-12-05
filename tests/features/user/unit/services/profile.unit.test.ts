@@ -5,7 +5,7 @@ import {
   resetUserUnitTestEnvironment,
   seedRedisValue,
   mockUserUnitTestEnvironment as userUnitTestEnvironment,
-} from "../../../../helpers/user/mockUserUnitTestEnvironment.js";
+} from "../../../../helpers/user/mock-user-unit-test-environment.js";
 
 vi.mock(
   "../../../../../src/infrastructure/database/prisma.config.js",
@@ -16,31 +16,31 @@ vi.mock(
   () => mockUserUnitModules.redisConfig,
 );
 vi.mock(
-  "../../../../../src/infrastructure/cache/clearCache.util.js",
+  "../../../../../src/infrastructure/cache/clear-cache.util.js",
   () => mockUserUnitModules.clearCacheUtil,
 );
 vi.mock(
-  "../../../../../src/shared/makeJobId.util.js",
+  "../../../../../src/shared/make-job-id.util.js",
   () => mockUserUnitModules.makeJobId,
 );
 vi.mock(
-  "../../../../../src/features/auth/utils/buildDeletedUserData.util.js",
+  "../../../../../src/features/auth/utils/build-deleted-user-data.util.js",
   () => mockUserUnitModules.buildDeletedUserData,
 );
 vi.mock(
-  "../../../../../src/infrastructure/realtime/utils/publishSocketDisconnect.util.js",
+  "../../../../../src/infrastructure/realtime/utils/publish-socket-disconnect.util.js",
   () => mockUserUnitModules.publishSocketDisconnect,
 );
 vi.mock(
-  "../../../../../src/features/user/queues/accountDeletion.queue.js",
+  "../../../../../src/features/user/queues/account-deletion.queue.js",
   () => mockUserUnitModules.accountDeletionQueue,
 );
 
 const { default: updateProfile } = await import(
-  "../../../../../src/features/user/services/updateProfile.service.js"
+  "../../../../../src/features/user/services/update-profile.service.js"
 );
 const { default: deleteAccount } = await import(
-  "../../../../../src/features/user/services/deleteAccount.service.js"
+  "../../../../../src/features/user/services/delete-account.service.js"
 );
 
 const makeFullUser = (overrides: Record<string, unknown> = {}) =>

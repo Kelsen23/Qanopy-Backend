@@ -4,14 +4,14 @@ import {
   mockModerationUnitModules,
   mockModerationUnitTestEnvironment as moderationUnitTestEnvironment,
   resetModerationUnitTestEnvironment,
-} from "../../../../helpers/moderation/mockModerationUnitTestEnvironment.js";
+} from "../../../../helpers/moderation/mock-moderation-unit-test-environment.js";
 
 vi.mock(
   "../../../../../src/features/question/models/question.model.js",
   () => mockModerationUnitModules.questionModel,
 );
 vi.mock(
-  "../../../../../src/features/question/models/questionVersion.model.js",
+  "../../../../../src/features/question/models/question-version.model.js",
   () => mockModerationUnitModules.questionVersionModel,
 );
 vi.mock(
@@ -23,15 +23,15 @@ vi.mock(
   () => mockModerationUnitModules.replyModel,
 );
 vi.mock(
-  "../../../../../src/features/aiAnswer/models/aiAnswerFeedback.model.js",
+  "../../../../../src/features/ai-answer/models/ai-answer-feedback.model.js",
   () => mockModerationUnitModules.aiAnswerFeedbackModel,
 );
 
 const { default: loadModerationContent } = await import(
-  "../../../../../src/features/moderation/services/ai/loadModerationContent.service.js"
+  "../../../../../src/features/moderation/services/ai/load-moderation-content.service.js"
 );
 const { default: isAiModerationTargetStillPending } = await import(
-  "../../../../../src/features/moderation/services/ai/isAiModerationTargetStillPending.service.js"
+  "../../../../../src/features/moderation/services/ai/is-ai-moderation-target-still-pending.service.js"
 );
 
 describe("moderation AI helper services", () => {

@@ -1,14 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import request from "supertest";
 
-import { createUserTestApp } from "../../../../helpers/createTestApp.js";
-import { createUserServiceModuleMock } from "../../../../helpers/user/createUserServiceModuleMock.js";
+import { createUserTestApp } from "../../../../helpers/create-test-app.js";
+import { createUserServiceModuleMock } from "../../../../helpers/user/create-user-service-module-mock.js";
 import {
   createMockAuthMiddlewareModule,
   mockAuthContextState,
   resetMockAuthContextState,
-} from "../../../../helpers/auth/mockAuthContext.js";
-import { mockUserLimiters } from "../../../../helpers/user/mockUserLimiters.js";
+} from "../../../../helpers/auth/mock-auth-context.js";
+import { mockUserLimiters } from "../../../../helpers/user/mock-user-limiters.js";
 
 const mocks = vi.hoisted(() => ({
   updateProfileService: vi.fn(),

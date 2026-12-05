@@ -78,11 +78,15 @@ export default [
         },
         {
           selector: "function",
-          format: ["camelCase", "PascalCase"],
+          format: ["camelCase"],
           leadingUnderscore: "allow",
         },
         {
           selector: "typeLike",
+          format: ["PascalCase"],
+        },
+        {
+          selector: "enumMember",
           format: ["PascalCase"],
         },
       ],

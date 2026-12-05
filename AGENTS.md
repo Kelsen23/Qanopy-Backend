@@ -45,6 +45,15 @@ Keep related imports together inside each group. Prefer stable, readable orderin
 - Keep route families grouped by prefix, such as `/auth/email/*`, `/auth/password/*`, and `/auth/oauth/*`.
 - Use verbs only when the action is not naturally modeled as a resource update.
 
+## Identifier And Path Naming
+
+- Use lowercase `kebab-case` for authored source, test, and evaluation files and directories. Keep generated files under their generator's naming rules.
+- Use `camelCase` for variables, parameters, and functions; use `PascalCase` for types, interfaces, classes, and enums.
+- Use `PascalCase` for TypeScript enum members. Use `UPPER_SNAKE_CASE` for stable module-level constants and environment variables; use `camelCase` for ordinary `const` bindings.
+- Prefix boolean variables and functions with `is`, `has`, `can`, or `should` when that makes their meaning clearer.
+- Keep external JSON, API, provider, and database field names aligned with their existing contracts and schemas.
+- Name tests after the source module, with the established `.unit.test.ts`, `.int.test.ts`, or `.spec.ts` suffix.
+
 ## Practical Rules
 
 - controller -> service for business logic

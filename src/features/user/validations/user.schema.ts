@@ -3,7 +3,7 @@ import z from "zod";
 import {
   profileBioSchema,
   profileDisplayNameSchema,
-} from "../utils/profileFieldValidation.util.js";
+} from "../utils/profile-field-validation.util.js";
 
 import {
   activeEmailSchema,

@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 
-import AuthenticatedRequest from "../../../../../infrastructure/http/authenticatedRequest.type.js";
+import AuthenticatedRequest from "../../../../../infrastructure/http/authenticated-request.type.js";
 
 import {
   changePassword as changePasswordService,
@@ -16,11 +16,11 @@ import {
   verifyResetPasswordOtp as verifyResetPasswordOtpService,
 } from "../../../services/auth.service.js";
 
-import generateToken from "../../../utils/generateToken.util.js";
-import getDeviceInfo from "../../../utils/getDeviceInfo.util.js";
-import sanitizeUser from "../../../utils/sanitizeUser.util.js";
+import generateToken from "../../../utils/generate-token.util.js";
+import getDeviceInfo from "../../../utils/get-device-info.util.js";
+import sanitizeUser from "../../../utils/sanitize-user.util.js";
 
-import asyncHandler from "../../../../../infrastructure/http/middleware/asyncHandler.middleware.js";
+import asyncHandler from "../../../../../infrastructure/http/middleware/async-handler.middleware.js";
 
 const register = asyncHandler(async (req: Request, res: Response) => {
   const { username, email, password } = req.body;

@@ -1,6 +1,6 @@
 import type { Response } from "express";
 
-import type AuthenticatedRequest from "../../../../../infrastructure/http/authenticatedRequest.type.js";
+import type AuthenticatedRequest from "../../../../../infrastructure/http/authenticated-request.type.js";
 
 import {
   acceptAnswer as acceptAnswerService,
@@ -18,7 +18,7 @@ import {
   vote as voteService,
 } from "../../../services/question.service.js";
 
-import asyncHandler from "../../../../../infrastructure/http/middleware/asyncHandler.middleware.js";
+import asyncHandler from "../../../../../infrastructure/http/middleware/async-handler.middleware.js";
 
 const createQuestion = asyncHandler(
   async (req: AuthenticatedRequest, res: Response) => {

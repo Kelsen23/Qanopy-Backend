@@ -1,7 +1,7 @@
 import type { QuestionSuggestionResult } from "../../src/features/question/validations/suggestion.schema.js";
-import type { LLMMetadata } from "../../src/infrastructure/llmGateway/services/llmGateway.types.js";
+import type { LLMMetadata } from "../../src/infrastructure/llm-gateway/services/llm-gateway.types.js";
 
-import llmGateway from "../../src/infrastructure/llmGateway/services/llmGateway.service.js";
+import llmGateway from "../../src/infrastructure/llm-gateway/services/llm-gateway.service.js";
 
 import type {
   SemanticJudgeCriterion,

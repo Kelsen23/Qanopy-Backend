@@ -1,8 +1,8 @@
 import { Response } from "express";
 
-import AuthenticatedRequest from "../../../../../infrastructure/http/authenticatedRequest.type.js";
+import AuthenticatedRequest from "../../../../../infrastructure/http/authenticated-request.type.js";
 
-import asyncHandler from "../../../../../infrastructure/http/middleware/asyncHandler.middleware.js";
+import asyncHandler from "../../../../../infrastructure/http/middleware/async-handler.middleware.js";
 
 import {
   createReport as createReportService,

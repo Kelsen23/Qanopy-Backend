@@ -4,7 +4,7 @@ import {
   mockEmailWorkerModules,
   mockEmailWorkerTestEnvironment,
   resetEmailWorkerTestEnvironment,
-} from "../../../../helpers/mockEmailWorkerTestEnvironment.js";
+} from "../../../../helpers/mock-email-worker-test-environment.js";
 
 vi.mock("bullmq", () => mockEmailWorkerModules.bullmq);
 vi.mock(
@@ -12,19 +12,15 @@ vi.mock(
   () => mockEmailWorkerModules.redisConfig,
 );
 vi.mock(
-  "../../../../../src/infrastructure/database/prisma.config.js",
-  () => mockEmailWorkerModules.prismaConfig,
-);
-vi.mock(
   "../../../../../src/infrastructure/email/nodemailer.config.js",
   () => mockEmailWorkerModules.nodemailerConfig,
 );
 vi.mock(
-  "../../../../../src/features/auth/services/unverifiedAccountCleanup.service.js",
+  "../../../../../src/features/auth/services/unverified-account-cleanup.service.js",
   () => mockEmailWorkerModules.unverifiedAccountCleanupService,
 );
 vi.mock(
-  "../../../../../src/features/user/services/userData.service.js",
+  "../../../../../src/features/user/services/user-data.service.js",
   () => mockEmailWorkerModules.userDataService,
 );
 

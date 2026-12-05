@@ -2,11 +2,11 @@ import { performance } from "node:perf_hooks";
 
 import type { ANNWorkloadProfile } from "./schema.js";
 import type { AnnQueryRecallScore } from "./score.js";
-import type { HnswAnnParameters } from "./hnswAdapter.js";
+import type { HnswAnnParameters } from "./hnsw-adapter.js";
 import type { AnnRecallSummaryAtK } from "./summary.js";
 
-import { buildExactCosineIndex } from "./exactCosineIndex.js";
-import { buildHnswAnnIndex, defaultHnswAnnParameters } from "./hnswAdapter.js";
+import { buildExactCosineIndex } from "./exact-cosine-index.js";
+import { buildHnswAnnIndex, defaultHnswAnnParameters } from "./hnsw-adapter.js";
 import { scoreAnnRecall } from "./score.js";
 import { summarizeAnnRecall } from "./summary.js";
 

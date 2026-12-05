@@ -3,9 +3,9 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { performance } from "node:perf_hooks";
 import { fileURLToPath } from "node:url";
 
-import { verifyQuestionSecurityWithMetadata } from "../../src/features/question/services/ai/securityVerifier.service.js";
+import { verifyQuestionSecurityWithMetadata } from "../../src/features/question/services/ai/security-verifier.service.js";
 
-import { llmGatewayConfig } from "../../src/infrastructure/llmGateway/llmGateway.config.js";
+import { llmGatewayConfig } from "../../src/infrastructure/llm-gateway/llm-gateway.config.js";
 
 import { loadSecurityEvalCases } from "./load.js";
 import {

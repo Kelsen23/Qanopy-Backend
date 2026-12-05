@@ -16,13 +16,13 @@ import {
   getFlattenedUserByEmail,
   getFlattenedUserByUsername,
   normalizedUserInclude,
-} from "../../user/services/userData.service.js";
+} from "../../user/services/user-data.service.js";
 
 import prisma from "../../../infrastructure/database/prisma.config.js";
 
-import HttpError from "../../../infrastructure/http/utils/httpError.util.js";
-import { makeUniqueJobId } from "../../../shared/makeJobId.util.js";
-import { otpEmailHtml } from "../../email/utils/renderTemplate.util.js";
+import HttpError from "../../../infrastructure/http/utils/http-error.util.js";
+import { makeUniqueJobId } from "../../../shared/make-job-id.util.js";
+import { otpEmailHtml } from "../../email/utils/render-template.util.js";
 
 import emailQueue from "../../email/queues/email.queue.js";
 

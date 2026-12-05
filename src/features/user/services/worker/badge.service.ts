@@ -1,6 +1,6 @@
 import { badgeTriggers, type BadgeTrigger } from "../badge/badge.shared.js";
 
-import awardBadge from "../badge/awardBadge.service.js";
+import awardBadge from "../badge/award-badge.service.js";
 
 const isBadgeTrigger = (value: string): value is BadgeTrigger =>
   Object.values(badgeTriggers).includes(value as BadgeTrigger);

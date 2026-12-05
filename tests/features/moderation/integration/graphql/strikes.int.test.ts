@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import executeModerationGraphql from "../../../../helpers/moderation/executeModerationGraphql.js";
-import type { ModerationGraphqlContext } from "../../../../helpers/moderation/executeModerationGraphql.js";
+import executeModerationGraphql from "../../../../helpers/moderation/execute-moderation-graphql.js";
+import type { ModerationGraphqlContext } from "../../../../helpers/moderation/execute-moderation-graphql.js";
 
 const query = `
   query Strikes($filter: StrikeFilter, $cursor: StrikeCursorInput, $limitCount: Int) {

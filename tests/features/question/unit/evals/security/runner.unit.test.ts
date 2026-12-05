@@ -6,7 +6,7 @@ import {
   createSecurityFailure,
   createSecurityResult,
 } from "../../../../../helpers/evals/security/fixtures.js";
-import { createSecurityEvalRunnerMocks } from "../../../../../helpers/evals/security/mockSecurityEvalRunner.js";
+import { createSecurityEvalRunnerMocks } from "../../../../../helpers/evals/security/mock-security-eval-runner.js";
 import {
   calculateSummary,
   runCase,

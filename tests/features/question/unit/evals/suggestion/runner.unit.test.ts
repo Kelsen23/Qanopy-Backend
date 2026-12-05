@@ -10,7 +10,7 @@ import type {
   SuggestionEvalCase,
   SuggestionEvalInput,
 } from "../../../../../../evals/suggestion/schema.js";
-import type { LLMProvider } from "../../../../../../src/infrastructure/llmGateway/services/llmGateway.types.js";
+import type { LLMProvider } from "../../../../../../src/infrastructure/llm-gateway/services/llm-gateway.types.js";
 
 const suggestion = {
   suggestedTitle: "Why does my Node.js request fail?",

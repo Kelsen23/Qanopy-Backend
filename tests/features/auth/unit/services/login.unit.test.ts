@@ -5,7 +5,7 @@ import {
   resetAuthUnitTestEnvironment,
   seedBcryptCompareResult,
   mockAuthUnitTestEnvironment as authUnitTestEnvironment,
-} from "../../../../helpers/auth/mockAuthUnitTestEnvironment.js";
+} from "../../../../helpers/auth/mock-auth-unit-test-environment.js";
 
 vi.mock(
   "../../../../../src/infrastructure/database/prisma.config.js",
@@ -17,7 +17,7 @@ vi.mock(
 );
 vi.mock("bcrypt", () => mockAuthUnitModules.bcrypt);
 vi.mock(
-  "../../../../../src/features/auth/services/unverifiedAccountCleanup.service.js",
+  "../../../../../src/features/auth/services/unverified-account-cleanup.service.js",
   () => mockAuthUnitModules.unverifiedAccountCleanup,
 );
 

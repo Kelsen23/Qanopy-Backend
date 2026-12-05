@@ -4,7 +4,7 @@ import {
   mockAuthUnitModules,
   mockAuthUnitTestEnvironment as env,
   resetAuthUnitTestEnvironment,
-} from "../../../../helpers/auth/mockAuthUnitTestEnvironment.js";
+} from "../../../../helpers/auth/mock-auth-unit-test-environment.js";
 
 const jwtSign = vi.fn();
 const googleVerifyIdToken = vi.fn();
@@ -25,25 +25,25 @@ vi.mock("google-auth-library", () => ({
 }));
 
 const { default: buildDeletedUserData } = await import(
-  "../../../../../src/features/auth/utils/buildDeletedUserData.util.js"
+  "../../../../../src/features/auth/utils/build-deleted-user-data.util.js"
 );
 const { default: generateOAuthUsername } = await import(
-  "../../../../../src/features/auth/utils/generateOAuthUsername.util.js"
+  "../../../../../src/features/auth/utils/generate-oauth-username.util.js"
 );
 const { default: generateToken } = await import(
-  "../../../../../src/features/auth/utils/generateToken.util.js"
+  "../../../../../src/features/auth/utils/generate-token.util.js"
 );
 const { default: getDeviceInfo } = await import(
-  "../../../../../src/features/auth/utils/getDeviceInfo.util.js"
+  "../../../../../src/features/auth/utils/get-device-info.util.js"
 );
 const { default: sanitizeUser } = await import(
-  "../../../../../src/features/auth/utils/sanitizeUser.util.js"
+  "../../../../../src/features/auth/utils/sanitize-user.util.js"
 );
 const { default: sanitizeUserForAuth } = await import(
-  "../../../../../src/features/auth/utils/sanitizeUserForAuth.util.js"
+  "../../../../../src/features/auth/utils/sanitize-user-for-auth.util.js"
 );
 const { default: verifyGoogleToken } = await import(
-  "../../../../../src/features/auth/utils/verifyGoogleToken.util.js"
+  "../../../../../src/features/auth/utils/verify-google-token.util.js"
 );
 
 describe("auth utils", () => {

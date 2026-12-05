@@ -1,9 +1,9 @@
 import bcrypt from "bcrypt";
 
 import { cacheUser, handleExpiredUnverifiedUser } from "./auth.shared.js";
-import { getFlattenedUserByEmail } from "../../user/services/userData.service.js";
+import { getFlattenedUserByEmail } from "../../user/services/user-data.service.js";
 
-import HttpError from "../../../infrastructure/http/utils/httpError.util.js";
+import HttpError from "../../../infrastructure/http/utils/http-error.util.js";
 
 type LoginInput = {
   email: string;

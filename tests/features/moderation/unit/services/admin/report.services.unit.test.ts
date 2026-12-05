@@ -4,7 +4,7 @@ import {
   mockModerationUnitModules,
   mockModerationUnitTestEnvironment as moderationUnitTestEnvironment,
   resetModerationUnitTestEnvironment,
-} from "../../../../../helpers/moderation/mockModerationUnitTestEnvironment.js";
+} from "../../../../../helpers/moderation/mock-moderation-unit-test-environment.js";
 
 const mockRandomUUID = vi
   .fn<() => string>()
@@ -29,7 +29,7 @@ vi.mock(
   () => mockModerationUnitModules.questionModel,
 );
 vi.mock(
-  "../../../../../../src/features/question/models/questionVersion.model.js",
+  "../../../../../../src/features/question/models/question-version.model.js",
   () => mockModerationUnitModules.questionVersionModel,
 );
 vi.mock(
@@ -41,75 +41,75 @@ vi.mock(
   () => mockModerationUnitModules.replyModel,
 );
 vi.mock(
-  "../../../../../../src/features/aiAnswer/models/aiAnswerFeedback.model.js",
+  "../../../../../../src/features/ai-answer/models/ai-answer-feedback.model.js",
   () => mockModerationUnitModules.aiAnswerFeedbackModel,
 );
 vi.mock(
-  "../../../../../../src/infrastructure/cache/clearCache.util.js",
+  "../../../../../../src/infrastructure/cache/clear-cache.util.js",
   () => mockModerationUnitModules.clearCacheUtil,
 );
 vi.mock(
-  "../../../../../../src/shared/makeJobId.util.js",
+  "../../../../../../src/shared/make-job-id.util.js",
   () => mockModerationUnitModules.makeJobId,
 );
 vi.mock(
-  "../../../../../../src/features/moderation/queues/moderationAudit.queue.js",
+  "../../../../../../src/features/moderation/queues/moderation-audit.queue.js",
   () => mockModerationUnitModules.moderationAuditQueue,
 );
 vi.mock(
-  "../../../../../../src/features/notification/services/routeNotification.service.js",
+  "../../../../../../src/features/notification/services/route-notification.service.js",
   () => mockModerationUnitModules.routeNotificationService,
 );
 vi.mock(
-  "../../../../../../src/features/moderation/services/removeModeratedContent.service.js",
+  "../../../../../../src/features/moderation/services/remove-moderated-content.service.js",
   () => mockModerationUnitModules.removeModeratedContentService,
 );
 vi.mock(
-  "../../../../../../src/features/moderation/services/applyAdminContentModerationDecision.service.js",
+  "../../../../../../src/features/moderation/services/apply-admin-content-moderation-decision.service.js",
   () => mockModerationUnitModules.applyAdminContentModerationDecisionService,
 );
 vi.mock(
-  "../../../../../../src/features/moderation/services/admin/runSideEffectWithRetry.service.js",
+  "../../../../../../src/features/moderation/services/admin/run-side-effect-with-retry.service.js",
   () => mockModerationUnitModules.runSideEffectWithRetryService,
 );
 vi.mock(
-  "../../../../../../src/features/moderation/services/admin/report/applyAdminReportModerationDecision.service.js",
+  "../../../../../../src/features/moderation/services/admin/report/apply-admin-report-moderation-decision.service.js",
   () => mockModerationUnitModules.applyAdminReportModerationDecisionService,
 );
 vi.mock(
-  "../../../../../../src/features/moderation/services/admin/report/moderateReportBanTemp.service.js",
+  "../../../../../../src/features/moderation/services/admin/report/moderate-report-ban-temp.service.js",
   () => mockModerationUnitModules.moderateReportBanTempService,
 );
 vi.mock(
-  "../../../../../../src/features/moderation/services/admin/report/moderateReportBanPerm.service.js",
+  "../../../../../../src/features/moderation/services/admin/report/moderate-report-ban-perm.service.js",
   () => mockModerationUnitModules.moderateReportBanPermService,
 );
 vi.mock(
-  "../../../../../../src/features/moderation/services/admin/report/moderateReportWarn.service.js",
+  "../../../../../../src/features/moderation/services/admin/report/moderate-report-warn.service.js",
   () => mockModerationUnitModules.moderateReportWarnService,
 );
 vi.mock(
-  "../../../../../../src/features/moderation/services/admin/report/moderateReportIgnore.service.js",
+  "../../../../../../src/features/moderation/services/admin/report/moderate-report-ignore.service.js",
   () => mockModerationUnitModules.moderateReportIgnoreService,
 );
 
 const { default: assertReportClaimIsCurrent } = await import(
-  "../../../../../../src/features/moderation/services/admin/report/assertReportClaimIsCurrent.service.js"
+  "../../../../../../src/features/moderation/services/admin/report/assert-report-claim-is-current.service.js"
 );
 const { default: finalizeReportReview } = await import(
-  "../../../../../../src/features/moderation/services/admin/report/finalizeReportReview.service.js"
+  "../../../../../../src/features/moderation/services/admin/report/finalize-report-review.service.js"
 );
 const { default: resolveReportStatus } = await import(
-  "../../../../../../src/features/moderation/services/admin/report/resolveReportStatus.service.js"
+  "../../../../../../src/features/moderation/services/admin/report/resolve-report-status.service.js"
 );
 const { default: queueReportContentRemoval } = await import(
-  "../../../../../../src/features/moderation/services/admin/report/queueReportContentRemoval.service.js"
+  "../../../../../../src/features/moderation/services/admin/report/queue-report-content-removal.service.js"
 );
 const { default: adminModerateReport } = await import(
-  "../../../../../../src/features/moderation/services/admin/report/adminReportModeration.service.js"
+  "../../../../../../src/features/moderation/services/admin/report/admin-report-moderation.service.js"
 );
 const { default: assertAdminModerationTargetReady } = await import(
-  "../../../../../../src/features/moderation/services/admin/assertAdminModerationTargetReady.service.js"
+  "../../../../../../src/features/moderation/services/admin/assert-admin-moderation-target-ready.service.js"
 );
 
 describe("moderation admin report services", () => {

@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { UserGraphqlContext } from "../../../../helpers/user/executeUserGraphql.js";
+import type { UserGraphqlContext } from "../../../../helpers/user/execute-user-graphql.js";
 
 const getFlattenedUserById = vi.fn();
 
-vi.mock("../../../../../src/features/user/services/userData.service.js", async () => {
+vi.mock("../../../../../src/features/user/services/user-data.service.js", async () => {
   const actual = await vi.importActual<
-    typeof import("../../../../../src/features/user/services/userData.service.js")
-  >("../../../../../src/features/user/services/userData.service.js");
+    typeof import("../../../../../src/features/user/services/user-data.service.js")
+  >("../../../../../src/features/user/services/user-data.service.js");
 
   return {
     ...actual,
@@ -16,7 +16,7 @@ vi.mock("../../../../../src/features/user/services/userData.service.js", async (
 });
 
 const { default: executeUserGraphql } = await import(
-  "../../../../helpers/user/executeUserGraphql.js"
+  "../../../../helpers/user/execute-user-graphql.js"
 );
 
 const query = `

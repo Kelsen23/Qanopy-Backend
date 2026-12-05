@@ -4,7 +4,7 @@ import {
   mockUserWorkerModules,
   mockUserWorkerTestEnvironment,
   resetUserWorkerTestEnvironment,
-} from "../../../../helpers/user/mockUserWorkerTestEnvironment.js";
+} from "../../../../helpers/user/mock-user-worker-test-environment.js";
 
 vi.mock("bullmq", () => mockUserWorkerModules.bullmq);
 vi.mock(
@@ -12,7 +12,7 @@ vi.mock(
   () => mockUserWorkerModules.redisConfig,
 );
 vi.mock(
-  "../../../../../src/features/user/services/badge/awardBadge.service.js",
+  "../../../../../src/features/user/services/badge/award-badge.service.js",
   () => mockUserWorkerModules.awardBadgeService,
 );
 

@@ -6,7 +6,7 @@ import {
   FOUNDING_MEMBER_ELIGIBLE_STAGES,
   normalizeBadgeStage,
 } from "../../../../../src/features/user/services/badge/badge.shared.js";
-import foundingMemberRule from "../../../../../src/features/user/services/badge/rules/foundingMember.rule.js";
+import foundingMemberRule from "../../../../../src/features/user/services/badge/rules/founding-member.rule.js";
 import {
   badgeRules,
   getBadgeRulesForTrigger,

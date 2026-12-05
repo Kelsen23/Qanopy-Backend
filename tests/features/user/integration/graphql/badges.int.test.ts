@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import executeUserGraphql from "../../../../helpers/user/executeUserGraphql.js";
-import type { UserGraphqlContext } from "../../../../helpers/user/executeUserGraphql.js";
+import executeUserGraphql from "../../../../helpers/user/execute-user-graphql.js";
+import type { UserGraphqlContext } from "../../../../helpers/user/execute-user-graphql.js";
 
 const query = `
   query Badges($cursor: UserBadgeCursorInput, $limitCount: Int) {

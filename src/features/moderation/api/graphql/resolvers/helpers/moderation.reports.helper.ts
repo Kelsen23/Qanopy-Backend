@@ -72,12 +72,12 @@ const normalizeModerationTargetType = (value: unknown) =>
 
 const buildReportCacheKey = (
   cursorId: string | undefined,
-  showReviewed: boolean,
+  shouldShowReviewed: boolean,
   limitCount: number,
 ) => {
   const cursorCacheKey = cursorId ?? "initial";
 
-  return `reports:${showReviewed ? "reviewed" : "pending"}:${cursorCacheKey}:${limitCount}`;
+  return `reports:${shouldShowReviewed ? "reviewed" : "pending"}:${cursorCacheKey}:${limitCount}`;
 };
 
 const normalizeReportRecord = (report: {

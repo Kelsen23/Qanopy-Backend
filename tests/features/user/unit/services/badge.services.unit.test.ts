@@ -4,14 +4,14 @@ import {
   mockUserUnitModules,
   resetUserUnitTestEnvironment,
   mockUserUnitTestEnvironment as userUnitTestEnvironment,
-} from "../../../../helpers/user/mockUserUnitTestEnvironment.js";
+} from "../../../../helpers/user/mock-user-unit-test-environment.js";
 
 vi.mock(
   "../../../../../src/infrastructure/database/prisma.config.js",
   () => mockUserUnitModules.prismaConfig,
 );
 vi.mock(
-  "../../../../../src/infrastructure/cache/clearCache.util.js",
+  "../../../../../src/infrastructure/cache/clear-cache.util.js",
   () => mockUserUnitModules.clearCacheUtil,
 );
 vi.mock(
@@ -23,15 +23,15 @@ vi.mock(
   () => mockUserUnitModules.badgeQueue,
 );
 vi.mock(
-  "../../../../../src/shared/makeJobId.util.js",
+  "../../../../../src/shared/make-job-id.util.js",
   () => mockUserUnitModules.makeJobId,
 );
 
 const { default: awardBadge } = await import(
-  "../../../../../src/features/user/services/badge/awardBadge.service.js"
+  "../../../../../src/features/user/services/badge/award-badge.service.js"
 );
 const { default: queueBadgeAward } = await import(
-  "../../../../../src/features/user/services/badge/queueBadgeAward.service.js"
+  "../../../../../src/features/user/services/badge/queue-badge-award.service.js"
 );
 const { badgeTriggers } = await import(
   "../../../../../src/features/user/services/badge/badge.shared.js"

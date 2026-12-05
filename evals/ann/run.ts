@@ -1,15 +1,15 @@
 import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 
-import type { HnswAnnParameters } from "./hnswAdapter.js";
+import type { HnswAnnParameters } from "./hnsw-adapter.js";
 
 import {
   defaultSyntheticANNWorkloadOptions,
   generateSyntheticANNWorkload,
-} from "./generateWorkload.js";
+} from "./generate-workload.js";
 import { loadAnnWorkloadProfile } from "./load.js";
-import { defaultHnswAnnParameters } from "./hnswAdapter.js";
-import { createAnnWorkloadProfile } from "./profileWriter.js";
+import { defaultHnswAnnParameters } from "./hnsw-adapter.js";
+import { createAnnWorkloadProfile } from "./profile-writer.js";
 import { createAnnRunReport, writeAnnRunReport } from "./report.js";
 import { runAnnWorkloadProfile } from "./runner.js";
 

@@ -1,17 +1,17 @@
 import mongoose from "mongoose";
 
-import routeNotification from "../../../notification/services/routeNotification.service.js";
-import queueUserInterest from "../../../user/services/userInterest/queueUserInterest.service.js";
+import routeNotification from "../../../notification/services/route-notification.service.js";
+import queueUserInterest from "../../../user/services/user-interest/queue-user-interest.service.js";
 
 import { getRedisCacheClient } from "../../../../infrastructure/redis/redis.config.js";
 
-import HttpError from "../../../../infrastructure/http/utils/httpError.util.js";
+import HttpError from "../../../../infrastructure/http/utils/http-error.util.js";
 import {
   clearAnswerCache,
   clearQuestionRankingCache,
   clearReplyCache,
-} from "../../../../infrastructure/cache/clearCache.util.js";
-import { makeJobId } from "../../../../shared/makeJobId.util.js";
+} from "../../../../infrastructure/cache/clear-cache.util.js";
+import { makeJobId } from "../../../../shared/make-job-id.util.js";
 
 import Question from "../../models/question.model.js";
 import Answer from "../../models/answer.model.js";
