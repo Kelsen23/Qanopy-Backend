@@ -48,6 +48,7 @@ Keep related imports together inside each group. Prefer stable, readable orderin
 ## Identifier And Path Naming
 
 - Use lowercase `kebab-case` for authored source, test, and evaluation files and directories. Keep generated files under their generator's naming rules.
+- Use lowercase `kebab-case` for npm script names, with colons separating namespaces such as `dev:` and `eval:`.
 - Use `camelCase` for variables, parameters, and functions; use `PascalCase` for types, interfaces, classes, and enums.
 - Use `PascalCase` for TypeScript enum members. Use `UPPER_SNAKE_CASE` for stable module-level constants and environment variables; use `camelCase` for ordinary `const` bindings.
 - Prefix boolean variables and functions with `is`, `has`, `can`, or `should` when that makes their meaning clearer.

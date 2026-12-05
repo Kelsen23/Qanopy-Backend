@@ -28,7 +28,7 @@ The runner is `evals/similar-questions-retrieval/run.ts` and defaults to `dense-
 Run the production architecture with:
 
 ```bash
-npm run eval:similarQuestionsRetrieval -- --dataset=dev --retrieval=dense-v1
+npm run eval:similar-questions-retrieval -- --dataset=dev --retrieval=dense-v1
 ```
 
 Run an offline architecture only when its optional worker and configuration are installed.
