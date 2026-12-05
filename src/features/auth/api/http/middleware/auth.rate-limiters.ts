@@ -2,7 +2,7 @@ import { RateLimiterRedis } from "rate-limiter-flexible";
 
 import { getRedisMessagingClient } from "../../../../../infrastructure/redis/redis.config.js";
 
-import createRateLimiterMiddleware from "../../../../../infrastructure/http/middleware/createRateLimiter.middleware.js";
+import createRateLimiterMiddleware from "../../../../../infrastructure/http/middleware/create-rate-limiter.middleware.js";
 
 import type { Request } from "express";
 

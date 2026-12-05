@@ -4,7 +4,7 @@ import {
   mockModerationUnitModules,
   mockModerationUnitTestEnvironment as moderationUnitTestEnvironment,
   resetModerationUnitTestEnvironment,
-} from "../../../../helpers/moderation/mockModerationUnitTestEnvironment.js";
+} from "../../../../helpers/moderation/mock-moderation-unit-test-environment.js";
 
 const mockRandomUUID = vi.fn<() => string>().mockReturnValue("decision_1");
 const contentTypeEnum = {
@@ -28,7 +28,7 @@ vi.mock(
   () => mockModerationUnitModules.questionModel,
 );
 vi.mock(
-  "../../../../../src/features/question/models/questionVersion.model.js",
+  "../../../../../src/features/question/models/question-version.model.js",
   () => mockModerationUnitModules.questionVersionModel,
 );
 vi.mock(
@@ -40,85 +40,85 @@ vi.mock(
   () => mockModerationUnitModules.replyModel,
 );
 vi.mock(
-  "../../../../../src/features/aiAnswer/models/aiAnswerFeedback.model.js",
+  "../../../../../src/features/ai-answer/models/ai-answer-feedback.model.js",
   () => mockModerationUnitModules.aiAnswerFeedbackModel,
 );
 vi.mock(
-  "../../../../../src/shared/makeJobId.util.js",
+  "../../../../../src/shared/make-job-id.util.js",
   () => mockModerationUnitModules.makeJobId,
 );
 vi.mock(
-  "../../../../../src/infrastructure/cache/clearCache.util.js",
+  "../../../../../src/infrastructure/cache/clear-cache.util.js",
   () => mockModerationUnitModules.clearCacheUtil,
 );
 vi.mock(
-  "../../../../../src/features/user/utils/clearUserCache.util.js",
+  "../../../../../src/features/user/utils/clear-user-cache.util.js",
   () => mockModerationUnitModules.clearUserCache,
 );
 vi.mock(
-  "../../../../../src/features/moderation/utils/clearModeratedContentCache.util.js",
+  "../../../../../src/features/moderation/utils/clear-moderated-content-cache.util.js",
   () => mockModerationUnitModules.clearModeratedContentCache,
 );
 vi.mock(
-  "../../../../../src/features/moderation/utils/aiModerationNotificationMeta.util.js",
+  "../../../../../src/features/moderation/utils/ai-moderation-notification-meta.util.js",
   () => mockModerationUnitModules.aiModerationNotificationMetaUtil,
 );
 vi.mock(
-  "../../../../../src/features/moderation/utils/computeRiskScore.util.js",
+  "../../../../../src/features/moderation/utils/compute-risk-score.util.js",
   () => mockModerationUnitModules.computeRiskScoreUtil,
 );
 vi.mock(
-  "../../../../../src/features/moderation/utils/calculateTempBanMs.util.js",
+  "../../../../../src/features/moderation/utils/calculate-temp-ban-ms.util.js",
   () => mockModerationUnitModules.calculateTempBanMsUtil,
 );
 vi.mock(
-  "../../../../../src/features/moderation/services/ai/aiModeration.service.js",
+  "../../../../../src/features/moderation/services/ai/ai-moderation.service.js",
   () => mockModerationUnitModules.aiModerationService,
 );
 vi.mock(
-  "../../../../../src/features/moderation/services/ai/loadModerationContent.service.js",
+  "../../../../../src/features/moderation/services/ai/load-moderation-content.service.js",
   () => mockModerationUnitModules.loadModerationContentService,
 );
 vi.mock(
-  "../../../../../src/features/moderation/services/ai/handleContentModerationBan.service.js",
+  "../../../../../src/features/moderation/services/ai/handle-content-moderation-ban.service.js",
   () => mockModerationUnitModules.handleContentModerationBanService,
 );
 vi.mock(
-  "../../../../../src/features/moderation/services/ai/handleContentModerationWarn.service.js",
+  "../../../../../src/features/moderation/services/ai/handle-content-moderation-warn.service.js",
   () => mockModerationUnitModules.handleContentModerationWarnService,
 );
 vi.mock(
-  "../../../../../src/features/moderation/services/ai/handleContentModerationIgnore.service.js",
+  "../../../../../src/features/moderation/services/ai/handle-content-moderation-ignore.service.js",
   () => mockModerationUnitModules.handleContentModerationIgnoreService,
 );
 vi.mock(
-  "../../../../../src/features/moderation/services/applyContentModerationDecision.service.js",
+  "../../../../../src/features/moderation/services/apply-content-moderation-decision.service.js",
   () => mockModerationUnitModules.applyContentModerationDecisionService,
 );
 vi.mock(
-  "../../../../../src/features/moderation/services/applyUserBan.service.js",
+  "../../../../../src/features/moderation/services/apply-user-ban.service.js",
   () => mockModerationUnitModules.applyUserBanService,
 );
 vi.mock(
-  "../../../../../src/features/moderation/services/sendBanNoticeEmail.service.js",
+  "../../../../../src/features/moderation/services/send-ban-notice-email.service.js",
   () => ({
     default: moderationUnitTestEnvironment.sendUnbanNoticeEmail,
   }),
 );
 vi.mock(
-  "../../../../../src/features/notification/services/routeNotification.service.js",
+  "../../../../../src/features/notification/services/route-notification.service.js",
   () => mockModerationUnitModules.routeNotificationService,
 );
 vi.mock(
-  "../../../../../src/features/moderation/queues/moderationAudit.queue.js",
+  "../../../../../src/features/moderation/queues/moderation-audit.queue.js",
   () => mockModerationUnitModules.moderationAuditQueue,
 );
 vi.mock(
-  "../../../../../src/features/moderation/queues/moderationMetrics.queue.js",
+  "../../../../../src/features/moderation/queues/moderation-metrics.queue.js",
   () => mockModerationUnitModules.moderationMetricsQueue,
 );
 vi.mock(
-  "../../../../../src/features/question/queues/contentPipelineRouter.queue.js",
+  "../../../../../src/features/question/queues/content-pipeline-router.queue.js",
   () => mockModerationUnitModules.contentPipelineRouterQueue,
 );
 vi.mock("../../../../../src/generated/prisma/client.js", () => ({
@@ -126,7 +126,7 @@ vi.mock("../../../../../src/generated/prisma/client.js", () => ({
 }));
 
 const { default: processContent } = await import(
-  "../../../../../src/features/moderation/services/ai/processContent.service.js"
+  "../../../../../src/features/moderation/services/ai/process-content.service.js"
 );
 
 describe("moderation AI services", () => {

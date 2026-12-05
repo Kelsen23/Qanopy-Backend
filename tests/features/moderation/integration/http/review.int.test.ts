@@ -1,14 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import request from "supertest";
 
-import { createModerationTestApp } from "../../../../helpers/createTestApp.js";
+import { createModerationTestApp } from "../../../../helpers/create-test-app.js";
 import {
   createMockAuthMiddlewareModule,
   mockAuthContextState,
   resetMockAuthContextState,
-} from "../../../../helpers/auth/mockAuthContext.js";
-import { createModerationServiceModuleMock } from "../../../../helpers/moderation/createModerationServiceModuleMock.js";
-import { mockModerationLimiters } from "../../../../helpers/moderation/mockModerationLimiters.js";
+} from "../../../../helpers/auth/mock-auth-context.js";
+import { createModerationServiceModuleMock } from "../../../../helpers/moderation/create-moderation-service-module-mock.js";
+import { mockModerationLimiters } from "../../../../helpers/moderation/mock-moderation-limiters.js";
 
 const mocks = vi.hoisted(() => ({
   moderateService: vi.fn(),

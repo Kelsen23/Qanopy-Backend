@@ -4,71 +4,71 @@ import {
   mockModerationUnitModules,
   mockModerationUnitTestEnvironment as env,
   resetModerationUnitTestEnvironment,
-} from "../../../../../helpers/moderation/mockModerationUnitTestEnvironment.js";
+} from "../../../../../helpers/moderation/mock-moderation-unit-test-environment.js";
 
 vi.mock(
   "../../../../../../src/infrastructure/database/prisma.config.js",
   () => mockModerationUnitModules.prismaConfig,
 );
 vi.mock(
-  "../../../../../../src/shared/makeJobId.util.js",
+  "../../../../../../src/shared/make-job-id.util.js",
   () => mockModerationUnitModules.makeJobId,
 );
 vi.mock(
-  "../../../../../../src/infrastructure/cache/clearCache.util.js",
+  "../../../../../../src/infrastructure/cache/clear-cache.util.js",
   () => mockModerationUnitModules.clearCacheUtil,
 );
 vi.mock(
-  "../../../../../../src/features/user/utils/clearUserCache.util.js",
+  "../../../../../../src/features/user/utils/clear-user-cache.util.js",
   () => mockModerationUnitModules.clearUserCache,
 );
 vi.mock(
-  "../../../../../../src/infrastructure/realtime/utils/publishSocketDisconnect.util.js",
+  "../../../../../../src/infrastructure/realtime/utils/publish-socket-disconnect.util.js",
   () => mockModerationUnitModules.publishSocketDisconnect,
 );
 vi.mock(
-  "../../../../../../src/features/moderation/queues/moderationMetrics.queue.js",
+  "../../../../../../src/features/moderation/queues/moderation-metrics.queue.js",
   () => mockModerationUnitModules.moderationMetricsQueue,
 );
 vi.mock(
-  "../../../../../../src/features/moderation/services/applyUserBan.service.js",
+  "../../../../../../src/features/moderation/services/apply-user-ban.service.js",
   () => mockModerationUnitModules.applyUserBanService,
 );
 vi.mock(
-  "../../../../../../src/features/moderation/services/sendBanNoticeEmail.service.js",
+  "../../../../../../src/features/moderation/services/send-ban-notice-email.service.js",
   () => mockModerationUnitModules.sendBanNoticeEmailService,
 );
 vi.mock(
-  "../../../../../../src/features/moderation/services/admin/runSideEffectWithRetry.service.js",
+  "../../../../../../src/features/moderation/services/admin/run-side-effect-with-retry.service.js",
   () => mockModerationUnitModules.runSideEffectWithRetryService,
 );
 vi.mock(
-  "../../../../../../src/features/moderation/services/admin/report/assertReportClaimIsCurrent.service.js",
+  "../../../../../../src/features/moderation/services/admin/report/assert-report-claim-is-current.service.js",
   () => mockModerationUnitModules.assertReportClaimIsCurrentService,
 );
 vi.mock(
-  "../../../../../../src/features/notification/services/routeNotification.service.js",
+  "../../../../../../src/features/notification/services/route-notification.service.js",
   () => mockModerationUnitModules.routeNotificationService,
 );
 vi.mock(
-  "../../../../../../src/features/moderation/services/applyAdminContentModerationDecision.service.js",
+  "../../../../../../src/features/moderation/services/apply-admin-content-moderation-decision.service.js",
   () => mockModerationUnitModules.applyAdminContentModerationDecisionService,
 );
 
 const { default: moderateReportBanTemp } = await import(
-  "../../../../../../src/features/moderation/services/admin/report/moderateReportBanTemp.service.js"
+  "../../../../../../src/features/moderation/services/admin/report/moderate-report-ban-temp.service.js"
 );
 const { default: moderateReportBanPerm } = await import(
-  "../../../../../../src/features/moderation/services/admin/report/moderateReportBanPerm.service.js"
+  "../../../../../../src/features/moderation/services/admin/report/moderate-report-ban-perm.service.js"
 );
 const { default: moderateReportWarn } = await import(
-  "../../../../../../src/features/moderation/services/admin/report/moderateReportWarn.service.js"
+  "../../../../../../src/features/moderation/services/admin/report/moderate-report-warn.service.js"
 );
 const { default: moderateReportIgnore } = await import(
-  "../../../../../../src/features/moderation/services/admin/report/moderateReportIgnore.service.js"
+  "../../../../../../src/features/moderation/services/admin/report/moderate-report-ignore.service.js"
 );
 const { default: applyAdminReportModerationDecision } = await import(
-  "../../../../../../src/features/moderation/services/admin/report/applyAdminReportModerationDecision.service.js"
+  "../../../../../../src/features/moderation/services/admin/report/apply-admin-report-moderation-decision.service.js"
 );
 
 const context = {

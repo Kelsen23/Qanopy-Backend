@@ -1,4 +1,4 @@
-import type { AiModerationResult } from "../../../../src/features/moderation/services/ai/aiModeration.service.js";
+import type { AiModerationResult } from "../../../../src/features/moderation/services/ai/ai-moderation.service.js";
 
 import type { ModerationEvalExecution } from "../../../../evals/moderation/runner.js";
 import type { ModerationEvalCase } from "../../../../evals/moderation/schema.js";

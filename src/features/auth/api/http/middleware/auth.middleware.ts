@@ -4,10 +4,10 @@ import jwt from "jsonwebtoken";
 import prisma from "../../../../../infrastructure/database/prisma.config.js";
 import { getRedisCacheClient } from "../../../../../infrastructure/redis/redis.config.js";
 
-import HttpError from "../../../../../infrastructure/http/utils/httpError.util.js";
-import sanitizeUserForAuth from "../../../utils/sanitizeUserForAuth.util.js";
+import HttpError from "../../../../../infrastructure/http/utils/http-error.util.js";
+import sanitizeUserForAuth from "../../../utils/sanitize-user-for-auth.util.js";
 
-import asyncHandler from "../../../../../infrastructure/http/middleware/asyncHandler.middleware.js";
+import asyncHandler from "../../../../../infrastructure/http/middleware/async-handler.middleware.js";
 
 export type AuthenticatedUser = {
   id: string;
@@ -27,12 +27,12 @@ interface AuthenticatedRequest extends Request {
 
 const resolveAuthenticatedUser = async (
   req: AuthenticatedRequest,
-  strict = true,
+  isStrict = true,
 ) => {
   const token = req.cookies.token;
 
   if (!token) {
-    if (strict) throw new HttpError("Not authenticated, no token", 400);
+    if (isStrict) throw new HttpError("Not authenticated, no token", 400);
     return null;
   }
 
@@ -43,7 +43,7 @@ const resolveAuthenticatedUser = async (
       tokenVersion?: number;
     };
   } catch (error) {
-    if (strict) throw new HttpError("Not authenticated, token failed", 401);
+    if (isStrict) throw new HttpError("Not authenticated, token failed", 401);
     return null;
   }
 
@@ -87,17 +87,17 @@ const resolveAuthenticatedUser = async (
         );
 
   if (!user) {
-    if (strict) throw new HttpError("User not found", 404);
+    if (isStrict) throw new HttpError("User not found", 404);
     return null;
   }
 
   if (Number(user.tokenVersion ?? 0) !== Number(decoded.tokenVersion ?? 0)) {
-    if (strict) throw new HttpError("User token expired", 401);
+    if (isStrict) throw new HttpError("User token expired", 401);
     return null;
   }
 
   if (user.isDeleted) {
-    if (strict) throw new HttpError("User not active", 403);
+    if (isStrict) throw new HttpError("User not active", 403);
     return null;
   }
 

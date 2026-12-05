@@ -1,8 +1,8 @@
 import DataLoader from "dataloader";
 
-import { getFlattenedUsersByIds } from "../../../services/userData.service.js";
+import { getFlattenedUsersByIds } from "../../../services/user-data.service.js";
 
-import sanitizeUser from "../../../../auth/utils/sanitizeUser.util.js";
+import sanitizeUser from "../../../../auth/utils/sanitize-user.util.js";
 
 const batchUsers = async (userIds: readonly string[]) => {
   const users = await getFlattenedUsersByIds([...userIds]);

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 const getFlattenedUsersByIds = vi.fn();
 
-vi.mock("../../../../../src/features/user/services/userData.service.js", () => ({
+vi.mock("../../../../../src/features/user/services/user-data.service.js", () => ({
   getFlattenedUsersByIds,
 }));
 

@@ -1,0 +1,102 @@
+import routeNotification from "../../../notification/services/route-notification.service.js";
+import {
+  clearQuestionReplyCache,
+  ensureActiveAnswer,
+  ensureActiveQuestion,
+  getCachedAnswer,
+  getCachedQuestion,
+  queueQuestionStats,
+} from "../question.shared.js";
+import { toPublicReply } from "../question.response.js";
+
+import { makeJobId } from "../../../../shared/make-job-id.util.js";
+
+import Question from "../../models/question.model.js";
+import Answer from "../../models/answer.model.js";
+import Reply from "../../models/reply.model.js";
+
+import contentFinalizeQueue from "../../queues/content-finalize.queue.js";
+
+const createReplyOnAnswer = async ({
+  userId,
+  answerId,
+  body,
+}: {
+  userId: string;
+  answerId: string;
+  body: string;
+}) => {
+  const foundAnswer =
+    (await getCachedAnswer(
+      answerId,
+      "_id userId questionId isActive isDeleted",
+    )) ??
+    (await Answer.findById(answerId)
+      .select("_id userId questionId isActive isDeleted")
+      .lean());
+
+  ensureActiveAnswer(foundAnswer);
+
+  const foundQuestion =
+    (await getCachedQuestion(
+      foundAnswer.questionId as string,
+      "_id userId isActive isDeleted",
+    )) ??
+    (await Question.findById(foundAnswer.questionId)
+      .select("_id userId isActive isDeleted")
+      .lean());
+
+  ensureActiveQuestion(foundQuestion);
+
+  const newReply = await Reply.create({ answerId, userId, body });
+
+  await queueQuestionStats({
+    name: "GIVE_REPLY",
+    action: "GIVE_REPLY",
+    userId,
+    mongoTargetId: String(foundAnswer._id || answerId),
+    eventId: makeJobId("reply", "giveReply", String(newReply._id)),
+    jobIdParts: ["giveReply", String(newReply._id)],
+  });
+
+  await clearQuestionReplyCache(
+    foundAnswer.questionId as string,
+    String(foundAnswer._id || answerId),
+  );
+
+  await contentFinalizeQueue.add(
+    "REPLY",
+    {
+      userId,
+      entityId: String(newReply._id),
+    },
+    {
+      removeOnComplete: true,
+      removeOnFail: false,
+      jobId: makeJobId("contentFinalize", "REPLY", String(newReply._id)),
+    },
+  );
+
+  if (foundAnswer.userId?.toString() !== userId) {
+    await routeNotification({
+      recipientId: foundAnswer.userId as string,
+      actorId: userId,
+      event: "REPLY_CREATED",
+      target: {
+        entityType: "ANSWER",
+        entityId: answerId,
+        parentId: foundAnswer.questionId as string,
+      },
+      meta: {
+        replyId: String(newReply._id),
+      },
+    });
+  }
+
+  return {
+    message: "Successfully created reply",
+    reply: toPublicReply(newReply),
+  };
+};
+
+export default createReplyOnAnswer;

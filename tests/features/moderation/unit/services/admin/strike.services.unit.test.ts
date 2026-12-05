@@ -4,7 +4,7 @@ import {
   mockModerationUnitModules,
   mockModerationUnitTestEnvironment as moderationUnitTestEnvironment,
   resetModerationUnitTestEnvironment,
-} from "../../../../../helpers/moderation/mockModerationUnitTestEnvironment.js";
+} from "../../../../../helpers/moderation/mock-moderation-unit-test-environment.js";
 
 const mockRandomUUID = vi
   .fn<() => string>()
@@ -33,45 +33,45 @@ vi.mock(
   () => mockModerationUnitModules.replyModel,
 );
 vi.mock(
-  "../../../../../../src/features/aiAnswer/models/aiAnswerFeedback.model.js",
+  "../../../../../../src/features/ai-answer/models/ai-answer-feedback.model.js",
   () => mockModerationUnitModules.aiAnswerFeedbackModel,
 );
 vi.mock(
-  "../../../../../../src/infrastructure/cache/clearCache.util.js",
+  "../../../../../../src/infrastructure/cache/clear-cache.util.js",
   () => mockModerationUnitModules.clearCacheUtil,
 );
 vi.mock(
-  "../../../../../../src/features/moderation/services/admin/runSideEffectWithRetry.service.js",
+  "../../../../../../src/features/moderation/services/admin/run-side-effect-with-retry.service.js",
   () => mockModerationUnitModules.runSideEffectWithRetryService,
 );
 vi.mock(
-  "../../../../../../src/features/moderation/services/admin/strike/moderateStrikeBanTemp.service.js",
+  "../../../../../../src/features/moderation/services/admin/strike/moderate-strike-ban-temp.service.js",
   () => mockModerationUnitModules.moderateStrikeBanTempService,
 );
 vi.mock(
-  "../../../../../../src/features/moderation/services/admin/strike/moderateStrikeBanPerm.service.js",
+  "../../../../../../src/features/moderation/services/admin/strike/moderate-strike-ban-perm.service.js",
   () => mockModerationUnitModules.moderateStrikeBanPermService,
 );
 vi.mock(
-  "../../../../../../src/features/moderation/services/admin/strike/moderateStrikeWarn.service.js",
+  "../../../../../../src/features/moderation/services/admin/strike/moderate-strike-warn.service.js",
   () => mockModerationUnitModules.moderateStrikeWarnService,
 );
 vi.mock(
-  "../../../../../../src/features/moderation/services/admin/strike/moderateStrikeIgnore.service.js",
+  "../../../../../../src/features/moderation/services/admin/strike/moderate-strike-ignore.service.js",
   () => mockModerationUnitModules.moderateStrikeIgnoreService,
 );
 
 const { default: assertStrikeClaimIsCurrent } = await import(
-  "../../../../../../src/features/moderation/services/admin/strike/assertStrikeClaimIsCurrent.service.js"
+  "../../../../../../src/features/moderation/services/admin/strike/assert-strike-claim-is-current.service.js"
 );
 const { default: finalizeStrikeReview } = await import(
-  "../../../../../../src/features/moderation/services/admin/strike/finalizeStrikeReview.service.js"
+  "../../../../../../src/features/moderation/services/admin/strike/finalize-strike-review.service.js"
 );
 const { default: getTargetContentState } = await import(
-  "../../../../../../src/features/moderation/services/admin/strike/getTargetContentState.service.js"
+  "../../../../../../src/features/moderation/services/admin/strike/get-target-content-state.service.js"
 );
 const { default: adminModerateStrike } = await import(
-  "../../../../../../src/features/moderation/services/admin/strike/adminStrikeModeration.service.js"
+  "../../../../../../src/features/moderation/services/admin/strike/admin-strike-moderation.service.js"
 );
 
 describe("moderation admin strike services", () => {

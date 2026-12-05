@@ -6,8 +6,8 @@ import { Interest, User } from "../../../../../generated/prisma/client.js";
 import {
   buildProcessingStateLookupStages,
   publicQuestionProcessingStateMatch,
-} from "../../../services/processingState/questionProcessingState.query.js";
-import queueUserInterest from "../../../../user/services/userInterest/queueUserInterest.service.js";
+} from "../../../services/processing-state/question-processing-state.query.js";
+import queueUserInterest from "../../../../user/services/user-interest/queue-user-interest.service.js";
 
 import {
   getQuestionAutocompleteIndexName,
@@ -15,19 +15,19 @@ import {
   getRecommendedQuestionsIndexName,
 } from "../../../../../infrastructure/database/mongodb.config.js";
 
-import HttpError from "../../../../../infrastructure/http/utils/httpError.util.js";
-import getStableOffset from "../../../utils/getStableOffset.util.js";
+import HttpError from "../../../../../infrastructure/http/utils/http-error.util.js";
+import getStableOffset from "../../../utils/get-stable-offset.util.js";
 import interests from "../../../utils/interests.util.js";
-import rotateArray from "../../../utils/rotateArray.util.js";
+import rotateArray from "../../../utils/rotate-array.util.js";
 
 import Question from "../../../models/question.model.js";
 import Answer from "../../../models/answer.model.js";
 import Reply from "../../../models/reply.model.js";
-import QuestionVersion from "../../../models/questionVersion.model.js";
-import AiAnswer from "../../../../aiAnswer/models/aiAnswer.model.js";
-import AiAnswerFeedback from "../../../../aiAnswer/models/aiAnswerFeedback.model.js";
-import UserInterest from "../../../../user/models/userInterest.model.js";
-import SimilarQuestion from "../../../models/similarQuestion.model.js";
+import QuestionVersion from "../../../models/question-version.model.js";
+import AiAnswer from "../../../../ai-answer/models/ai-answer.model.js";
+import AiAnswerFeedback from "../../../../ai-answer/models/ai-answer-feedback.model.js";
+import UserInterest from "../../../../user/models/user-interest.model.js";
+import SimilarQuestion from "../../../models/similar-question.model.js";
 
 type RecommendedQuestionsCursor = {
   id: string;
@@ -171,7 +171,7 @@ const questionResolver = {
         ),
       ]);
 
-      const answerExists = Boolean(data.answer);
+      const hasAnswer = Boolean(data.answer);
       const generation = data.generation;
       let status:
         | "NOT_READY"
@@ -191,7 +191,7 @@ const questionResolver = {
         | "ALREADY_ANSWERED"
         | null = null;
 
-      if (answerExists || generation?.status === "COMPLETED") {
+      if (hasAnswer || generation?.status === "COMPLETED") {
         status = "ANSWERED";
         unavailableReason = "ALREADY_ANSWERED";
       } else if (

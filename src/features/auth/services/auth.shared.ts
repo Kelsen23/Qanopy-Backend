@@ -1,15 +1,15 @@
-import type { FlattenedUser } from "../../user/services/userData.service.js";
+import type { FlattenedUser } from "../../user/services/user-data.service.js";
 
 import {
   cleanupExpiredUnverifiedUserById,
   isExpiredUnverifiedLocalUser,
-} from "./unverifiedAccountCleanup.service.js";
+} from "./unverified-account-cleanup.service.js";
 
-import appStageConfig from "../../../infrastructure/config/appStage.config.js";
+import appStageConfig from "../../../infrastructure/config/app-stage.config.js";
 import { getRedisCacheClient } from "../../../infrastructure/redis/redis.config.js";
 
-import sanitizeUser from "../utils/sanitizeUser.util.js";
-import sanitizeUserForAuth from "../utils/sanitizeUserForAuth.util.js";
+import sanitizeUser from "../utils/sanitize-user.util.js";
+import sanitizeUserForAuth from "../utils/sanitize-user-for-auth.util.js";
 
 const AUTH_CACHE_TTL_SECONDS = 60 * 5;
 
@@ -61,7 +61,7 @@ const handleExpiredUnverifiedUser = async (
 const queueBadgeAwardSafely = async (userId: string) => {
   try {
     const { default: queueBadgeAward } = await import(
-      "../../user/services/badge/queueBadgeAward.service.js"
+      "../../user/services/badge/queue-badge-award.service.js"
     );
     await queueBadgeAward({ userId });
   } catch (error) {

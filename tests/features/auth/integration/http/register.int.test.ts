@@ -1,14 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import request from "supertest";
 
-import { createAuthTestApp } from "../../../../helpers/createTestApp.js";
-import { createAuthServiceModuleMock } from "../../../../helpers/auth/createAuthServiceModuleMock.js";
+import { createAuthTestApp } from "../../../../helpers/create-test-app.js";
+import { createAuthServiceModuleMock } from "../../../../helpers/auth/create-auth-service-module-mock.js";
 import {
   createMockGetDeviceInfoModule,
   defaultMockDeviceInfo,
-} from "../../../../helpers/mockGetDeviceInfo.js";
-import { mockAuthLimiters } from "../../../../helpers/auth/mockAuthLimiters.js";
-import { mockAuthMiddlewares } from "../../../../helpers/auth/mockAuthMiddlewares.js";
+} from "../../../../helpers/mock-get-device-info.js";
+import { mockAuthLimiters } from "../../../../helpers/auth/mock-auth-limiters.js";
+import { mockAuthMiddlewares } from "../../../../helpers/auth/mock-auth-middlewares.js";
 
 const mocks = vi.hoisted(() => ({
   registerService: vi.fn(),
@@ -20,7 +20,7 @@ vi.mock("../../../../../src/features/auth/services/auth.service.js", () => ({
   }),
 }));
 
-vi.mock("../../../../../src/features/auth/utils/getDeviceInfo.util.js", () =>
+vi.mock("../../../../../src/features/auth/utils/get-device-info.util.js", () =>
   createMockGetDeviceInfoModule(defaultMockDeviceInfo),
 );
 

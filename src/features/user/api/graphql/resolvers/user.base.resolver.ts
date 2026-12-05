@@ -1,8 +1,8 @@
 import { Redis } from "ioredis";
 
-import { getFlattenedUserById } from "../../../services/userData.service.js";
+import { getFlattenedUserById } from "../../../services/user-data.service.js";
 
-import sanitizeUser from "../../../../auth/utils/sanitizeUser.util.js";
+import sanitizeUser from "../../../../auth/utils/sanitize-user.util.js";
 
 type SanitizedUser = ReturnType<typeof sanitizeUser>;
 

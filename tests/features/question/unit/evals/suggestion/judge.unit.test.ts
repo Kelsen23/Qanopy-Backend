@@ -12,7 +12,7 @@ import type { QuestionSuggestionResult } from "../../../../../../src/features/qu
 
 const { generate } = vi.hoisted(() => ({ generate: vi.fn() }));
 
-vi.mock("../../../../../../src/infrastructure/llmGateway/services/llmGateway.service.js", () => ({
+vi.mock("../../../../../../src/infrastructure/llm-gateway/services/llm-gateway.service.js", () => ({
   default: { generate },
 }));
 

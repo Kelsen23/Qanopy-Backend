@@ -4,7 +4,7 @@ import {
   mockUserWorkerModules,
   mockUserWorkerTestEnvironment,
   resetUserWorkerTestEnvironment,
-} from "../../../../helpers/user/mockUserWorkerTestEnvironment.js";
+} from "../../../../helpers/user/mock-user-worker-test-environment.js";
 
 vi.mock("bullmq", () => mockUserWorkerModules.bullmq);
 vi.mock(
@@ -16,7 +16,7 @@ vi.mock(
   () => mockUserWorkerModules.mongodbConfig,
 );
 vi.mock(
-  "../../../../../src/features/user/utils/updateUserStats.util.js",
+  "../../../../../src/features/user/utils/update-user-stats.util.js",
   () => mockUserWorkerModules.updateUserStatsUtil,
 );
 vi.mock(

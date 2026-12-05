@@ -10,8 +10,8 @@ vi.mock("../../../../../src/features/moderation/models/report.model.js", () => (
   },
 }));
 
-import executeModerationGraphql from "../../../../helpers/moderation/executeModerationGraphql.js";
-import type { ModerationGraphqlContext } from "../../../../helpers/moderation/executeModerationGraphql.js";
+import executeModerationGraphql from "../../../../helpers/moderation/execute-moderation-graphql.js";
+import type { ModerationGraphqlContext } from "../../../../helpers/moderation/execute-moderation-graphql.js";
 
 const query = `
   query Reports($cursor: ReportCursorInput, $limitCount: Int, $showReviewed: Boolean) {

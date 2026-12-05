@@ -2,8 +2,8 @@ import { getUserSockets } from "../../../../infrastructure/redis/services/presen
 
 import prisma from "../../../../infrastructure/database/prisma.config.js";
 
-import { clearNotificationCache } from "../../../../infrastructure/cache/clearCache.util.js";
-import publishSocketEvent from "../../../../infrastructure/realtime/utils/publishSocketEvent.util.js";
+import { clearNotificationCache } from "../../../../infrastructure/cache/clear-cache.util.js";
+import publishSocketEvent from "../../../../infrastructure/realtime/utils/publish-socket-event.util.js";
 
 import Notification from "../../models/notification.model.js";
 

@@ -4,14 +4,14 @@ import {
   mockAuthUnitModules,
   resetAuthUnitTestEnvironment,
   mockAuthUnitTestEnvironment as authUnitTestEnvironment,
-} from "../../../../helpers/auth/mockAuthUnitTestEnvironment.js";
+} from "../../../../helpers/auth/mock-auth-unit-test-environment.js";
 
 vi.mock(
   "../../../../../src/infrastructure/redis/redis.config.js",
   () => mockAuthUnitModules.redisConfig,
 );
 vi.mock(
-  "../../../../../src/features/auth/services/unverifiedAccountCleanup.service.js",
+  "../../../../../src/features/auth/services/unverified-account-cleanup.service.js",
   () => mockAuthUnitModules.unverifiedAccountCleanup,
 );
 vi.mock(
@@ -105,14 +105,14 @@ describe("auth shared utils", () => {
   it("only cleans up expired unverified users", async () => {
     authUnitTestEnvironment.isExpiredUnverifiedLocalUser.mockReturnValue(true);
 
-    const cleaned = await handleExpiredUnverifiedUser({
+    const isCleaned = await handleExpiredUnverifiedUser({
       id: "user_1",
       createdAt: new Date("2020-01-01"),
       authProvider: "LOCAL",
       isVerified: false,
     } as any);
 
-    expect(cleaned).toBe(true);
+    expect(isCleaned).toBe(true);
     expect(
       authUnitTestEnvironment.cleanupExpiredUnverifiedUserById,
     ).toHaveBeenCalledWith("user_1");

@@ -6,7 +6,7 @@ import {
   createEligibilityResult,
   createQuestionEligibilityEvalCase,
 } from "../../../../../helpers/evals/eligibility/fixtures.js";
-import { createEligibilityEvalRunnerMocks } from "../../../../../helpers/evals/eligibility/mockEligibilityEvalRunner.js";
+import { createEligibilityEvalRunnerMocks } from "../../../../../helpers/evals/eligibility/mock-eligibility-eval-runner.js";
 import {
   calculateSummary,
   runCase,

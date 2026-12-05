@@ -12,8 +12,8 @@ vi.mock("../../../../../src/features/notification/models/notification.model.js",
   },
 }));
 
-import executeUserGraphql from "../../../../helpers/user/executeUserGraphql.js";
-import type { UserGraphqlContext } from "../../../../helpers/user/executeUserGraphql.js";
+import executeUserGraphql from "../../../../helpers/user/execute-user-graphql.js";
+import type { UserGraphqlContext } from "../../../../helpers/user/execute-user-graphql.js";
 
 const query = `
   query Notifications($cursor: NotificationCursorInput, $limitCount: Int) {

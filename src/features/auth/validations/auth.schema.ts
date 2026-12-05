@@ -1,6 +1,6 @@
 import z from "zod";
 
-import { profileUsernameSchema } from "../../user/utils/profileFieldValidation.util.js";
+import { profileUsernameSchema } from "../../user/utils/profile-field-validation.util.js";
 
 const isDeletedEmail = (email: string) =>
   email.toLowerCase().endsWith("@deleted.local");

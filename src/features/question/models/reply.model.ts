@@ -1,6 +1,6 @@
 import mongoose, { Schema } from "mongoose";
 
-const ReplySchema: Schema = new Schema(
+const replySchema: Schema = new Schema(
   {
     answerId: { type: Schema.Types.ObjectId, ref: "Answer", required: true },
     userId: { type: String, required: true },
@@ -35,4 +35,4 @@ const ReplySchema: Schema = new Schema(
   },
 );
 
-export default mongoose.model("Reply", ReplySchema);
+export default mongoose.model("Reply", replySchema);

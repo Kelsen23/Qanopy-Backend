@@ -4,7 +4,7 @@ import {
   mockModerationUnitModules,
   mockModerationUnitTestEnvironment as moderationUnitTestEnvironment,
   resetModerationUnitTestEnvironment,
-} from "../../../../../helpers/moderation/mockModerationUnitTestEnvironment.js";
+} from "../../../../../helpers/moderation/mock-moderation-unit-test-environment.js";
 
 const mockRandomUUID = vi.fn<() => string>().mockReturnValue("decision_1");
 
@@ -18,28 +18,28 @@ vi.mock(
   () => mockModerationUnitModules.prismaConfig,
 );
 vi.mock(
-  "../../../../../../src/features/user/utils/clearUserCache.util.js",
+  "../../../../../../src/features/user/utils/clear-user-cache.util.js",
   () => mockModerationUnitModules.clearUserCache,
 );
 vi.mock(
-  "../../../../../../src/shared/makeJobId.util.js",
+  "../../../../../../src/shared/make-job-id.util.js",
   () => mockModerationUnitModules.makeJobId,
 );
 vi.mock(
-  "../../../../../../src/features/moderation/queues/moderationAudit.queue.js",
+  "../../../../../../src/features/moderation/queues/moderation-audit.queue.js",
   () => mockModerationUnitModules.moderationAuditQueue,
 );
 vi.mock(
-  "../../../../../../src/features/moderation/services/admin/runSideEffectWithRetry.service.js",
+  "../../../../../../src/features/moderation/services/admin/run-side-effect-with-retry.service.js",
   () => mockModerationUnitModules.runSideEffectWithRetryService,
 );
 vi.mock(
-  "../../../../../../src/features/moderation/services/sendUnbanNoticeEmail.service.js",
+  "../../../../../../src/features/moderation/services/send-unban-notice-email.service.js",
   () => mockModerationUnitModules.sendUnbanNoticeEmailService,
 );
 
 const { default: unbanUser } = await import(
-  "../../../../../../src/features/moderation/services/admin/ban/unbanUser.service.js"
+  "../../../../../../src/features/moderation/services/admin/ban/unban-user.service.js"
 );
 
 describe("unbanUser", () => {

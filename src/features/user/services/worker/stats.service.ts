@@ -1,7 +1,7 @@
 import { getRedisCacheClient } from "../../../../infrastructure/redis/redis.config.js";
 
-import { clearQuestionAggregateCache } from "../../../../infrastructure/cache/clearCache.util.js";
-import updateUserStats from "../../utils/updateUserStats.util.js";
+import { clearQuestionAggregateCache } from "../../../../infrastructure/cache/clear-cache.util.js";
+import updateUserStats from "../../utils/update-user-stats.util.js";
 
 import Answer from "../../../question/models/answer.model.js";
 import Question from "../../../question/models/question.model.js";

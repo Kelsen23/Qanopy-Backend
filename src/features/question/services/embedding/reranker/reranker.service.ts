@@ -1,6 +1,6 @@
-import normalizeText from "../../../utils/normalizeText.util.js";
+import normalizeText from "../../../utils/normalize-text.util.js";
 
-import { scoreRerankerPairs } from "./rerankerWorker.service.js";
+import { scoreRerankerPairs } from "./reranker-worker.service.js";
 
 const rerankerRepresentationVersion = "dense-reranker-text-v1";
 

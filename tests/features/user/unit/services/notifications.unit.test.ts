@@ -4,14 +4,14 @@ import {
   mockUserUnitModules,
   resetUserUnitTestEnvironment,
   mockUserUnitTestEnvironment as userUnitTestEnvironment,
-} from "../../../../helpers/user/mockUserUnitTestEnvironment.js";
+} from "../../../../helpers/user/mock-user-unit-test-environment.js";
 
 vi.mock(
   "../../../../../src/infrastructure/database/prisma.config.js",
   () => mockUserUnitModules.prismaConfig,
 );
 vi.mock(
-  "../../../../../src/infrastructure/cache/clearCache.util.js",
+  "../../../../../src/infrastructure/cache/clear-cache.util.js",
   () => mockUserUnitModules.clearCacheUtil,
 );
 vi.mock(
@@ -20,13 +20,13 @@ vi.mock(
 );
 
 const { default: getNotificationSettings } = await import(
-  "../../../../../src/features/user/services/getNotificationSettings.service.js"
+  "../../../../../src/features/user/services/get-notification-settings.service.js"
 );
 const { default: updateNotificationSettings } = await import(
-  "../../../../../src/features/user/services/updateNotificationSettings.service.js"
+  "../../../../../src/features/user/services/update-notification-settings.service.js"
 );
 const { default: markNotificationsAsSeen } = await import(
-  "../../../../../src/features/user/services/markNotificationsAsSeen.service.js"
+  "../../../../../src/features/user/services/mark-notifications-as-seen.service.js"
 );
 
 describe("user notification services", () => {

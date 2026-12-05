@@ -1,9 +1,9 @@
-import adminModerateReportService from "./admin/report/adminReportModeration.service.js";
-import adminModerateStrikeService from "./admin/strike/adminStrikeModeration.service.js";
+import adminModerateReportService from "./admin/report/admin-report-moderation.service.js";
+import adminModerateStrikeService from "./admin/strike/admin-strike-moderation.service.js";
 import {
   addAdminModPoints,
   checkAdminModPointsLimit,
-} from "./modPoints.service.js";
+} from "./mod-points.service.js";
 
 type ModerationType = "REPORT" | "STRIKE";
 type ModerationActionTaken = "BAN_TEMP" | "BAN_PERM" | "WARN" | "IGNORE";

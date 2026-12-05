@@ -6,7 +6,7 @@ import {
   createModerationFailure,
   createModerationResult,
 } from "../../../../../helpers/evals/moderation/fixtures.js";
-import { createModerationEvalRunnerMocks } from "../../../../../helpers/evals/moderation/mockModerationEvalRunner.js";
+import { createModerationEvalRunnerMocks } from "../../../../../helpers/evals/moderation/mock-moderation-eval-runner.js";
 import {
   calculateSummary,
   getContentForModeration,

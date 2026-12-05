@@ -3,7 +3,7 @@ import type { Request } from "express";
 
 import { getRedisMessagingClient } from "../../../../../infrastructure/redis/redis.config.js";
 
-import createRateLimiterMiddleware from "../../../../../infrastructure/http/middleware/createRateLimiter.middleware.js";
+import createRateLimiterMiddleware from "../../../../../infrastructure/http/middleware/create-rate-limiter.middleware.js";
 
 const userKeyResolver = (req: Request) =>
   (req as Request & { user?: { id?: string } }).user?.id || req.ip || "unknown";

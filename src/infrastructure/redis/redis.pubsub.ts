@@ -1,7 +1,7 @@
 import { Redis } from "ioredis";
 import dotenv from "dotenv";
 
-import createRedisClient from "./utils/createRedisClient.util.js";
+import createRedisClient from "./utils/create-redis-client.util.js";
 
 dotenv.config();
 

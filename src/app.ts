@@ -47,7 +47,7 @@ const createApp = async ({
 
   if (includeAiAnswerRoutes) {
     const { default: aiAnswerRoute } = await import(
-      "./features/aiAnswer/api/http/routes/aiAnswer.route.js"
+      "./features/ai-answer/api/http/routes/ai-answer.route.js"
     );
     app.use("/api/question", aiAnswerRoute);
   }

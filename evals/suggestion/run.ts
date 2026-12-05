@@ -3,10 +3,10 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { performance } from "node:perf_hooks";
 import { fileURLToPath } from "node:url";
 
-import generateQuestionImprovementSuggestion from "../../src/features/question/services/ai/suggestion/questionImprovementSuggestion.service.js";
+import generateQuestionImprovementSuggestion from "../../src/features/question/services/ai/suggestion/question-improvement-suggestion.service.js";
 
-import { llmGatewayConfig } from "../../src/infrastructure/llmGateway/llmGateway.config.js";
-import { suggestionEvalJudgeEnvSchema } from "../../src/infrastructure/llmGateway/validations/llmGateway.schema.js";
+import { llmGatewayConfig } from "../../src/infrastructure/llm-gateway/llm-gateway.config.js";
+import { suggestionEvalJudgeEnvSchema } from "../../src/infrastructure/llm-gateway/validations/llm-gateway.schema.js";
 
 import { loadSuggestionEvalCases } from "./load.js";
 import {
@@ -111,8 +111,19 @@ const dependencies: SuggestionEvalRunnerDependencies = {
 
 const run = async () => {
   const args = process.argv.slice(2);
+
+  if (
+    args.some(
+      (argument) =>
+        argument === "--case-id" || argument.startsWith("--case-id="),
+    )
+  ) {
+    throw new Error(
+      "Suggestion evals always run the complete selected dataset",
+    );
+  }
+
   const dataset = parseDatasetName(args);
-  const caseId = parseArgument(args, "--case-id");
   const generatorRoute = llmGatewayConfig.routes.aiSuggestion.primary;
   const judgeRoute = suggestionEvalJudgeEnvSchema.parse(process.env);
 
@@ -124,7 +135,6 @@ const run = async () => {
     model: generatorRoute.model,
     judgeProvider: judgeRoute.LLM_EVALS_SUGGESTION_JUDGE_PROVIDER,
     judgeModel: judgeRoute.LLM_EVALS_SUGGESTION_JUDGE_MODEL,
-    caseId,
   });
 };
 

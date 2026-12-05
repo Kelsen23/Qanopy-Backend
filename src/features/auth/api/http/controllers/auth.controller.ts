@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 
-import AuthenticatedRequest from "../../../../../infrastructure/http/authenticatedRequest.type.js";
+import AuthenticatedRequest from "../../../../../infrastructure/http/authenticated-request.type.js";
 
 import {
   changePassword as changePasswordService,
@@ -16,11 +16,11 @@ import {
   verifyResetPasswordOtp as verifyResetPasswordOtpService,
 } from "../../../services/auth.service.js";
 
-import generateToken from "../../../utils/generateToken.util.js";
-import getDeviceInfo from "../../../utils/getDeviceInfo.util.js";
-import sanitizeUser from "../../../utils/sanitizeUser.util.js";
+import generateToken from "../../../utils/generate-token.util.js";
+import getDeviceInfo from "../../../utils/get-device-info.util.js";
+import sanitizeUser from "../../../utils/sanitize-user.util.js";
 
-import asyncHandler from "../../../../../infrastructure/http/middleware/asyncHandler.middleware.js";
+import asyncHandler from "../../../../../infrastructure/http/middleware/async-handler.middleware.js";
 
 const register = asyncHandler(async (req: Request, res: Response) => {
   const { username, email, password } = req.body;
@@ -70,10 +70,10 @@ const registerOrLogin = asyncHandler(async (req: Request, res: Response) => {
   const { provider } = req.body;
 
   if (provider === "google") {
-    const { id_token } = req.body;
+    const { id_token: idToken } = req.body;
     const { user, action } = await registerOrLoginService({
       provider: "google",
-      idToken: id_token,
+      idToken,
     });
 
     generateToken(res, user.id, user.tokenVersion);
@@ -91,10 +91,10 @@ const registerOrLogin = asyncHandler(async (req: Request, res: Response) => {
   }
 
   if (provider === "github") {
-    const { access_token } = req.body;
+    const { access_token: accessToken } = req.body;
     const { user, action } = await registerOrLoginService({
       provider: "github",
-      accessToken: access_token,
+      accessToken,
     });
 
     generateToken(res, user.id, user.tokenVersion);

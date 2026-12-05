@@ -4,7 +4,7 @@ import {
   mockAuthUnitTestEnvironment as authUnitTestEnvironment,
   mockAuthUnitModules,
   resetAuthUnitTestEnvironment,
-} from "../../../../helpers/auth/mockAuthUnitTestEnvironment.js";
+} from "../../../../helpers/auth/mock-auth-unit-test-environment.js";
 
 vi.mock(
   "../../../../../src/infrastructure/database/prisma.config.js",
@@ -20,19 +20,19 @@ vi.mock(
   () => mockAuthUnitModules.emailQueue,
 );
 vi.mock(
-  "../../../../../src/shared/makeJobId.util.js",
+  "../../../../../src/shared/make-job-id.util.js",
   () => mockAuthUnitModules.makeJobId,
 );
 vi.mock(
-  "../../../../../src/features/email/utils/renderTemplate.util.js",
+  "../../../../../src/features/email/utils/render-template.util.js",
   () => mockAuthUnitModules.renderTemplate,
 );
 vi.mock(
-  "../../../../../src/features/auth/services/unverifiedAccountCleanup.service.js",
+  "../../../../../src/features/auth/services/unverified-account-cleanup.service.js",
   () => mockAuthUnitModules.unverifiedAccountCleanup,
 );
 vi.mock(
-  "../../../../../src/features/user/services/badge/queueBadgeAward.service.js",
+  "../../../../../src/features/user/services/badge/queue-badge-award.service.js",
   () => mockAuthUnitModules.queueBadgeAwardService,
 );
 

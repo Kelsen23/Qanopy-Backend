@@ -3,7 +3,7 @@ import dotenv from "dotenv";
 
 import { redisConfigSchema } from "./validations/redis.schema.js";
 
-import createRedisClient from "./utils/createRedisClient.util.js";
+import createRedisClient from "./utils/create-redis-client.util.js";
 
 dotenv.config();
 

@@ -4,76 +4,76 @@ import {
   mockModerationUnitModules,
   mockModerationUnitTestEnvironment as env,
   resetModerationUnitTestEnvironment,
-} from "../../../../../helpers/moderation/mockModerationUnitTestEnvironment.js";
+} from "../../../../../helpers/moderation/mock-moderation-unit-test-environment.js";
 
 vi.mock(
   "../../../../../../src/infrastructure/database/prisma.config.js",
   () => mockModerationUnitModules.prismaConfig,
 );
 vi.mock(
-  "../../../../../../src/shared/makeJobId.util.js",
+  "../../../../../../src/shared/make-job-id.util.js",
   () => mockModerationUnitModules.makeJobId,
 );
 vi.mock(
-  "../../../../../../src/infrastructure/cache/clearCache.util.js",
+  "../../../../../../src/infrastructure/cache/clear-cache.util.js",
   () => mockModerationUnitModules.clearCacheUtil,
 );
 vi.mock(
-  "../../../../../../src/features/user/utils/clearUserCache.util.js",
+  "../../../../../../src/features/user/utils/clear-user-cache.util.js",
   () => mockModerationUnitModules.clearUserCache,
 );
 vi.mock(
-  "../../../../../../src/infrastructure/realtime/utils/publishSocketDisconnect.util.js",
+  "../../../../../../src/infrastructure/realtime/utils/publish-socket-disconnect.util.js",
   () => mockModerationUnitModules.publishSocketDisconnect,
 );
 vi.mock(
-  "../../../../../../src/features/moderation/queues/moderationMetrics.queue.js",
+  "../../../../../../src/features/moderation/queues/moderation-metrics.queue.js",
   () => mockModerationUnitModules.moderationMetricsQueue,
 );
 vi.mock(
-  "../../../../../../src/features/moderation/queues/moderationAudit.queue.js",
+  "../../../../../../src/features/moderation/queues/moderation-audit.queue.js",
   () => mockModerationUnitModules.moderationAuditQueue,
 );
 vi.mock(
-  "../../../../../../src/features/notification/services/routeNotification.service.js",
+  "../../../../../../src/features/notification/services/route-notification.service.js",
   () => mockModerationUnitModules.routeNotificationService,
 );
 vi.mock(
-  "../../../../../../src/features/moderation/services/applyAdminContentModerationDecision.service.js",
+  "../../../../../../src/features/moderation/services/apply-admin-content-moderation-decision.service.js",
   () => mockModerationUnitModules.applyAdminContentModerationDecisionService,
 );
 vi.mock(
-  "../../../../../../src/features/moderation/services/applyUserBan.service.js",
+  "../../../../../../src/features/moderation/services/apply-user-ban.service.js",
   () => mockModerationUnitModules.applyUserBanService,
 );
 vi.mock(
-  "../../../../../../src/features/moderation/services/removeModeratedContent.service.js",
+  "../../../../../../src/features/moderation/services/remove-moderated-content.service.js",
   () => mockModerationUnitModules.removeModeratedContentService,
 );
 vi.mock(
-  "../../../../../../src/features/moderation/services/sendBanNoticeEmail.service.js",
+  "../../../../../../src/features/moderation/services/send-ban-notice-email.service.js",
   () => mockModerationUnitModules.sendBanNoticeEmailService,
 );
 vi.mock(
-  "../../../../../../src/features/moderation/services/admin/runSideEffectWithRetry.service.js",
+  "../../../../../../src/features/moderation/services/admin/run-side-effect-with-retry.service.js",
   () => mockModerationUnitModules.runSideEffectWithRetryService,
 );
 vi.mock(
-  "../../../../../../src/features/moderation/services/admin/strike/assertStrikeClaimIsCurrent.service.js",
+  "../../../../../../src/features/moderation/services/admin/strike/assert-strike-claim-is-current.service.js",
   () => mockModerationUnitModules.assertStrikeClaimIsCurrentService,
 );
 
 const { default: moderateStrikeBanTemp } = await import(
-  "../../../../../../src/features/moderation/services/admin/strike/moderateStrikeBanTemp.service.js"
+  "../../../../../../src/features/moderation/services/admin/strike/moderate-strike-ban-temp.service.js"
 );
 const { default: moderateStrikeBanPerm } = await import(
-  "../../../../../../src/features/moderation/services/admin/strike/moderateStrikeBanPerm.service.js"
+  "../../../../../../src/features/moderation/services/admin/strike/moderate-strike-ban-perm.service.js"
 );
 const { default: moderateStrikeWarn } = await import(
-  "../../../../../../src/features/moderation/services/admin/strike/moderateStrikeWarn.service.js"
+  "../../../../../../src/features/moderation/services/admin/strike/moderate-strike-warn.service.js"
 );
 const { default: moderateStrikeIgnore } = await import(
-  "../../../../../../src/features/moderation/services/admin/strike/moderateStrikeIgnore.service.js"
+  "../../../../../../src/features/moderation/services/admin/strike/moderate-strike-ignore.service.js"
 );
 
 const context = {
