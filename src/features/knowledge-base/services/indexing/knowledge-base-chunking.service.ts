@@ -7,6 +7,9 @@ import type {
 
 import knowledgeBaseIndexConfig from "../../config/knowledge-base-index.config.js";
 
+import { splitKnowledgeBaseCode } from "../../utils/knowledge-base-code-chunking.util.js";
+import { splitKnowledgeBaseList } from "../../utils/knowledge-base-list-chunking.util.js";
+import { splitKnowledgeBaseProse } from "../../utils/knowledge-base-prose-chunking.util.js";
 import { splitKnowledgeBaseTable } from "../../utils/knowledge-base-table-chunking.util.js";
 import type { KnowledgeBaseTokenizer } from "../../utils/knowledge-base-tokenizer.util.js";
 
@@ -111,7 +114,7 @@ const getKnowledgeBaseChunkerVersion = ({
   chunkTargetTokens,
   chunkOverlapTokens,
 }: KnowledgeBaseChunkingSettings) =>
-  `structure-v2-${chunkTargetTokens}-${chunkOverlapTokens}`;
+  `structure-v4-${chunkTargetTokens}-${chunkOverlapTokens}`;
 
 const createKnowledgeBaseChunks = ({
   title,
@@ -186,6 +189,55 @@ const createKnowledgeBaseChunks = ({
     }
 
     const body = group.blocks.join("\n\n");
+
+    if (group.contentType === "PROSE") {
+      const proseChunks = splitKnowledgeBaseProse({
+        text: body,
+        prefix,
+        targetTokens: chunkTargetTokens,
+        overlapTokens: chunkOverlapTokens,
+        tokenizer,
+      });
+
+      for (const chunk of proseChunks) {
+        addChunk(group, chunk.text, prefix);
+      }
+
+      continue;
+    }
+
+    if (group.contentType === "LIST") {
+      const listChunks = splitKnowledgeBaseList({
+        text: body,
+        prefix,
+        targetTokens: chunkTargetTokens,
+        overlapTokens: chunkOverlapTokens,
+        tokenizer,
+      });
+
+      for (const chunk of listChunks) {
+        addChunk(group, chunk.text, prefix);
+      }
+
+      continue;
+    }
+
+    if (group.contentType === "CODE") {
+      const codeChunks = splitKnowledgeBaseCode({
+        text: body,
+        prefix,
+        targetTokens: chunkTargetTokens,
+        overlapTokens: chunkOverlapTokens,
+        tokenizer,
+      });
+
+      for (const chunk of codeChunks) {
+        addChunk(group, chunk.text, prefix);
+      }
+
+      continue;
+    }
+
     const bodyTokens = tokenizer.encode(body);
     const prefixTokens = tokenizer.encode(prefix).length;
     const contentBudget = Math.max(1, chunkTargetTokens - prefixTokens);
