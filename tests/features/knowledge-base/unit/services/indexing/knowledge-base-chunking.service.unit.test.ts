@@ -206,14 +206,22 @@ describe("knowledge base chunking service", () => {
   });
 
   it("splits oversized single-line code without exceeding the token target", () => {
-    const tokenizer = createCharacterTokenizer();
+    const baseTokenizer = createCharacterTokenizer();
+    let encodeCalls = 0;
+    const tokenizer = {
+      ...baseTokenizer,
+      encode: (text: string) => {
+        encodeCalls += 1;
+        return baseTokenizer.encode(text);
+      },
+    };
     const chunks = createKnowledgeBaseChunks({
       title: "Large generated payload",
       content: [
         {
           type: "CODE",
           headingPath: ["Generated configuration"],
-          text: `const payload = "${"x".repeat(240)}";`,
+          text: `const payload = "${"x".repeat(8000)}";`,
         },
       ],
       tokenizer,
@@ -221,6 +229,7 @@ describe("knowledge base chunking service", () => {
     });
 
     expect(chunks.length).toBeGreaterThan(1);
+    expect(encodeCalls).toBeLessThan(1_000);
 
     for (const chunk of chunks) {
       expect(tokenizer.encode(chunk.embeddingInput).length).toBeLessThanOrEqual(

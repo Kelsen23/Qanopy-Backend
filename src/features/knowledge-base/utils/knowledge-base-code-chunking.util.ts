@@ -224,10 +224,11 @@ const splitOversizedStatementByLines = ({
   const splitOversizedLine = (line: string) => {
     const tokens = tokenizer.encode(line);
     const splitLines: string[] = [];
+    const contentTokenBudget = targetTokens - tokenizer.encode(prefix).length;
     let start = 0;
 
     while (start < tokens.length) {
-      let end = tokens.length;
+      let end = Math.min(start + contentTokenBudget, tokens.length);
 
       while (
         end > start &&
