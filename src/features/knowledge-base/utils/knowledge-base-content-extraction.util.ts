@@ -96,7 +96,9 @@ const extractContentBlocks = (
       }
 
       const tagName = element.tagName.toLowerCase();
-      const text = normalizeText(node.text());
+      const type = getContentType(tagName);
+      const text =
+        type === "TABLE" ? serializeTable($, node) : normalizeText(node.text());
 
       if (!text) {
         return;
@@ -107,7 +109,6 @@ const extractContentBlocks = (
         return;
       }
 
-      const type = getContentType(tagName);
       blocks.push({
         type,
         text,
@@ -131,6 +132,114 @@ const updateHeadingPath = (
   headingPath.length = level - 1;
   headingPath[level - 1] = text;
 };
+
+const MAX_TABLE_SPAN = 32;
+
+const serializeTable = ($: CheerioAPI, table: Cheerio<AnyNode>) => {
+  const tableElement = table[0];
+  const rows = table
+    .find("tr")
+    .toArray()
+    .filter((row) => $(row).parents("table").first()[0] === tableElement);
+
+  if (rows.length === 0) {
+    return normalizeText(table.text());
+  }
+
+  const grid: string[][] = [];
+
+  rows.forEach((row, rowIndex) => {
+    grid[rowIndex] ??= [];
+
+    const cells = $(row)
+      .find("th,td")
+      .toArray()
+      .filter((cell) => $(cell).parents("tr").first()[0] === row);
+
+    let columnIndex = 0;
+
+    for (const cell of cells) {
+      while (grid[rowIndex][columnIndex] !== undefined) columnIndex += 1;
+
+      const cellText = normalizeText($(cell).text());
+      const rowSpan = getTableSpan($(cell).attr("rowspan"), "rowspan");
+      const columnSpan = getTableSpan($(cell).attr("colspan"), "colspan");
+
+      for (let rowOffset = 0; rowOffset < rowSpan; rowOffset += 1) {
+        const targetRowIndex = rowIndex + rowOffset;
+        grid[targetRowIndex] ??= [];
+
+        for (
+          let columnOffset = 0;
+          columnOffset < columnSpan;
+          columnOffset += 1
+        ) {
+          grid[targetRowIndex][columnIndex + columnOffset] = cellText;
+        }
+      }
+
+      columnIndex += columnSpan;
+    }
+  });
+
+  const headerRowIndices = new Set(
+    rows.flatMap((row, index) =>
+      $(row).parents("thead").length > 0 ? [index] : [],
+    ),
+  );
+
+  if (headerRowIndices.size === 0) {
+    const firstRowCells = $(rows[0])
+      .find("th,td")
+      .toArray()
+      .filter((cell) => $(cell).parents("tr").first()[0] === rows[0]);
+    const firstRowContainsOnlyHeaderCells =
+      firstRowCells.length > 0 &&
+      firstRowCells.every(
+        (cell) => "tagName" in cell && cell.tagName.toLowerCase() === "th",
+      );
+
+    if (firstRowContainsOnlyHeaderCells) headerRowIndices.add(0);
+  }
+  const headerRows = rows.flatMap((_, index) =>
+    headerRowIndices.has(index) ? [grid[index]] : [],
+  );
+  const dataRows = rows.flatMap((_, index) =>
+    headerRowIndices.has(index) ? [] : [grid[index]],
+  );
+
+  if (headerRows.length === 0) {
+    return dataRows.map(renderTableRow).join("\n");
+  }
+
+  const serializedHeaderRows = headerRows.map(renderTableRow);
+  const separator = renderTableRow(
+    headerRows[headerRows.length - 1].map(() => "---"),
+  );
+  return [
+    ...serializedHeaderRows,
+    separator,
+    ...dataRows.map(renderTableRow),
+  ].join("\n");
+};
+
+const getTableSpan = (value: string | undefined, attribute: string) => {
+  if (!value || !/^\d+$/.test(value)) return 1;
+
+  const span = Number(value);
+
+  if (span <= 0) return 1;
+  if (span > MAX_TABLE_SPAN) {
+    throw new Error(
+      `Knowledge Base table ${attribute} exceeds the supported span limit`,
+    );
+  }
+
+  return span;
+};
+
+const renderTableRow = (cells: string[]) =>
+  `| ${cells.map((cell) => cell.replace(/\|/g, "\\|")).join(" | ")} |`;
 
 const getContentType = (tagName: string): KnowledgeContentType => {
   if (tagName === "pre") {

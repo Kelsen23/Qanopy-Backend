@@ -261,7 +261,7 @@ const createPendingRevision = async (
     versions: source.versions,
     retrievedAt: new Date(),
     contentHash: extracted.contentHash,
-    extractionVersion: "html-blocks-v1",
+    extractionVersion: "html-blocks-v2",
     content: extracted.blocks,
     plainText: extracted.plainText,
     status: "PENDING",
