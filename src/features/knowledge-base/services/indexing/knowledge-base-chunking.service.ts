@@ -7,6 +7,7 @@ import type {
 
 import knowledgeBaseIndexConfig from "../../config/knowledge-base-index.config.js";
 
+import { splitKnowledgeBaseTable } from "../../utils/knowledge-base-table-chunking.util.js";
 import type { KnowledgeBaseTokenizer } from "../../utils/knowledge-base-tokenizer.util.js";
 
 type ChunkKnowledgeRevisionInput = {
@@ -70,6 +71,7 @@ const getContentGroups = (content: unknown) => {
 
     if (
       currentGroup &&
+      block.type !== "TABLE" &&
       currentGroup.contentType === block.type &&
       hasSameHeadingPath
     ) {
@@ -109,7 +111,7 @@ const getKnowledgeBaseChunkerVersion = ({
   chunkTargetTokens,
   chunkOverlapTokens,
 }: KnowledgeBaseChunkingSettings) =>
-  `structure-v1-${chunkTargetTokens}-${chunkOverlapTokens}`;
+  `structure-v2-${chunkTargetTokens}-${chunkOverlapTokens}`;
 
 const createKnowledgeBaseChunks = ({
   title,
@@ -133,12 +135,56 @@ const createKnowledgeBaseChunks = ({
   const chunkerVersion = getKnowledgeBaseChunkerVersion(settings);
   const drafts: KnowledgeBaseChunkDraft[] = [];
 
+  const addChunk = (group: ContentGroup, text: string, prefix: string) => {
+    const embeddingInput = `${prefix}${text}`;
+
+    if (tokenizer.encode(embeddingInput).length > chunkTargetTokens) {
+      throw new Error("Knowledge Base chunk exceeded its token target");
+    }
+
+    const chunkHash = createHash("sha256")
+      .update(
+        JSON.stringify({
+          contentType: group.contentType,
+          headingPath: group.headingPath,
+          text,
+        }),
+      )
+      .digest("hex");
+
+    drafts.push({
+      chunkIndex: drafts.length,
+      chunkHash,
+      text,
+      embeddingInput,
+      headingPath: group.headingPath,
+      contentType: group.contentType,
+      chunkerVersion,
+    });
+  };
+
   for (const group of getContentGroups(content)) {
     const prefix = fitEmbeddingPrefix(
       buildEmbeddingPrefix(title, group.headingPath),
       chunkTargetTokens,
       tokenizer,
     );
+
+    if (group.contentType === "TABLE") {
+      const tableChunks = splitKnowledgeBaseTable({
+        text: group.blocks.join("\n"),
+        prefix,
+        targetTokens: chunkTargetTokens,
+        tokenizer,
+      });
+
+      for (const chunk of tableChunks) {
+        addChunk(group, chunk.text, chunk.prefix);
+      }
+
+      continue;
+    }
+
     const body = group.blocks.join("\n\n");
     const bodyTokens = tokenizer.encode(body);
     const prefixTokens = tokenizer.encode(prefix).length;
@@ -164,31 +210,7 @@ const createKnowledgeBaseChunks = ({
         throw new Error("Knowledge Base chunker produced an empty chunk");
       }
 
-      const embeddingInput = `${prefix}${text}`;
-
-      if (tokenizer.encode(embeddingInput).length > chunkTargetTokens) {
-        throw new Error("Knowledge Base chunk exceeded its token target");
-      }
-
-      const chunkHash = createHash("sha256")
-        .update(
-          JSON.stringify({
-            contentType: group.contentType,
-            headingPath: group.headingPath,
-            text,
-          }),
-        )
-        .digest("hex");
-
-      drafts.push({
-        chunkIndex: drafts.length,
-        chunkHash,
-        text,
-        embeddingInput,
-        headingPath: group.headingPath,
-        contentType: group.contentType,
-        chunkerVersion,
-      });
+      addChunk(group, text, prefix);
 
       const consumedTokens = Math.max(1, end - start);
       const overlap =
