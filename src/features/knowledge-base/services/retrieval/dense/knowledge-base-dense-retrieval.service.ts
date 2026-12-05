@@ -7,6 +7,10 @@ import type {
 
 import { KnowledgeBaseIndexUnavailableError } from "../knowledge-base-search.error.js";
 import { getKnowledgeBaseDenseCandidateDepth } from "./knowledge-base-dense-candidate-depth.util.js";
+import {
+  attachKnowledgeBaseContextChunks,
+  type KnowledgeBaseContextChunkRecord,
+} from "./knowledge-base-context-expansion.util.js";
 
 import llmGateway from "../../../../../infrastructure/llm-gateway/services/llm-gateway.service.js";
 import { getKnowledgeBaseDenseIndex } from "./knowledge-base-dense-corpus.service.js";
@@ -23,6 +27,7 @@ type KnowledgeBaseChunkCandidateRecord = {
   documentId: Types.ObjectId;
   revisionId: Types.ObjectId;
   sourceId: Types.ObjectId;
+  chunkIndex: number;
   text: string;
   headingPath: string[];
   contentType: KnowledgeBaseRetrievalCandidate["contentType"];
@@ -44,7 +49,17 @@ type EnabledSourceRecord = {
   _id: Types.ObjectId;
 };
 
-const knowledgeBaseDenseRetrievalVersion = "dense-hnsw-v1";
+type KnowledgeBaseContextChunkDocument = {
+  _id: Types.ObjectId;
+  documentId: Types.ObjectId;
+  revisionId: Types.ObjectId;
+  chunkIndex: number;
+  text: string;
+  headingPath: string[];
+};
+
+const knowledgeBaseDenseRetrievalVersion = "dense-hnsw-v2";
+const knowledgeBaseContextChunkRadius = 2;
 const matchesRetrievalFilters = (
   candidate: KnowledgeBaseChunkCandidateRecord,
   filters: KnowledgeBaseDenseRetrievalInput["filters"],
@@ -146,7 +161,7 @@ const findKnowledgeBaseDenseCandidates = async ({
     _id: { $in: matches.map(({ id }) => new Types.ObjectId(id)) },
   })
     .select(
-      "_id documentId revisionId sourceId text headingPath contentType canonicalUrl title publisher sourceType technology versions",
+      "_id documentId revisionId sourceId chunkIndex text headingPath contentType canonicalUrl title publisher sourceType technology versions",
     )
     .lean<KnowledgeBaseChunkCandidateRecord[]>();
 
@@ -176,7 +191,7 @@ const findKnowledgeBaseDenseCandidates = async ({
     enabledSources.map(({ _id }) => String(_id)),
   );
 
-  return matches
+  const candidates = matches
     .flatMap(({ id, distance, payload }) => {
       const chunk = chunkById.get(id);
       const activeRevisionId = activeRevisionByDocumentId.get(
@@ -197,6 +212,7 @@ const findKnowledgeBaseDenseCandidates = async ({
       return [
         {
           chunkId: id,
+          chunkIndex: chunk.chunkIndex,
           documentId: payload.documentId,
           revisionId: payload.revisionId,
           text: chunk.text,
@@ -209,6 +225,7 @@ const findKnowledgeBaseDenseCandidates = async ({
           technology: chunk.technology,
           versions: chunk.versions,
           score: 1 - distance,
+          contextChunks: [],
           retrievalVersion: knowledgeBaseDenseRetrievalVersion,
           model: configuredModel,
           representationVersion: knowledgeBaseDenseRepresentationVersion,
@@ -216,6 +233,44 @@ const findKnowledgeBaseDenseCandidates = async ({
       ];
     })
     .slice(0, limit);
+
+  if (candidates.length === 0) return candidates;
+
+  const contextChunkDocuments = await KnowledgeChunk.find({
+    $or: candidates.map((candidate) => ({
+      documentId: new Types.ObjectId(candidate.documentId),
+      revisionId: new Types.ObjectId(candidate.revisionId),
+      headingPath: candidate.headingPath,
+      chunkIndex: {
+        $gte: Math.max(
+          0,
+          candidate.chunkIndex - knowledgeBaseContextChunkRadius,
+        ),
+        $lte: candidate.chunkIndex + knowledgeBaseContextChunkRadius,
+      },
+    })),
+  })
+    .select("_id documentId revisionId chunkIndex text headingPath")
+    .lean<KnowledgeBaseContextChunkDocument[]>();
+  const contextChunks: KnowledgeBaseContextChunkRecord[] =
+    contextChunkDocuments.map((contextChunk) => ({
+      chunkId: String(contextChunk._id),
+      documentId: String(contextChunk.documentId),
+      revisionId: String(contextChunk.revisionId),
+      chunkIndex: contextChunk.chunkIndex,
+      headingPath: contextChunk.headingPath,
+      text: contextChunk.text,
+    }));
+
+  return attachKnowledgeBaseContextChunks(
+    candidates,
+    contextChunks,
+    knowledgeBaseContextChunkRadius,
+  );
 };
 
-export { findKnowledgeBaseDenseCandidates, knowledgeBaseDenseRetrievalVersion };
+export {
+  findKnowledgeBaseDenseCandidates,
+  knowledgeBaseContextChunkRadius,
+  knowledgeBaseDenseRetrievalVersion,
+};

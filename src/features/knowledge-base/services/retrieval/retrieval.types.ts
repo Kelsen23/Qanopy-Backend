@@ -14,6 +14,7 @@ type KnowledgeBaseRetrievalFilters = {
 
 type KnowledgeBaseRetrievalCandidate = {
   chunkId: string;
+  chunkIndex: number;
   documentId: string;
   revisionId: string;
   text: string;
@@ -26,13 +27,21 @@ type KnowledgeBaseRetrievalCandidate = {
   technology?: string;
   versions: string[];
   score: number;
+  contextChunks: KnowledgeBaseRetrievalContextChunk[];
   retrievalVersion: string;
   model: string;
   representationVersion: string;
+};
+
+type KnowledgeBaseRetrievalContextChunk = {
+  chunkId: string;
+  chunkIndex: number;
+  text: string;
 };
 
 export type {
   KnowledgeBaseDenseRetrievalInput,
   KnowledgeBaseRetrievalFilters,
   KnowledgeBaseRetrievalCandidate,
+  KnowledgeBaseRetrievalContextChunk,
 };
