@@ -4,11 +4,42 @@ vi.mock("../../../../../src/infrastructure/storage/s3.config.js", () => ({
   cloudfrontDomain: "https://cdn.example.com",
 }));
 
-const { otpEmailHtml } = await import(
-  "../../../../../src/features/email/utils/render-template.util.js"
-);
+const { banNoticeHtml, otpEmailHtml, securityNoticeHtml, unbanNoticeHtml } =
+  await import(
+    "../../../../../src/features/email/utils/render-template.util.js"
+  );
 
 describe("email render template util", () => {
+  it.each([
+    [
+      "security notice",
+      () =>
+        securityNoticeHtml("alice", "Title", "Body", "Browser", "127.0.0.1"),
+    ],
+    [
+      "ban notice",
+      () =>
+        banNoticeHtml(
+          "alice",
+          "Title",
+          "Body",
+          "Summary",
+          "Value",
+          "Expiry",
+          "Tomorrow",
+          "",
+          "",
+          "Details",
+        ),
+    ],
+    [
+      "unban notice",
+      () => unbanNoticeHtml("alice", "Title", "Body", "Details"),
+    ],
+  ])("renders the renamed %s template", (_name, render) => {
+    expect(render()).toContain("alice");
+  });
+
   it.each([
     {
       purpose: "verification" as const,

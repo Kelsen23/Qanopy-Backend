@@ -109,7 +109,7 @@ const securityNoticeHtml = (
   deviceName: string,
   deviceIp: string,
 ) => {
-  return renderTemplate("securityNotice", {
+  return renderTemplate("security-notice", {
     username,
     title,
     body,
@@ -130,7 +130,7 @@ const banNoticeHtml = (
   expiryCellStyle: string,
   details: string,
 ) => {
-  return renderTemplate("banNotice", {
+  return renderTemplate("ban-notice", {
     username,
     title,
     body,
@@ -150,7 +150,7 @@ const unbanNoticeHtml = (
   body: string,
   details: string,
 ) => {
-  return renderTemplate("unbanNotice", {
+  return renderTemplate("unban-notice", {
     username,
     title,
     body,
