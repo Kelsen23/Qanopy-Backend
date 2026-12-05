@@ -50,7 +50,7 @@ const isTableSeparator = (line: string) => {
   const cells = parseTableRow(line);
 
   return (
-    cells.length > 1 && cells.every((cell) => /^:?-+:?$/.test(cell.trim()))
+    cells.length > 0 && cells.every((cell) => /^:?-+:?$/.test(cell.trim()))
   );
 };
 

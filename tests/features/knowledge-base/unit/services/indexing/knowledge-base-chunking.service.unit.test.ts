@@ -238,6 +238,68 @@ describe("knowledge base chunking service", () => {
     }
   });
 
+  it("repeats headers for single-column tables split across chunks", () => {
+    const header = "| Required permission |";
+    const separator = "| --- |";
+    const rows = [
+      "| permission-one-with-a-long-description |",
+      "| permission-two-with-a-long-description |",
+      "| permission-three-with-a-long-description |",
+    ];
+    const tokenizer = createCharacterTokenizer();
+    const chunks = createKnowledgeBaseChunks({
+      title: "T",
+      content: [
+        {
+          type: "TABLE",
+          headingPath: ["S"],
+          text: [header, separator, ...rows].join("\n"),
+        },
+      ],
+      tokenizer,
+      settings: { chunkTargetTokens: 128, chunkOverlapTokens: 16 },
+    });
+
+    expect(chunks.length).toBeGreaterThan(1);
+    expect(
+      chunks.every(({ text }) => text.startsWith(`${header}\n${separator}`)),
+    ).toBe(true);
+    expect(chunks.flatMap(({ text }) => text.split("\n").slice(2))).toEqual(
+      rows,
+    );
+  });
+
+  it("uses the single-column header when labeling oversized cells", () => {
+    const tokenizer = createCharacterTokenizer();
+    const chunks = createKnowledgeBaseChunks({
+      title: "T",
+      content: [
+        {
+          type: "TABLE",
+          headingPath: ["S"],
+          text: [
+            "| Required permission |",
+            "| --- |",
+            `| ${"permission-value ".repeat(30).trim()} |`,
+          ].join("\n"),
+        },
+      ],
+      tokenizer,
+      settings: { chunkTargetTokens: 128, chunkOverlapTokens: 0 },
+    });
+
+    expect(chunks.length).toBeGreaterThan(1);
+    expect(
+      chunks.every(({ text }) => text.includes("column Required permission")),
+    ).toBe(true);
+
+    for (const chunk of chunks) {
+      expect(tokenizer.encode(chunk.embeddingInput).length).toBeLessThanOrEqual(
+        128,
+      );
+    }
+  });
+
   it("keeps table rows intact and repeats headers across chunks", () => {
     const header = "| Name | Limit | Notes |";
     const separator = "| --- | --- | --- |";
