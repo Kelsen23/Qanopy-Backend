@@ -142,8 +142,8 @@ describe("runSuggestionEval", () => {
     expect(execution.summary.qualityFailures).toBe(0);
   });
 
-  it("supports running one selected case", async () => {
-    const { dependencies } = makeDependencies();
+  it("runs every case in the selected dataset", async () => {
+    const { cases, dependencies } = makeDependencies();
 
     const execution = await runSuggestionEval({
       dataset: "dev",
@@ -151,13 +151,12 @@ describe("runSuggestionEval", () => {
       dependencies,
       provider: "provider",
       model: "model",
-      caseId: "suggestion-dev-002",
     });
 
-    expect(execution.cases.map(({ caseId }) => caseId)).toEqual([
-      "suggestion-dev-002",
-    ]);
-    expect(dependencies.generateSuggestion).toHaveBeenCalledTimes(1);
+    expect(execution.cases.map(({ caseId }) => caseId)).toEqual(
+      cases.map(({ id }) => id),
+    );
+    expect(dependencies.generateSuggestion).toHaveBeenCalledTimes(cases.length);
   });
 
   it("counts evaluator failures separately", () => {
