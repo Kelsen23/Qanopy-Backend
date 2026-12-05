@@ -163,13 +163,25 @@ const packKnowledgeBaseTextUnits = (
 
     if (end === units.length) break;
 
-    const overlapStart = findOverlapStart(
+    let overlapStart = findOverlapStart(
       units,
       start,
       end,
       overlapTokens,
       tokenizer,
     );
+
+    while (
+      overlapStart < end &&
+      !fitsChunk(
+        renderUnits(units.slice(overlapStart, end + 1)),
+        prefix,
+        targetTokens,
+        tokenizer,
+      )
+    ) {
+      overlapStart += 1;
+    }
 
     start = overlapStart > start ? overlapStart : end;
   }
