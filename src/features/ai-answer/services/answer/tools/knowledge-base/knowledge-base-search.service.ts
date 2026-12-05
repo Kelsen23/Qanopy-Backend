@@ -104,11 +104,13 @@ const executeKnowledgeBaseSearch = async ({
   const retrievedAt = new Date().toISOString();
   const evidence: KnowledgeBaseSearchEvidence[] = [];
   const seenEvidenceIds = new Set<string>();
+  const coveredChunkIds = new Set<string>();
   let evidenceTokensUsed = 0;
 
   for (const candidate of candidates) {
     const text = candidate.text.trim();
     if (!text) continue;
+    if (coveredChunkIds.has(candidate.chunkId)) continue;
 
     const evidenceId = createKnowledgeBaseEvidenceId(
       candidate.canonicalUrl,
@@ -128,11 +130,14 @@ const executeKnowledgeBaseSearch = async ({
       versions: candidate.versions,
       headingPath: candidate.headingPath,
     };
-    const nextEvidence = [...evidence, candidateEvidence];
-    let nextEvidenceTokensUsed: number;
+    let selectedEvidence = candidateEvidence;
+    let selectedEvidenceTokens: number;
 
     try {
-      nextEvidenceTokensUsed = countEvidenceTokens(nextEvidence);
+      selectedEvidenceTokens = countEvidenceTokens([
+        ...evidence,
+        selectedEvidence,
+      ]);
     } catch (error) {
       console.error(
         "[Knowledge Base search] Evidence token counting failed:",
@@ -147,8 +152,8 @@ const executeKnowledgeBaseSearch = async ({
     }
 
     if (
-      !Number.isSafeInteger(nextEvidenceTokensUsed) ||
-      nextEvidenceTokensUsed < 1
+      !Number.isSafeInteger(selectedEvidenceTokens) ||
+      selectedEvidenceTokens < 1
     ) {
       return knowledgeBaseSearchAdapterResultSchema.parse({
         status: "TOKENIZATION_UNAVAILABLE",
@@ -157,11 +162,104 @@ const executeKnowledgeBaseSearch = async ({
       });
     }
 
-    if (nextEvidenceTokensUsed > remainingEvidenceTokens) continue;
+    if (selectedEvidenceTokens > remainingEvidenceTokens) continue;
 
+    const includedContextChunkIds: string[] = [];
+    const contextChunks = [...candidate.contextChunks].sort(
+      (left, right) =>
+        Math.abs(left.chunkIndex - candidate.chunkIndex) -
+          Math.abs(right.chunkIndex - candidate.chunkIndex) ||
+        left.chunkIndex - right.chunkIndex,
+    );
+
+    for (const contextChunk of contextChunks) {
+      if (
+        coveredChunkIds.has(contextChunk.chunkId) ||
+        includedContextChunkIds.includes(contextChunk.chunkId)
+      ) {
+        continue;
+      }
+
+      const contextEvidenceText = [
+        {
+          chunkId: candidate.chunkId,
+          chunkIndex: candidate.chunkIndex,
+          text,
+        },
+        ...includedContextChunkIds.map((chunkId) => {
+          const includedChunk = contextChunks.find(
+            (candidateChunk) => candidateChunk.chunkId === chunkId,
+          );
+
+          if (!includedChunk) {
+            throw new Error("Knowledge Base context chunk was not found");
+          }
+
+          return includedChunk;
+        }),
+        contextChunk,
+      ]
+        .sort((left, right) => left.chunkIndex - right.chunkIndex)
+        .map((chunk) =>
+          chunk.chunkId === candidate.chunkId
+            ? `[Retrieved passage]\n${chunk.text}`
+            : `[Adjacent section context]\n${chunk.text}`,
+        )
+        .join("\n\n");
+      const expandedEvidence = {
+        ...candidateEvidence,
+        evidenceId: createKnowledgeBaseEvidenceId(
+          candidate.canonicalUrl,
+          contextEvidenceText,
+        ),
+        text: contextEvidenceText,
+      };
+      let expandedEvidenceTokens: number;
+
+      try {
+        expandedEvidenceTokens = countEvidenceTokens([
+          ...evidence,
+          expandedEvidence,
+        ]);
+      } catch (error) {
+        console.error(
+          "[Knowledge Base search] Evidence token counting failed:",
+          error,
+        );
+
+        return knowledgeBaseSearchAdapterResultSchema.parse({
+          status: "TOKENIZATION_UNAVAILABLE",
+          message:
+            "Knowledge Base evidence could not be safely counted for the selected answer model. Continue without Knowledge Base evidence.",
+        });
+      }
+
+      if (
+        !Number.isSafeInteger(expandedEvidenceTokens) ||
+        expandedEvidenceTokens < 1
+      ) {
+        return knowledgeBaseSearchAdapterResultSchema.parse({
+          status: "TOKENIZATION_UNAVAILABLE",
+          message:
+            "Knowledge Base evidence token counting returned an invalid count. Continue without Knowledge Base evidence.",
+        });
+      }
+
+      if (expandedEvidenceTokens > remainingEvidenceTokens) continue;
+
+      selectedEvidence = expandedEvidence;
+      selectedEvidenceTokens = expandedEvidenceTokens;
+      includedContextChunkIds.push(contextChunk.chunkId);
+    }
+
+    if (seenEvidenceIds.has(selectedEvidence.evidenceId)) continue;
+
+    seenEvidenceIds.add(selectedEvidence.evidenceId);
     seenEvidenceIds.add(evidenceId);
-    evidence.push(candidateEvidence);
-    evidenceTokensUsed = nextEvidenceTokensUsed;
+    coveredChunkIds.add(candidate.chunkId);
+    includedContextChunkIds.forEach((chunkId) => coveredChunkIds.add(chunkId));
+    evidence.push(selectedEvidence);
+    evidenceTokensUsed = selectedEvidenceTokens;
 
     if (evidence.length >= MAX_KNOWLEDGE_BASE_SEARCH_RESULTS) break;
   }
