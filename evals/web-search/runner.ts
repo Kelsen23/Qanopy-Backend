@@ -95,7 +95,6 @@ type RunWebSearchEvalOptions = {
   judgeModel: string;
   evidenceTokenBudget?: number;
   batchSize?: number;
-  caseId?: string;
 };
 
 type WebSearchCaseState = {
@@ -231,7 +230,6 @@ const runWebSearchEval = async ({
   judgeModel,
   evidenceTokenBudget = 4_000,
   batchSize = 1,
-  caseId,
 }: RunWebSearchEvalOptions) => {
   if (!Number.isSafeInteger(evidenceTokenBudget) || evidenceTokenBudget < 1) {
     throw new Error("Web search eval evidence-token budget must be positive");
@@ -241,14 +239,7 @@ const runWebSearchEval = async ({
     throw new Error("Web search eval batch size must be a positive integer");
   }
 
-  const loadedCases = await dependencies.loadCases(datasetConfig.path);
-  const testCases = caseId
-    ? loadedCases.filter((testCase) => testCase.id === caseId)
-    : loadedCases;
-
-  if (caseId && testCases.length === 0) {
-    throw new Error(`Web search eval case was not found: ${caseId}`);
-  }
+  const testCases = await dependencies.loadCases(datasetConfig.path);
 
   const states: WebSearchCaseState[] = [];
 
@@ -530,7 +521,6 @@ const runWebSearchEval = async ({
       evidenceTokenBudget,
       retryPolicy: "no_internal_retries",
       batchSize,
-      caseId: caseId ?? null,
     },
     summary,
     cases: caseResults,

@@ -128,8 +128,19 @@ const dependencies: WebSearchEvalRunnerDependencies = {
 const run = async () => {
   try {
     const args = process.argv.slice(2);
+
+    if (
+      args.some(
+        (argument) =>
+          argument === "--case-id" || argument.startsWith("--case-id="),
+      )
+    ) {
+      throw new Error(
+        "Web search evals always run the complete selected dataset",
+      );
+    }
+
     const dataset = parseDatasetName(args);
-    const caseId = parseArgument(args, "--case-id");
     const evidenceTokenBudget = parsePositiveIntegerArgument(
       args,
       "--evidence-token-budget",
@@ -146,7 +157,6 @@ const run = async () => {
       judgeModel: judgeRoute.LLM_EVALS_WEB_SEARCH_JUDGE_MODEL,
       evidenceTokenBudget,
       batchSize,
-      caseId,
     });
   } finally {
     const connections = [redisCacheClient, redisMessagingClientConnection];
