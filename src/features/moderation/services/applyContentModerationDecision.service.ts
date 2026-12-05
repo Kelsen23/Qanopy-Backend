@@ -119,9 +119,9 @@ const applyContentModerationDecisionService = async (
           : contentType === "REPLY"
             ? Reply
             : AiAnswerFeedback;
-      const ContentModel = model as any;
+      const contentModel = model as any;
 
-      const updatedContent = await ContentModel.findOneAndUpdate(
+      const updatedContent = await contentModel.findOneAndUpdate(
         {
           _id: contentId,
           moderationStatus: "PENDING",
@@ -136,7 +136,7 @@ const applyContentModerationDecisionService = async (
       );
 
       if (!updatedContent) {
-        const foundContent = await ContentModel.findById(contentId)
+        const foundContent = await contentModel.findById(contentId)
           .select("moderationStatus moderationRevision isActive")
           .session(session)
           .lean();

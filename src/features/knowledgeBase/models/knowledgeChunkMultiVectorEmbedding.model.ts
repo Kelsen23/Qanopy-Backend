@@ -1,6 +1,6 @@
 import mongoose, { Schema } from "mongoose";
 
-const KnowledgeChunkMultiVectorEmbeddingSchema = new Schema(
+const knowledgeChunkMultiVectorEmbeddingSchema = new Schema(
   {
     chunkId: {
       type: Schema.Types.ObjectId,
@@ -26,11 +26,11 @@ const KnowledgeChunkMultiVectorEmbeddingSchema = new Schema(
   },
 );
 
-KnowledgeChunkMultiVectorEmbeddingSchema.index(
+knowledgeChunkMultiVectorEmbeddingSchema.index(
   { chunkId: 1, model: 1, representationVersion: 1 },
   { unique: true },
 );
-KnowledgeChunkMultiVectorEmbeddingSchema.index({
+knowledgeChunkMultiVectorEmbeddingSchema.index({
   representationVersion: 1,
   model: 1,
   chunkId: 1,
@@ -38,6 +38,6 @@ KnowledgeChunkMultiVectorEmbeddingSchema.index({
 
 export default mongoose.model(
   "KnowledgeChunkMultiVectorEmbedding",
-  KnowledgeChunkMultiVectorEmbeddingSchema,
+  knowledgeChunkMultiVectorEmbeddingSchema,
   "knowledge_chunk_multi_vector_embeddings",
 );

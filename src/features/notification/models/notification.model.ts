@@ -1,6 +1,6 @@
 import mongoose, { Schema } from "mongoose";
 
-const NotificationSchema = new Schema(
+const notificationSchema = new Schema(
   {
     recipientId: { type: String, required: true, index: true },
 
@@ -73,7 +73,7 @@ const NotificationSchema = new Schema(
   },
 );
 
-NotificationSchema.index(
+notificationSchema.index(
   {
     recipientId: 1,
     event: 1,
@@ -91,7 +91,7 @@ NotificationSchema.index(
   },
 );
 
-NotificationSchema.index(
+notificationSchema.index(
   { "meta.idempotencyKey": 1 },
   {
     unique: true,
@@ -102,4 +102,4 @@ NotificationSchema.index(
   },
 );
 
-export default mongoose.model("Notification", NotificationSchema);
+export default mongoose.model("Notification", notificationSchema);

@@ -1,6 +1,6 @@
 import mongoose, { Schema } from "mongoose";
 
-const ReportSchema: Schema = new Schema(
+const reportSchema: Schema = new Schema(
   {
     reportedBy: { type: String, required: true },
     targetUserId: { type: String, required: true },
@@ -68,6 +68,6 @@ const ReportSchema: Schema = new Schema(
   },
 );
 
-ReportSchema.index({ reviewedBy: 1, claimExpiresAt: 1 });
+reportSchema.index({ reviewedBy: 1, claimExpiresAt: 1 });
 
-export default mongoose.model("Report", ReportSchema);
+export default mongoose.model("Report", reportSchema);

@@ -40,7 +40,7 @@ const deleteContent = async (
   targetType: string,
   targetId: string,
 ) => {
-  const Model = modelMap[targetType as TargetType] as any;
+  const model = modelMap[targetType as TargetType] as any;
   let foundContent: any;
 
   if (targetType === "QUESTION") {
@@ -49,9 +49,9 @@ const deleteContent = async (
     );
     foundContent = cachedQuestion
       ? JSON.parse(cachedQuestion)
-      : await Model.findById(targetId).lean();
+      : await model.findById(targetId).lean();
   } else {
-    foundContent = await Model.findById(targetId).lean();
+    foundContent = await model.findById(targetId).lean();
   }
 
   if (!foundContent) {
@@ -70,7 +70,7 @@ const deleteContent = async (
   }
 
   if (targetType === "QUESTION") {
-    await Model.findByIdAndUpdate(foundContent._id || foundContent.id, {
+    await model.findByIdAndUpdate(foundContent._id || foundContent.id, {
       $set: { isDeleted: true, isActive: false },
     });
     await invalidateSimilarQuestions(
@@ -93,7 +93,7 @@ const deleteContent = async (
     await getRedisCacheClient().del(`question:${targetId}`);
     await clearQuestionDiscoveryCache();
   } else if (targetType === "ANSWER") {
-    await Model.findByIdAndUpdate(foundContent._id || foundContent.id, {
+    await model.findByIdAndUpdate(foundContent._id || foundContent.id, {
       $set: { isDeleted: true, isActive: false },
     });
 
@@ -114,7 +114,7 @@ const deleteContent = async (
     await clearAnswerCache(foundContent.questionId as string);
     await clearQuestionDiscoveryCache();
   } else if (targetType === "REPLY") {
-    await Model.findByIdAndUpdate(foundContent._id || foundContent.id, {
+    await model.findByIdAndUpdate(foundContent._id || foundContent.id, {
       $set: { isDeleted: true, isActive: false },
     });
 
@@ -142,7 +142,7 @@ const deleteContent = async (
     await clearAnswerCache(foundAnswer.questionId as string);
     await clearReplyCache(foundAnswer._id as string);
   } else if (targetType === "AI_ANSWER_FEEDBACK") {
-    await Model.findByIdAndUpdate(foundContent._id || foundContent.id, {
+    await model.findByIdAndUpdate(foundContent._id || foundContent.id, {
       $set: { isDeleted: true, isActive: false },
     });
 

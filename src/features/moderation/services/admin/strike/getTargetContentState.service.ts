@@ -17,8 +17,8 @@ const getTargetContentState = async (
   targetContentId: string,
   targetUserId: string,
 ): Promise<TargetContentState> => {
-  const Model = contentModelMap[targetType] as any;
-  const foundContent = await Model.findById(targetContentId)
+  const model = contentModelMap[targetType] as any;
+  const foundContent = await model.findById(targetContentId)
     .select("userId isActive isDeleted")
     .lean();
 

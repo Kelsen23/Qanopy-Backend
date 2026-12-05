@@ -29,9 +29,9 @@ const assertAdminModerationTargetReady = async ({
   targetId: string;
   targetContentVersion?: number | null;
 }) => {
-  const Model = contentModelMap[targetType] as any;
+  const model = contentModelMap[targetType] as any;
 
-  const foundContent = await Model.findById(targetId)
+  const foundContent = await model.findById(targetId)
     .select("currentVersion isActive")
     .lean();
 

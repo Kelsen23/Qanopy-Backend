@@ -1,6 +1,6 @@
 import mongoose, { Schema } from "mongoose";
 
-const QuestionSettingsSchema: Schema = new Schema(
+const questionSettingsSchema: Schema = new Schema(
   {
     questionId: {
       type: Schema.Types.ObjectId,
@@ -26,6 +26,6 @@ const QuestionSettingsSchema: Schema = new Schema(
 
 export default mongoose.model(
   "QuestionSettings",
-  QuestionSettingsSchema,
+  questionSettingsSchema,
   "question_settings",
 );

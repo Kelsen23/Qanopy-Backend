@@ -44,8 +44,8 @@ const removeModeratedContent = async (
     throw new HttpError("Invalid target type", 400);
   }
 
-  const Model = modelMap[targetType as ModeratedTargetType] as any;
-  const foundContent = await Model.findById(targetId).lean();
+  const model = modelMap[targetType as ModeratedTargetType] as any;
+  const foundContent = await model.findById(targetId).lean();
 
   if (!foundContent) {
     throw new HttpError(`${getContentTypeLabel(targetType)} not found`, 404);
@@ -75,7 +75,7 @@ const removeModeratedContent = async (
     };
   }
 
-  await Model.findByIdAndUpdate(foundContent._id || foundContent.id, {
+  await model.findByIdAndUpdate(foundContent._id || foundContent.id, {
     $set: { isActive: false },
   });
 

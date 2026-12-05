@@ -96,7 +96,7 @@ const mutateVote = async ({
   voteType: VoteType;
   targetDocument: any;
 }): Promise<VoteMutationResult> => {
-  const Model = voteModelMap[targetType];
+  const model = voteModelMap[targetType];
 
   for (let attempt = 0; attempt < 2; attempt++) {
     const session = await mongoose.startSession();
@@ -134,7 +134,7 @@ const mutateVote = async ({
           if (!updateField)
             throw new Error("Vote update field missing for vote transition");
 
-          await Model.findByIdAndUpdate(
+          await model.findByIdAndUpdate(
             targetDocument._id || targetDocument.id,
             updateField,
             { session },
@@ -158,7 +158,7 @@ const mutateVote = async ({
         if (!updateField)
           throw new Error("Vote update field missing for vote creation");
 
-        await Model.findByIdAndUpdate(
+        await model.findByIdAndUpdate(
           targetDocument._id || targetDocument.id,
           updateField,
           { session },

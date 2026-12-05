@@ -10,13 +10,13 @@ import { getProviderCapabilities } from "../llmGateway.capabilities.js";
 import { orderEmbeddingBatch } from "../../utils/embeddingBatch.util.js";
 
 const require = createRequire(import.meta.url);
-const { VoyageAIClient } = require("voyageai");
+const { VoyageAIClient: voyageAiClient } = require("voyageai");
 
 const voyageAdapter: LLMAdapter = {
   capabilities: getProviderCapabilities("voyage"),
 
   embed: async ({ apiKey, route, input, inputType }) => {
-    const client = new VoyageAIClient({ apiKey });
+    const client = new voyageAiClient({ apiKey });
 
     const response = await client.embed({
       input,
@@ -45,7 +45,7 @@ const voyageAdapter: LLMAdapter = {
     input,
     inputType,
   }: LLMAdapterEmbeddingBatchOptions) => {
-    const client = new VoyageAIClient({ apiKey });
+    const client = new voyageAiClient({ apiKey });
 
     const response = await client.embed({
       input,

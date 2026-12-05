@@ -1,6 +1,6 @@
 import mongoose, { Schema } from "mongoose";
 
-const AiSuggestionSchema = new Schema(
+const aiSuggestionSchema = new Schema(
   {
     userId: { type: String, required: true, immutable: true },
     questionId: {
@@ -72,7 +72,7 @@ const AiSuggestionSchema = new Schema(
   },
 );
 
-AiSuggestionSchema.index(
+aiSuggestionSchema.index(
   {
     questionId: 1,
     version: 1,
@@ -82,6 +82,6 @@ AiSuggestionSchema.index(
 
 export default mongoose.model(
   "AiSuggestion",
-  AiSuggestionSchema,
+  aiSuggestionSchema,
   "ai_suggestions",
 );

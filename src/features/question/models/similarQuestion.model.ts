@@ -1,6 +1,6 @@
 import mongoose, { Schema } from "mongoose";
 
-const SimilarQuestionSchema = new Schema(
+const similarQuestionSchema = new Schema(
   {
     sourceQuestionId: {
       type: Schema.Types.ObjectId,
@@ -37,16 +37,16 @@ const SimilarQuestionSchema = new Schema(
   },
 );
 
-SimilarQuestionSchema.index({
+similarQuestionSchema.index({
   sourceQuestionId: 1,
   sourceVersion: 1,
   retrievalVersion: 1,
   rank: 1,
 });
 
-SimilarQuestionSchema.index({ targetQuestionId: 1, targetVersion: 1 });
+similarQuestionSchema.index({ targetQuestionId: 1, targetVersion: 1 });
 
-SimilarQuestionSchema.index(
+similarQuestionSchema.index(
   {
     sourceQuestionId: 1,
     sourceVersion: 1,
@@ -59,6 +59,6 @@ SimilarQuestionSchema.index(
 
 export default mongoose.model(
   "SimilarQuestion",
-  SimilarQuestionSchema,
+  similarQuestionSchema,
   "similar_questions",
 );

@@ -12,7 +12,7 @@ import QuestionVersion from "../../../question/models/questionVersion.model.js";
 import { aiAnswerPlannerPrompt } from "../../prompts/aiAnswerPlanner.prompt.js";
 import {
   createGenerationPlanSchema,
-  GenerationPlanSchema,
+  generationPlanSchema,
 } from "../../validations/generationPlan.schema.js";
 
 type AiAnswerGenerationReason = "INITIAL_AUTO" | "INITIAL_MANUAL";
@@ -157,7 +157,7 @@ const processAiAnswerPlannerJob = async (jobData: AiAnswerPlannerJobData) => {
       const { maxContextTokens, maxOutputTokens, ...generationPlanData } =
         plannerPlan;
 
-      const generationPlan = GenerationPlanSchema.parse(generationPlanData);
+      const generationPlan = generationPlanSchema.parse(generationPlanData);
 
       await assertLockHeld();
 

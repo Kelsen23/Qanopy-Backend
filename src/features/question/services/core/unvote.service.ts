@@ -48,7 +48,7 @@ const unvote = async (userId: string, targetType: string, targetId: string) => {
 
   if (!foundVote) throw new HttpError("Vote not found", 404);
 
-  const Model = modelMap[normalizedTargetType];
+  const model = modelMap[normalizedTargetType];
   let foundContent: any;
 
   if (normalizedTargetType === "QUESTION") {
@@ -57,9 +57,9 @@ const unvote = async (userId: string, targetType: string, targetId: string) => {
     );
     foundContent = cachedQuestion
       ? JSON.parse(cachedQuestion)
-      : await Model.findById(targetId).lean();
+      : await model.findById(targetId).lean();
   } else {
-    foundContent = await Model.findById(targetId).lean();
+    foundContent = await model.findById(targetId).lean();
   }
 
   if (!foundContent) {
@@ -93,7 +93,7 @@ const unvote = async (userId: string, targetType: string, targetId: string) => {
       { session },
     );
 
-    await Model.findByIdAndUpdate(
+    await model.findByIdAndUpdate(
       foundContent._id || foundContent.id,
       updateField,
       { session },

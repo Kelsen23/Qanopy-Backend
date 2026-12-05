@@ -79,11 +79,14 @@ const createOAuthUserWithUniqueUsername = async ({
 
 const registerOrLogin = async (input: OAuthInput) => {
   if (input.provider === "google") {
-    const { email, name, picture, email_verified } = await verifyGoogleToken(
-      input.idToken,
-    );
+    const {
+      email,
+      name,
+      picture,
+      email_verified: emailVerified,
+    } = await verifyGoogleToken(input.idToken);
 
-    if (!email_verified)
+    if (!emailVerified)
       throw new HttpError("Email not verified, couldn't register", 400);
 
     let foundUser = await getFlattenedUserByEmail(email);
@@ -121,7 +124,7 @@ const registerOrLogin = async (input: OAuthInput) => {
     headers: { Authorization: `Bearer ${input.accessToken}` },
   });
 
-  const { email, name, avatar_url } = await githubRes.json();
+  const { email, name, avatar_url: avatarUrl } = await githubRes.json();
 
   if (!email || !name) throw new HttpError("Invalid Github access token", 400);
 
@@ -135,7 +138,7 @@ const registerOrLogin = async (input: OAuthInput) => {
     const newUser = await createOAuthUserWithUniqueUsername({
       email,
       name,
-      profilePictureUrl: avatar_url,
+      profilePictureUrl: avatarUrl,
       authProvider: "GITHUB",
     });
 

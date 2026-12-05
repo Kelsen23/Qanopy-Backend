@@ -1,6 +1,6 @@
 import mongoose, { Schema } from "mongoose";
 
-const ModActionLogSchema: Schema = new Schema(
+const modActionLogSchema: Schema = new Schema(
   {
     decisionId: { type: String, required: true, unique: true, index: true },
 
@@ -57,6 +57,6 @@ const ModActionLogSchema: Schema = new Schema(
 
 export default mongoose.model(
   "ModActionLog",
-  ModActionLogSchema,
+  modActionLogSchema,
   "mod_action_logs",
 );

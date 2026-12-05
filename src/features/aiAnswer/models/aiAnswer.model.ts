@@ -1,6 +1,6 @@
 import mongoose, { Schema } from "mongoose";
 
-const AiAnswerSchema = new Schema(
+const aiAnswerSchema = new Schema(
   {
     userId: { type: String, required: true, immutable: true },
     questionId: {
@@ -47,14 +47,14 @@ const AiAnswerSchema = new Schema(
   },
 );
 
-AiAnswerSchema.index(
+aiAnswerSchema.index(
   { questionId: 1, questionVersion: 1, aiAnswerVersion: 1 },
   { unique: true },
 );
 
-AiAnswerSchema.index(
+aiAnswerSchema.index(
   { questionId: 1, isPublished: 1 },
   { unique: true, partialFilterExpression: { isPublished: true } },
 );
 
-export default mongoose.model("AiAnswer", AiAnswerSchema, "ai_answers");
+export default mongoose.model("AiAnswer", aiAnswerSchema, "ai_answers");

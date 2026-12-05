@@ -1,6 +1,6 @@
 import mongoose, { Schema } from "mongoose";
 
-const QuestionMultiVectorEmbeddingSchema = new Schema(
+const questionMultiVectorEmbeddingSchema = new Schema(
   {
     questionId: {
       type: Schema.Types.ObjectId,
@@ -30,11 +30,11 @@ const QuestionMultiVectorEmbeddingSchema = new Schema(
   },
 );
 
-QuestionMultiVectorEmbeddingSchema.index(
+questionMultiVectorEmbeddingSchema.index(
   { questionId: 1, version: 1, model: 1, representationVersion: 1 },
   { unique: true },
 );
-QuestionMultiVectorEmbeddingSchema.index({
+questionMultiVectorEmbeddingSchema.index({
   representationVersion: 1,
   model: 1,
   questionId: 1,
@@ -43,6 +43,6 @@ QuestionMultiVectorEmbeddingSchema.index({
 
 export default mongoose.model(
   "QuestionMultiVectorEmbedding",
-  QuestionMultiVectorEmbeddingSchema,
+  questionMultiVectorEmbeddingSchema,
   "question_multi_vector_embeddings",
 );

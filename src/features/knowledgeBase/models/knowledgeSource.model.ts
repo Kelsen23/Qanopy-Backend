@@ -1,6 +1,6 @@
 import mongoose, { Schema } from "mongoose";
 
-const KnowledgeSourceSchema = new Schema(
+const knowledgeSourceSchema = new Schema(
   {
     key: { type: String, required: true, trim: true },
     name: { type: String, required: true, trim: true },
@@ -111,7 +111,7 @@ const KnowledgeSourceSchema = new Schema(
   },
 );
 
-KnowledgeSourceSchema.pre("validate", function validateEnabledSource() {
+knowledgeSourceSchema.pre("validate", function validateEnabledSource() {
   if (!this.enabled) {
     return;
   }
@@ -128,11 +128,11 @@ KnowledgeSourceSchema.pre("validate", function validateEnabledSource() {
   }
 });
 
-KnowledgeSourceSchema.index({ key: 1 }, { unique: true });
-KnowledgeSourceSchema.index({ enabled: 1 });
+knowledgeSourceSchema.index({ key: 1 }, { unique: true });
+knowledgeSourceSchema.index({ enabled: 1 });
 
 export default mongoose.model(
   "KnowledgeSource",
-  KnowledgeSourceSchema,
+  knowledgeSourceSchema,
   "knowledge_sources",
 );

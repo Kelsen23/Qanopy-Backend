@@ -1,6 +1,6 @@
 import {
-  GenerationPlanMetadataSchema,
-  GenerationPlanSchema,
+  generationPlanMetadataSchema,
+  generationPlanSchema,
 } from "../../../aiAnswer/validations/generationPlan.schema.js";
 
 import { calculateAIAnswerPlanCharge } from "./calculateCreditCharge.service.js";
@@ -49,8 +49,8 @@ const reactivateBlockedAiAnswerGenerations = async (userId: string) => {
     const amount =
       generation.reservedAmount ??
       calculateAIAnswerPlanCharge(
-        GenerationPlanSchema.parse(plan.generationPlan),
-        GenerationPlanMetadataSchema.parse(plan.metadata),
+        generationPlanSchema.parse(plan.generationPlan),
+        generationPlanMetadataSchema.parse(plan.metadata),
       ).amount;
 
     if (!(await hasCreditCapacity(userId, amount))) continue;

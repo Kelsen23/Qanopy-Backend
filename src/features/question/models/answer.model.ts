@@ -1,6 +1,6 @@
 import mongoose, { Schema } from "mongoose";
 
-const AnswerSchema: Schema = new Schema(
+const answerSchema: Schema = new Schema(
   {
     userId: { type: String, required: true },
     questionId: {
@@ -43,7 +43,7 @@ const AnswerSchema: Schema = new Schema(
   },
 );
 
-AnswerSchema.index(
+answerSchema.index(
   { questionId: 1, isBestAnswerByAsker: 1 },
   {
     unique: true,
@@ -55,4 +55,4 @@ AnswerSchema.index(
   },
 );
 
-export default mongoose.model("Answer", AnswerSchema);
+export default mongoose.model("Answer", answerSchema);

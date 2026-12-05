@@ -74,9 +74,9 @@ const applyAdminContentModerationDecisionService = async (
           : contentType === "REPLY"
             ? Reply
             : AiAnswerFeedback;
-      const ContentModel = model as any;
+      const contentModel = model as any;
 
-      const existingContent = await ContentModel.findById(contentId)
+      const existingContent = await contentModel.findById(contentId)
         .select("moderationStatus moderationRevision isActive")
         .session(session);
 
@@ -91,7 +91,7 @@ const applyAdminContentModerationDecisionService = async (
         effectiveVersion = existingContent.moderationRevision as number;
       }
 
-      const updatedContent = await ContentModel.findOneAndUpdate(
+      const updatedContent = await contentModel.findOneAndUpdate(
         {
           _id: contentId,
           moderationRevision: effectiveVersion,

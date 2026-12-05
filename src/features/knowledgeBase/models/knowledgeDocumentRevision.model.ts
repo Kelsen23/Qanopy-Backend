@@ -1,6 +1,6 @@
 import mongoose, { Schema } from "mongoose";
 
-const KnowledgeDocumentRevisionSchema = new Schema(
+const knowledgeDocumentRevisionSchema = new Schema(
   {
     documentId: {
       type: Schema.Types.ObjectId,
@@ -50,18 +50,18 @@ const KnowledgeDocumentRevisionSchema = new Schema(
   },
 );
 
-KnowledgeDocumentRevisionSchema.index(
+knowledgeDocumentRevisionSchema.index(
   { documentId: 1, contentHash: 1 },
   { unique: true },
 );
-KnowledgeDocumentRevisionSchema.index(
+knowledgeDocumentRevisionSchema.index(
   { documentId: 1, revisionNumber: 1 },
   { unique: true },
 );
-KnowledgeDocumentRevisionSchema.index({ status: 1, createdAt: 1 });
+knowledgeDocumentRevisionSchema.index({ status: 1, createdAt: 1 });
 
 export default mongoose.model(
   "KnowledgeDocumentRevision",
-  KnowledgeDocumentRevisionSchema,
+  knowledgeDocumentRevisionSchema,
   "knowledge_document_revisions",
 );

@@ -1,6 +1,6 @@
 import mongoose, { Schema } from "mongoose";
 
-const QuestionSchema: Schema = new Schema(
+const questionSchema: Schema = new Schema(
   {
     userId: { type: String, required: true },
 
@@ -34,4 +34,4 @@ const QuestionSchema: Schema = new Schema(
   },
 );
 
-export default mongoose.model("Question", QuestionSchema);
+export default mongoose.model("Question", questionSchema);

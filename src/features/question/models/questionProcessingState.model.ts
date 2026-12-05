@@ -1,6 +1,6 @@
 import mongoose, { Schema } from "mongoose";
 
-const QuestionProcessingStateSchema: Schema = new Schema(
+const questionProcessingStateSchema: Schema = new Schema(
   {
     questionId: {
       type: Schema.Types.ObjectId,
@@ -78,14 +78,14 @@ const QuestionProcessingStateSchema: Schema = new Schema(
   },
 );
 
-QuestionProcessingStateSchema.index({
+questionProcessingStateSchema.index({
   moderationStatus: 1,
   questionEligibilityStatus: 1,
   securityVerifierStatus: 1,
   questionId: 1,
 });
 
-QuestionProcessingStateSchema.index({
+questionProcessingStateSchema.index({
   moderationStatus: 1,
   questionEligibilityStatus: 1,
   securityVerifierStatus: 1,
@@ -97,8 +97,8 @@ QuestionProcessingStateSchema.index({
 
 export default mongoose.model(
   "QuestionProcessingState",
-  QuestionProcessingStateSchema,
+  questionProcessingStateSchema,
   "question_processing_states",
 );
 
-export { QuestionProcessingStateSchema };
+export { questionProcessingStateSchema };

@@ -1,6 +1,6 @@
 import mongoose, { Schema } from "mongoose";
 
-const AiAnswerGenerationPlanSchema = new Schema(
+const aiAnswerGenerationPlanSchema = new Schema(
   {
     userId: { type: String, required: true, immutable: true },
     questionId: {
@@ -30,12 +30,12 @@ const AiAnswerGenerationPlanSchema = new Schema(
   },
 );
 
-AiAnswerGenerationPlanSchema.index(
+aiAnswerGenerationPlanSchema.index(
   { questionId: 1, questionVersion: 1, aiAnswerVersion: 1 },
   { unique: true },
 );
 
 export default mongoose.model(
   "AiAnswerGenerationPlan",
-  AiAnswerGenerationPlanSchema,
+  aiAnswerGenerationPlanSchema,
 );

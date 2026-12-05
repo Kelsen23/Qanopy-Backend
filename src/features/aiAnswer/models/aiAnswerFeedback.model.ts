@@ -1,6 +1,6 @@
 import mongoose, { Schema } from "mongoose";
 
-const AiAnswerFeedbackSchema = new Schema(
+const aiAnswerFeedbackSchema = new Schema(
   {
     aiAnswerId: {
       type: Schema.Types.ObjectId,
@@ -44,9 +44,9 @@ const AiAnswerFeedbackSchema = new Schema(
   },
 );
 
-AiAnswerFeedbackSchema.index({ aiAnswerId: 1, createdAt: -1 });
+aiAnswerFeedbackSchema.index({ aiAnswerId: 1, createdAt: -1 });
 
-AiAnswerFeedbackSchema.index(
+aiAnswerFeedbackSchema.index(
   { aiAnswerId: 1, userId: 1 },
   {
     unique: true,
@@ -56,6 +56,6 @@ AiAnswerFeedbackSchema.index(
 
 export default mongoose.model(
   "AiAnswerFeedback",
-  AiAnswerFeedbackSchema,
+  aiAnswerFeedbackSchema,
   "ai_answer_feedbacks",
 );

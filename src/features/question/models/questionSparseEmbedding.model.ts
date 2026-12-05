@@ -1,6 +1,6 @@
 import mongoose, { Schema } from "mongoose";
 
-const QuestionSparseEmbeddingSchema = new Schema(
+const questionSparseEmbeddingSchema = new Schema(
   {
     questionId: {
       type: Schema.Types.ObjectId,
@@ -29,11 +29,11 @@ const QuestionSparseEmbeddingSchema = new Schema(
   },
 );
 
-QuestionSparseEmbeddingSchema.index(
+questionSparseEmbeddingSchema.index(
   { questionId: 1, version: 1, model: 1, representationVersion: 1 },
   { unique: true },
 );
-QuestionSparseEmbeddingSchema.index({
+questionSparseEmbeddingSchema.index({
   representationVersion: 1,
   model: 1,
   questionId: 1,
@@ -42,6 +42,6 @@ QuestionSparseEmbeddingSchema.index({
 
 export default mongoose.model(
   "QuestionSparseEmbedding",
-  QuestionSparseEmbeddingSchema,
+  questionSparseEmbeddingSchema,
   "question_sparse_embeddings",
 );

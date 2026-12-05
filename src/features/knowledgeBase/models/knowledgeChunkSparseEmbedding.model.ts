@@ -1,6 +1,6 @@
 import mongoose, { Schema } from "mongoose";
 
-const KnowledgeChunkSparseEmbeddingSchema = new Schema(
+const knowledgeChunkSparseEmbeddingSchema = new Schema(
   {
     chunkId: {
       type: Schema.Types.ObjectId,
@@ -25,11 +25,11 @@ const KnowledgeChunkSparseEmbeddingSchema = new Schema(
   },
 );
 
-KnowledgeChunkSparseEmbeddingSchema.index(
+knowledgeChunkSparseEmbeddingSchema.index(
   { chunkId: 1, model: 1, representationVersion: 1 },
   { unique: true },
 );
-KnowledgeChunkSparseEmbeddingSchema.index({
+knowledgeChunkSparseEmbeddingSchema.index({
   representationVersion: 1,
   model: 1,
   chunkId: 1,
@@ -37,6 +37,6 @@ KnowledgeChunkSparseEmbeddingSchema.index({
 
 export default mongoose.model(
   "KnowledgeChunkSparseEmbedding",
-  KnowledgeChunkSparseEmbeddingSchema,
+  knowledgeChunkSparseEmbeddingSchema,
   "knowledge_chunk_sparse_embeddings",
 );

@@ -1,6 +1,6 @@
 import mongoose, { Schema } from "mongoose";
 
-const EligibilityGateActionLogSchema: Schema = new Schema(
+const eligibilityGateActionLogSchema: Schema = new Schema(
   {
     decisionId: { type: String, required: true, unique: true, index: true },
     questionId: {
@@ -65,6 +65,6 @@ const EligibilityGateActionLogSchema: Schema = new Schema(
 
 export default mongoose.model(
   "EligibilityGateActionLog",
-  EligibilityGateActionLogSchema,
+  eligibilityGateActionLogSchema,
   "question_eligibility_gate_action_logs",
 );

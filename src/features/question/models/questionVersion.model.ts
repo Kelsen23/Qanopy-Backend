@@ -1,6 +1,6 @@
 import mongoose, { Schema } from "mongoose";
 
-const QuestionVersionSchema: Schema = new Schema(
+const questionVersionSchema: Schema = new Schema(
   {
     userId: { type: String, required: true },
     questionId: {
@@ -44,17 +44,17 @@ const QuestionVersionSchema: Schema = new Schema(
   },
 );
 
-QuestionVersionSchema.index(
+questionVersionSchema.index(
   { questionId: 1, isActive: 1 },
   { unique: true, partialFilterExpression: { isActive: true } },
 );
 
-QuestionVersionSchema.index({ questionId: 1, version: 1 }, { unique: true });
+questionVersionSchema.index({ questionId: 1, version: 1 }, { unique: true });
 
-QuestionVersionSchema.index({ questionId: 1, _id: -1 });
+questionVersionSchema.index({ questionId: 1, _id: -1 });
 
 export default mongoose.model(
   "QuestionVersion",
-  QuestionVersionSchema,
+  questionVersionSchema,
   "question_versions",
 );

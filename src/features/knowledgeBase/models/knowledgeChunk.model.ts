@@ -1,6 +1,6 @@
 import mongoose, { Schema } from "mongoose";
 
-const KnowledgeChunkSchema = new Schema(
+const knowledgeChunkSchema = new Schema(
   {
     documentId: {
       type: Schema.Types.ObjectId,
@@ -51,14 +51,14 @@ const KnowledgeChunkSchema = new Schema(
   },
 );
 
-KnowledgeChunkSchema.index(
+knowledgeChunkSchema.index(
   { revisionId: 1, chunkerVersion: 1, chunkIndex: 1 },
   { unique: true },
 );
-KnowledgeChunkSchema.index({ sourceId: 1, documentId: 1, revisionId: 1 });
+knowledgeChunkSchema.index({ sourceId: 1, documentId: 1, revisionId: 1 });
 
 export default mongoose.model(
   "KnowledgeChunk",
-  KnowledgeChunkSchema,
+  knowledgeChunkSchema,
   "knowledge_chunks",
 );

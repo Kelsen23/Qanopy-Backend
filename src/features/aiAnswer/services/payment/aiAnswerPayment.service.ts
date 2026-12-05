@@ -1,6 +1,6 @@
 import {
-  GenerationPlanMetadataSchema,
-  GenerationPlanSchema,
+  generationPlanMetadataSchema,
+  generationPlanSchema,
 } from "../../validations/generationPlan.schema.js";
 
 import { calculateAIAnswerPlanCharge } from "../../../user/services/credits/calculateCreditCharge.service.js";
@@ -51,8 +51,8 @@ const processAiAnswerPayment = async ({
 
   if (!planDocument) throw new Error("Persisted AI Answer plan not found");
 
-  const plan = GenerationPlanSchema.parse(planDocument.generationPlan);
-  const metadata = GenerationPlanMetadataSchema.parse(planDocument.metadata);
+  const plan = generationPlanSchema.parse(planDocument.generationPlan);
+  const metadata = generationPlanMetadataSchema.parse(planDocument.metadata);
 
   if (generation.generationReason === "FEEDBACK_REFINEMENT") {
     await AiAnswerGeneration.updateOne(

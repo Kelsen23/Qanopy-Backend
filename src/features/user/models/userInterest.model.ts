@@ -1,6 +1,6 @@
 import mongoose, { Schema } from "mongoose";
 
-const UserInterestSchema = new Schema(
+const userInterestSchema = new Schema(
   {
     userId: { type: String, required: true },
     interests: {
@@ -27,10 +27,10 @@ const UserInterestSchema = new Schema(
   },
 );
 
-UserInterestSchema.index({ userId: 1 }, { unique: true });
+userInterestSchema.index({ userId: 1 }, { unique: true });
 
 export default mongoose.model(
   "UserInterest",
-  UserInterestSchema,
+  userInterestSchema,
   "user_interests",
 );

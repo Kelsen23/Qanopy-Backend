@@ -70,10 +70,10 @@ const registerOrLogin = asyncHandler(async (req: Request, res: Response) => {
   const { provider } = req.body;
 
   if (provider === "google") {
-    const { id_token } = req.body;
+    const { id_token: idToken } = req.body;
     const { user, action } = await registerOrLoginService({
       provider: "google",
-      idToken: id_token,
+      idToken,
     });
 
     generateToken(res, user.id, user.tokenVersion);
@@ -91,10 +91,10 @@ const registerOrLogin = asyncHandler(async (req: Request, res: Response) => {
   }
 
   if (provider === "github") {
-    const { access_token } = req.body;
+    const { access_token: accessToken } = req.body;
     const { user, action } = await registerOrLoginService({
       provider: "github",
-      accessToken: access_token,
+      accessToken,
     });
 
     generateToken(res, user.id, user.tokenVersion);

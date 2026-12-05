@@ -168,12 +168,12 @@ const validatePlan = (plan: PlanWithObjectives, ctx: z.RefinementCtx) => {
   }
 };
 
-const GenerationPlanSchema = z
+const generationPlanSchema = z
   .object(planFields)
   .strict()
   .superRefine(validatePlan);
 
-const PlannerGenerationPlanSchema = z
+const plannerGenerationPlanSchema = z
   .object({
     ...planFields,
     maxContextTokens: z.number().int().positive(),
@@ -186,7 +186,7 @@ const validateGenerationPlan = (
   input: unknown,
   context: { maxContextTokens: number; maxOutputTokens: number },
 ) => {
-  const plan = PlannerGenerationPlanSchema.parse(input);
+  const plan = plannerGenerationPlanSchema.parse(input);
 
   if (
     plan.maxContextTokens > context.maxContextTokens ||
@@ -200,7 +200,7 @@ const validateGenerationPlan = (
 const createGenerationPlanSchema = (
   context: Parameters<typeof validateGenerationPlan>[1],
 ) =>
-  PlannerGenerationPlanSchema.superRefine((plan, ctx) => {
+  plannerGenerationPlanSchema.superRefine((plan, ctx) => {
     if (
       plan.maxContextTokens > context.maxContextTokens ||
       plan.maxOutputTokens > context.maxOutputTokens
@@ -212,10 +212,10 @@ const createGenerationPlanSchema = (
     }
   });
 
-type GenerationPlan = z.infer<typeof GenerationPlanSchema>;
-type PlannerGenerationPlan = z.infer<typeof PlannerGenerationPlanSchema>;
+type GenerationPlan = z.infer<typeof generationPlanSchema>;
+type PlannerGenerationPlan = z.infer<typeof plannerGenerationPlanSchema>;
 
-const GenerationPlanMetadataSchema = z.object({
+const generationPlanMetadataSchema = z.object({
   maxContextTokens: z.number().int().positive().max(64000),
   maxOutputTokens: z.number().int().positive().max(8192),
   plannerFallbackUsed: z.boolean(),
@@ -226,16 +226,16 @@ const GenerationPlanMetadataSchema = z.object({
   cost: z.unknown(),
 });
 
-type GenerationPlanMetadata = z.infer<typeof GenerationPlanMetadataSchema>;
+type GenerationPlanMetadata = z.infer<typeof generationPlanMetadataSchema>;
 
 export {
   createGenerationPlanSchema,
-  GenerationPlanMetadataSchema,
-  GenerationPlanSchema,
+  generationPlanMetadataSchema,
+  generationPlanSchema,
   MAX_GENERATION_OBJECTIVES,
   MAX_RETRIEVAL_OBJECTIVES_PER_SOURCE,
   MAX_TOTAL_OBJECTIVES,
-  PlannerGenerationPlanSchema,
+  plannerGenerationPlanSchema,
   validateGenerationPlan,
 };
 export type { GenerationPlan, GenerationPlanMetadata, PlannerGenerationPlan };

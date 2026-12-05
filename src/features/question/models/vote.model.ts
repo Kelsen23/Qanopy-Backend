@@ -1,6 +1,6 @@
 import mongoose, { Schema } from "mongoose";
 
-const VoteSchema = new Schema(
+const voteSchema = new Schema(
   {
     userId: { type: String, required: true },
     targetType: {
@@ -25,6 +25,6 @@ const VoteSchema = new Schema(
   },
 );
 
-VoteSchema.index({ userId: 1, targetType: 1, targetId: 1 }, { unique: true });
+voteSchema.index({ userId: 1, targetType: 1, targetId: 1 }, { unique: true });
 
-export default mongoose.model("Vote", VoteSchema);
+export default mongoose.model("Vote", voteSchema);
