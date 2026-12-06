@@ -19,7 +19,7 @@ const reconcilePendingKnowledgeBaseCrawlRuns = async () => {
       continue;
     }
 
-    const jobId = `knowledgeBaseCrawl:coalesced:${sourceId}:${requestedAt.getTime()}`;
+    const jobId = `knowledgeBaseCrawl-coalesced-${sourceId}-${requestedAt.getTime()}`;
 
     await knowledgeBaseCrawlQueue.add(
       "crawl-source",

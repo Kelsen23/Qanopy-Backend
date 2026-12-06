@@ -127,7 +127,7 @@ const enqueueCoalescedCrawlIfRequested = async (sourceId: string) => {
     "crawl-source",
     { sourceId },
     {
-      jobId: `knowledgeBaseCrawl:coalesced:${sourceId}:${new Date(requestedAt).getTime()}`,
+      jobId: `knowledgeBaseCrawl-coalesced-${sourceId}-${new Date(requestedAt).getTime()}`,
       removeOnComplete: true,
     },
   );

@@ -279,7 +279,7 @@ const enqueueRevisionIndexing = async (
   await knowledgeBaseIndexQueue.add(
     "index-revision",
     { documentId, revisionId },
-    { jobId: `knowledgeBaseIndex:${revisionId}`, removeOnComplete: true },
+    { jobId: `knowledgeBaseIndex-${revisionId}`, removeOnComplete: true },
   );
 };
 

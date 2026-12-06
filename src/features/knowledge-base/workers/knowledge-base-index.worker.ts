@@ -34,7 +34,7 @@ const startWorker = async () => {
         );
       }
 
-      if (job.id !== `knowledgeBaseIndex:${revisionId}`) {
+      if (job.id !== `knowledgeBaseIndex-${revisionId}`) {
         throw new Error("Knowledge Base index job has an invalid job ID");
       }
 

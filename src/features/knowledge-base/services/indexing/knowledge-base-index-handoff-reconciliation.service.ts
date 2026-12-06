@@ -16,7 +16,7 @@ const reconcilePendingKnowledgeBaseIndexJobs = async () => {
       "index-revision",
       { documentId, revisionId },
       {
-        jobId: `knowledgeBaseIndex:${revisionId}`,
+        jobId: `knowledgeBaseIndex-${revisionId}`,
         removeOnComplete: true,
       },
     );
