@@ -29,7 +29,7 @@ const claimKnowledgeBaseCrawlLease = async (
         "lastCrawl.runId": runId,
       },
     },
-    { new: true },
+    { returnDocument: "after" },
   );
 
   if (source) {
