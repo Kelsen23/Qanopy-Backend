@@ -1,6 +1,8 @@
 import { lookup as nodeLookup } from "node:dns";
-import { setTimeout as delay } from "node:timers/promises";
 import type { LookupFunction } from "node:net";
+import { Transform, type Readable } from "node:stream";
+import { setTimeout as delay } from "node:timers/promises";
+
 import { GotScrapingHttpClient } from "crawlee";
 
 import type { KnowledgeBaseCrawlSource } from "../knowledge-base-crawl.type.js";
@@ -16,6 +18,50 @@ type UrlScope = "PATH" | "HOST" | "ANY";
 
 const httpClient = new GotScrapingHttpClient();
 const nextRequestAtByOrigin = new Map<string, number>();
+
+const createBoundedKnowledgeBaseHttpClient = (maxResponseBytes: number) => {
+  class BoundedKnowledgeBaseHttpClient extends GotScrapingHttpClient {
+    override async stream(
+      ...args: Parameters<GotScrapingHttpClient["stream"]>
+    ) {
+      const [request, handleRedirect] = args;
+      const response = await super.stream(request, handleRedirect);
+      const responseStream = response.stream;
+      let responseBytes = 0;
+      const responseSizeLimit = new Transform({
+        transform(chunk, encoding, callback) {
+          const chunkBytes = Buffer.isBuffer(chunk)
+            ? chunk.length
+            : Buffer.byteLength(chunk, encoding);
+
+          responseBytes += chunkBytes;
+
+          if (responseBytes > maxResponseBytes) {
+            const error = new Error(
+              `Response exceeds configured byte limit of ${maxResponseBytes}`,
+            );
+
+            responseStream.unpipe(responseSizeLimit);
+            responseStream.destroy();
+            callback(error);
+            return;
+          }
+
+          callback(null, chunk);
+        },
+      });
+
+      responseStream.on("error", (error) => {
+        responseSizeLimit.destroy(error);
+      });
+      response.stream = responseStream.pipe(responseSizeLimit);
+
+      return response;
+    }
+  }
+
+  return new BoundedKnowledgeBaseHttpClient();
+};
 
 const applyKnowledgeBaseCrawlRateLimit = async (
   rawUrl: string,
@@ -96,17 +142,16 @@ const fetchBoundedText = async (
       throw new Error("Knowledge Base crawl duration reached");
     }
 
-    const response = await httpClient.sendRequest({
+    const response = await httpClient.stream({
       url,
       followRedirect: false,
       throwHttpErrors: false,
       maxRedirects: 0,
       timeout: { request: Math.max(1, Math.min(15_000, remainingMs)) },
-      responseType: "buffer",
-      maxResponseSize: maxBytes,
       dnsLookup: safeDnsLookup,
       headers: { "user-agent": source.crawl.userAgent },
     });
+    const body = await readBoundedResponse(response.stream, maxBytes);
 
     if (isRedirect(response.statusCode)) {
       const location = getHeaderValue(response.headers.location);
@@ -129,12 +174,31 @@ const fetchBoundedText = async (
 
     return {
       status: response.statusCode,
-      text: Buffer.from(response.body).toString("utf8"),
+      text: body.toString("utf8"),
       url: url.toString(),
     };
   }
 
   throw new Error(`Too many redirects from ${rawUrl}`);
+};
+
+const readBoundedResponse = async (stream: Readable, maxBytes: number) => {
+  const chunks: Buffer[] = [];
+  let byteLength = 0;
+
+  for await (const chunk of stream) {
+    const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+    byteLength += buffer.length;
+
+    if (byteLength > maxBytes) {
+      stream.destroy();
+      throw new Error("Response exceeds configured byte limit");
+    }
+
+    chunks.push(buffer);
+  }
+
+  return Buffer.concat(chunks);
 };
 
 const isRedirect = (statusCode: number) =>
@@ -145,6 +209,7 @@ const getHeaderValue = (value: string | string[] | undefined) =>
 
 export {
   applyKnowledgeBaseCrawlRateLimit,
+  createBoundedKnowledgeBaseHttpClient,
   fetchBoundedText,
   getHeaderValue,
   safeDnsLookup,

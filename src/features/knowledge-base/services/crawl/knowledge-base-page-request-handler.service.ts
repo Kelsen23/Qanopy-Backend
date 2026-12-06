@@ -19,6 +19,7 @@ import {
 
 import {
   applyKnowledgeBaseCrawlRateLimit,
+  createBoundedKnowledgeBaseHttpClient,
   getHeaderValue,
   safeDnsLookup,
 } from "../../utils/knowledge-base-crawl-http.util.js";
@@ -57,6 +58,9 @@ const createKnowledgeBasePageCrawler = (
       maxRequestRetries: 0,
       maxConcurrency: source.crawl.maxConcurrency,
       maxRequestsPerMinute: source.crawl.maxRequestsPerMinute,
+      httpClient: createBoundedKnowledgeBaseHttpClient(
+        source.crawl.maxResponseBytes,
+      ),
       respectRobotsTxtFile: false,
       preNavigationHooks: [
         async ({ request }, gotOptions) => {
@@ -156,7 +160,6 @@ const setRequestOptions = (
   const requestOptions = options as Record<string, unknown>;
   requestOptions.followRedirect = false;
   requestOptions.throwHttpErrors = false;
-  requestOptions.maxResponseSize = source.crawl.maxResponseBytes;
   requestOptions.dnsLookup = safeDnsLookup;
   requestOptions.headers = {
     ...(requestOptions.headers as Record<string, string> | undefined),
