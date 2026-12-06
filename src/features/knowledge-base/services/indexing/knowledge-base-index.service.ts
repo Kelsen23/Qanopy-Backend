@@ -43,7 +43,7 @@ const indexKnowledgeBaseRevision = async ({
       status: { $in: ["PENDING", "FAILED"] },
     },
     { $set: { status: "INDEXING" }, $unset: { indexingError: 1 } },
-    { new: true },
+    { returnDocument: "after" },
   )
     .select(
       "_id documentId sourceId canonicalUrl title publisher sourceType technology versions content status",
