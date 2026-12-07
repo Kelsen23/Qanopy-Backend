@@ -35,7 +35,7 @@ const candidate: KnowledgeBaseRetrievalCandidate = {
       text: "The 30-minute access-session timeout applies to versions 4.0 and later.",
     },
   ],
-  retrievalVersion: "dense-hnsw-v2",
+  retrievalVersion: "dense-hnsw-v1",
   model: "test-model",
   representationVersion: "dense-v1",
 };

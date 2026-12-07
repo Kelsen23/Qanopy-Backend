@@ -1,7 +1,7 @@
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { createInterface } from "node:readline";
 
-import spladeConfig from "../../../../../infrastructure/retrieval/splade/splade.config.js";
+import spladeConfig from "./splade.config.js";
 
 type SparseVector = {
   indices: number[];

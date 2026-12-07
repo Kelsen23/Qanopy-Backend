@@ -27,7 +27,7 @@ import findSpladeQuestionCandidates from "../../src/features/question/services/s
 
 import { closeColbertEmbeddingWorker } from "../../src/features/question/services/embedding/colbert/colbert-embedding-worker.service.js";
 import { closeRerankerWorker } from "../../src/features/question/services/embedding/reranker/reranker-worker.service.js";
-import { closeSparseEmbeddingWorker } from "../../src/features/question/services/embedding/sparse/sparse-embedding-worker.service.js";
+import { closeSparseEmbeddingWorker } from "../../src/infrastructure/retrieval/splade/splade-embedding-worker.service.js";
 
 import { loadRetrievalCorpus, loadRetrievalEvalDataset } from "./load.js";
 import {

@@ -3,6 +3,36 @@ import { describe, expect, it } from "vitest";
 import { extractKnowledgeContent } from "../../../../../src/features/knowledge-base/utils/knowledge-base-content-extraction.util.js";
 
 describe("knowledge base content extraction", () => {
+  it("keeps heading paths dense when HTML skips heading levels", () => {
+    const result = extractKnowledgeContent(
+      `<html><body><main class="docs"><h2>Setup</h2><p>Install the package.</p><h1>Usage</h1><h3>Advanced</h3><p>Use the advanced option.</p></main></body></html>`,
+      "https://docs.example.test/guide",
+      [".docs"],
+      [],
+    );
+
+    expect(result.blocks.map(({ headingPath }) => headingPath)).toEqual([
+      ["Setup"],
+      ["Usage", "Advanced"],
+    ]);
+    expect(
+      result.blocks.every(({ headingPath }) =>
+        headingPath.every((heading) => typeof heading === "string"),
+      ),
+    ).toBe(true);
+  });
+
+  it("preserves indentation and tabs in preformatted code blocks", () => {
+    const result = extractKnowledgeContent(
+      `<html><body><main class="docs"><pre><code>if ready:\n\t    execute()</code></pre></main></body></html>`,
+      "https://docs.example.test/code",
+      [".docs"],
+      [],
+    );
+
+    expect(result.blocks[0].text).toBe("if ready:\n\t    execute()");
+  });
+
   it("serializes table rows, headers, escaped pipes, and spanning cells", () => {
     const result = extractKnowledgeContent(
       `<html><body><main class="docs"><h1>Gateway Limits</h1><table>

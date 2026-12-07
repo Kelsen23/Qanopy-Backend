@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { attachKnowledgeBaseContextChunks } from "../../../../../../../src/features/knowledge-base/services/retrieval/dense/knowledge-base-context-expansion.util.js";
-import type { KnowledgeBaseRetrievalCandidate } from "../../../../../../../src/features/knowledge-base/services/retrieval/retrieval.types.js";
+import { attachKnowledgeBaseContextChunks } from "../../../../../src/features/knowledge-base/utils/knowledge-base-context-expansion.util.js";
+import type { KnowledgeBaseRetrievalCandidate } from "../../../../../src/features/knowledge-base/services/retrieval/retrieval.types.js";
 
 const candidate: KnowledgeBaseRetrievalCandidate = {
   chunkId: "anchor",
@@ -18,7 +18,7 @@ const candidate: KnowledgeBaseRetrievalCandidate = {
   versions: [],
   score: 0.9,
   contextChunks: [],
-  retrievalVersion: "dense-hnsw-v2",
+  retrievalVersion: "dense-hnsw-v1",
   model: "test-model",
   representationVersion: "dense-v1",
 };

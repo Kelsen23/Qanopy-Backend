@@ -10,6 +10,19 @@ const createCharacterTokenizer = () => ({
 });
 
 describe("knowledge base chunking service", () => {
+  it("preserves preformatted code indentation while chunking", () => {
+    const code = "    if ready:\n        execute()";
+    const chunks = createKnowledgeBaseChunks({
+      title: "Code example",
+      content: [{ type: "CODE", headingPath: [], text: code }],
+      tokenizer: createCharacterTokenizer(),
+      settings: { chunkTargetTokens: 512, chunkOverlapTokens: 0 },
+    });
+
+    expect(chunks).toHaveLength(1);
+    expect(chunks[0].text).toContain(code);
+  });
+
   it("keeps prose sentences intact at chunk boundaries within the token limit", () => {
     const destinationPermissionSentence =
       "The service identity needs decrypt permission in the destination region, not only the source.";

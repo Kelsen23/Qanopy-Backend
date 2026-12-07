@@ -1,20 +1,34 @@
-import type {
-  KnowledgeBaseRetrievalCandidate,
-  KnowledgeBaseRetrievalContextChunk,
-} from "../retrieval.types.js";
+type KnowledgeBaseContextChunk = {
+  chunkId: string;
+  chunkIndex: number;
+  text: string;
+};
 
-type KnowledgeBaseContextChunkRecord = KnowledgeBaseRetrievalContextChunk & {
+type KnowledgeBaseContextChunkRecord = KnowledgeBaseContextChunk & {
   documentId: string;
   revisionId: string;
   headingPath: string[];
 };
 
+type KnowledgeBaseContextExpansionCandidate<TContextChunk> = {
+  chunkIndex: number;
+  documentId: string;
+  revisionId: string;
+  headingPath: string[];
+  contextChunks: TContextChunk[];
+};
+
+const knowledgeBaseContextChunkRadius = 2;
+
 const hasSameHeadingPath = (left: string[], right: string[]) =>
   left.length === right.length &&
   left.every((heading, index) => heading === right[index]);
 
-const attachKnowledgeBaseContextChunks = (
-  candidates: KnowledgeBaseRetrievalCandidate[],
+const attachKnowledgeBaseContextChunks = <
+  TContextChunk extends KnowledgeBaseContextChunk,
+  TCandidate extends KnowledgeBaseContextExpansionCandidate<TContextChunk>,
+>(
+  candidates: TCandidate[],
   contextChunks: KnowledgeBaseContextChunkRecord[],
   radius: number,
 ) =>
@@ -37,5 +51,5 @@ const attachKnowledgeBaseContextChunks = (
       })),
   }));
 
-export { attachKnowledgeBaseContextChunks };
-export type { KnowledgeBaseContextChunkRecord };
+export { attachKnowledgeBaseContextChunks, knowledgeBaseContextChunkRadius };
+export type { KnowledgeBaseContextChunk, KnowledgeBaseContextChunkRecord };

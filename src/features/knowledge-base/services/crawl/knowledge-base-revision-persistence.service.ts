@@ -211,7 +211,7 @@ const markKnowledgeDocumentsVerificationAttempted = async (
         {
           _id: { $in: documentIds },
           sourceId,
-          status: "MISSING_PENDING_VERIFICATION",
+          status: { $in: ["ACTIVE", "MISSING_PENDING_VERIFICATION"] },
         },
         { $set: { lastCrawledAt: new Date() } },
         { session },

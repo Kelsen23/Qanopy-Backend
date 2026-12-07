@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import mongoose, { Types } from "mongoose";
 
 import type { KnowledgeBaseIndexJobData } from "../../knowledge-base-index.type.js";
@@ -32,17 +33,38 @@ type IndexingRevision = {
   status: string;
 };
 
+const KNOWLEDGE_BASE_INDEX_LEASE_DURATION_MS = 5 * 60 * 1000;
+const KNOWLEDGE_BASE_INDEX_LEASE_HEARTBEAT_MS = 30 * 1000;
+
 const indexKnowledgeBaseRevision = async ({
   documentId,
   revisionId,
 }: KnowledgeBaseIndexJobData) => {
+  const indexingLeaseId = randomUUID();
+  const now = new Date();
   const revision = await KnowledgeDocumentRevision.findOneAndUpdate(
     {
       _id: revisionId,
       documentId,
-      status: { $in: ["PENDING", "FAILED"] },
+      $or: [
+        { status: { $in: ["PENDING", "FAILED"] } },
+        {
+          status: "INDEXING",
+          indexingLeaseExpiresAt: { $lte: now },
+        },
+        { status: "INDEXING", indexingLeaseExpiresAt: { $exists: false } },
+      ],
     },
-    { $set: { status: "INDEXING" }, $unset: { indexingError: 1 } },
+    {
+      $set: {
+        status: "INDEXING",
+        indexingLeaseId,
+        indexingLeaseExpiresAt: new Date(
+          now.getTime() + KNOWLEDGE_BASE_INDEX_LEASE_DURATION_MS,
+        ),
+      },
+      $unset: { indexingError: 1 },
+    },
     { returnDocument: "after" },
   )
     .select(
@@ -55,7 +77,7 @@ const indexKnowledgeBaseRevision = async ({
       _id: revisionId,
       documentId,
     })
-      .select("status")
+      .select("status indexingLeaseExpiresAt")
       .lean<{ status: string }>();
 
     if (!existingRevision) {
@@ -64,8 +86,40 @@ const indexKnowledgeBaseRevision = async ({
       );
     }
 
-    return { status: existingRevision.status };
+    return {
+      status:
+        existingRevision.status === "INDEXING"
+          ? "IN_PROGRESS"
+          : existingRevision.status,
+    };
   }
+
+  let leaseError: Error | undefined;
+  const renewIndexingLease = async () => {
+    if (leaseError) throw leaseError;
+
+    const result = await KnowledgeDocumentRevision.updateOne(
+      { _id: revisionId, status: "INDEXING", indexingLeaseId },
+      {
+        $set: {
+          indexingLeaseExpiresAt: new Date(
+            Date.now() + KNOWLEDGE_BASE_INDEX_LEASE_DURATION_MS,
+          ),
+        },
+      },
+    );
+
+    if (result.matchedCount !== 1) {
+      leaseError = new Error("Knowledge Base index lease was lost");
+      throw leaseError;
+    }
+  };
+  const heartbeat = setInterval(() => {
+    renewIndexingLease().catch((error) => {
+      leaseError = error instanceof Error ? error : new Error(String(error));
+    });
+  }, KNOWLEDGE_BASE_INDEX_LEASE_HEARTBEAT_MS);
+  heartbeat.unref();
 
   try {
     const document = await KnowledgeDocument.findOne({
@@ -78,8 +132,11 @@ const indexKnowledgeBaseRevision = async ({
 
     if (!document) {
       await KnowledgeDocumentRevision.updateOne(
-        { _id: revisionId, status: "INDEXING" },
-        { $set: { status: "SUPERSEDED" } },
+        { _id: revisionId, status: "INDEXING", indexingLeaseId },
+        {
+          $set: { status: "SUPERSEDED" },
+          $unset: { indexingLeaseId: 1, indexingLeaseExpiresAt: 1 },
+        },
       );
 
       return { status: "SUPERSEDED" };
@@ -95,6 +152,8 @@ const indexKnowledgeBaseRevision = async ({
     if (chunks.length === 0) {
       throw new Error("Knowledge Base revision produced no indexable chunks");
     }
+
+    await renewIndexingLease();
 
     const chunkOperations = chunks.map((chunk) => ({
       updateOne: {
@@ -129,6 +188,7 @@ const indexKnowledgeBaseRevision = async ({
     }));
 
     await KnowledgeChunk.bulkWrite(chunkOperations, { ordered: false });
+    await renewIndexingLease();
 
     const persistedChunks = await KnowledgeChunk.find({
       revisionId,
@@ -154,6 +214,7 @@ const indexKnowledgeBaseRevision = async ({
       chunkDrafts,
       knowledgeBaseIndexConfig.embeddingBatchSize,
     );
+    await renewIndexingLease();
     const embeddingCount = await countDenseEmbeddings(chunkDrafts);
 
     if (embeddingCount !== chunks.length) {
@@ -162,7 +223,7 @@ const indexKnowledgeBaseRevision = async ({
       );
     }
 
-    const activation = await activateRevision(revision);
+    const activation = await activateRevision(revision, indexingLeaseId);
 
     return {
       ...activation,
@@ -173,16 +234,19 @@ const indexKnowledgeBaseRevision = async ({
     };
   } catch (error) {
     await KnowledgeDocumentRevision.updateOne(
-      { _id: revisionId, status: "INDEXING" },
+      { _id: revisionId, status: "INDEXING", indexingLeaseId },
       {
         $set: {
           status: "FAILED",
           indexingError: error instanceof Error ? error.message : String(error),
         },
+        $unset: { indexingLeaseId: 1, indexingLeaseExpiresAt: 1 },
       },
     );
 
     throw error;
+  } finally {
+    clearInterval(heartbeat);
   }
 };
 
@@ -193,7 +257,10 @@ const countDenseEmbeddings = async (chunks: Array<{ chunkId: string }>) =>
     representationVersion: knowledgeBaseDenseRepresentationVersion,
   });
 
-const activateRevision = async (revision: IndexingRevision) => {
+const activateRevision = async (
+  revision: IndexingRevision,
+  indexingLeaseId: string,
+) => {
   const session = await mongoose.startSession();
 
   try {
@@ -207,6 +274,7 @@ const activateRevision = async (revision: IndexingRevision) => {
       const currentRevision = await KnowledgeDocumentRevision.findOne({
         _id: revision._id,
         status: "INDEXING",
+        indexingLeaseId,
       }).session(session);
 
       if (!currentRevision) return { status: "SKIPPED" };
@@ -236,6 +304,8 @@ const activateRevision = async (revision: IndexingRevision) => {
       currentRevision.status = "ACTIVE";
       currentRevision.indexedAt = new Date();
       currentRevision.indexingError = undefined;
+      currentRevision.indexingLeaseId = undefined;
+      currentRevision.indexingLeaseExpiresAt = undefined;
       await currentRevision.save({ session });
 
       document.activeRevisionId = revision._id;

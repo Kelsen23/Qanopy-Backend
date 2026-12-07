@@ -6,17 +6,18 @@ import type {
 } from "../retrieval.types.js";
 
 import { KnowledgeBaseIndexUnavailableError } from "../knowledge-base-search.error.js";
-import { getKnowledgeBaseDenseCandidateDepth } from "./knowledge-base-dense-candidate-depth.util.js";
-import {
-  attachKnowledgeBaseContextChunks,
-  type KnowledgeBaseContextChunkRecord,
-} from "./knowledge-base-context-expansion.util.js";
-
 import llmGateway from "../../../../../infrastructure/llm-gateway/services/llm-gateway.service.js";
 import { getKnowledgeBaseDenseIndex } from "./knowledge-base-dense-corpus.service.js";
 import { knowledgeBaseDenseRepresentationVersion } from "../../indexing/knowledge-base-dense-embedding.service.js";
 
 import { getLlmFeatureRoute } from "../../../../../infrastructure/llm-gateway/llm-gateway.config.js";
+
+import {
+  attachKnowledgeBaseContextChunks,
+  knowledgeBaseContextChunkRadius,
+  type KnowledgeBaseContextChunkRecord,
+} from "../../../utils/knowledge-base-context-expansion.util.js";
+import { getKnowledgeBaseDenseCandidateDepth } from "../../../utils/knowledge-base-dense-candidate-depth.util.js";
 
 import KnowledgeChunk from "../../../models/knowledge-chunk.model.js";
 import KnowledgeDocument from "../../../models/knowledge-document.model.js";
@@ -58,8 +59,7 @@ type KnowledgeBaseContextChunkDocument = {
   headingPath: string[];
 };
 
-const knowledgeBaseDenseRetrievalVersion = "dense-hnsw-v2";
-const knowledgeBaseContextChunkRadius = 2;
+const knowledgeBaseDenseRetrievalVersion = "dense-hnsw-v1";
 const matchesRetrievalFilters = (
   candidate: KnowledgeBaseChunkCandidateRecord,
   filters: KnowledgeBaseDenseRetrievalInput["filters"],
