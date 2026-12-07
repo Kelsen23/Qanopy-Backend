@@ -78,6 +78,7 @@ const scoreKnowledgeBaseRetrievalCase = (
   const rankedGrades = actualWithDiagnostics.map(
     ({ relevanceGrade }) => relevanceGrade ?? 0,
   );
+
   const knownRelevanceGrades = evalCase.relevant.map(({ grade }) => grade);
   const relevantTotal = knownRelevanceGrades.filter(
     (grade) => grade >= MIN_RELEVANT_GRADE,
@@ -85,6 +86,7 @@ const scoreKnowledgeBaseRetrievalCase = (
   const relevantRetrievedAt5 = rankedGrades
     .slice(0, 5)
     .filter((grade) => grade >= MIN_RELEVANT_GRADE).length;
+
   const metricsByK = new Map(
     retrievalMetricKs.map((k) => [
       k,
@@ -94,7 +96,9 @@ const scoreKnowledgeBaseRetrievalCase = (
       },
     ]),
   );
+
   const retrievedChunkIds = new Set(actual.map(({ chunkId }) => chunkId));
+
   const getJudgmentCoverage = (limit: number) => {
     const topCandidates = actualWithDiagnostics.slice(0, limit);
     const unjudgedCount = topCandidates.filter(
@@ -109,6 +113,7 @@ const scoreKnowledgeBaseRetrievalCase = (
       unjudgedCount,
     };
   };
+
   const judgmentCoverageAt5 = getJudgmentCoverage(5);
   const judgmentCoverageAt10 = getJudgmentCoverage(10);
   const judgmentCoverageAt15 = getJudgmentCoverage(15);
