@@ -54,6 +54,8 @@
     "eval:web-search": "tsx evals/web-search/run.ts",
     "eval:similar-questions-retrieval": "tsx evals/similar-questions-retrieval/run.ts",
     "eval:knowledge-base-chunking": "tsx evals/knowledge-base-chunking/run.ts",
+    "eval:knowledge-base-retrieval:synthetic": "tsx evals/knowledge-base-retrieval/synthetic/run.ts",
+    "eval:knowledge-base-retrieval:source-grounded": "tsx evals/knowledge-base-retrieval/source-grounded/run.ts",
     "eval:suggestion": "tsx evals/suggestion/run.ts",
     "lint": "eslint \"src/**/*.ts\" \"tests/**/*.ts\" \"evals/**/*.ts\"",
     "format": "prettier --write 'src/**/*.{js,ts,json,md}'"
