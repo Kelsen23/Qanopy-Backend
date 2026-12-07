@@ -33,4 +33,4 @@ npm run eval:similar-questions-retrieval -- --dataset=dev --retrieval=dense-v1
 
 Run an offline architecture only when its optional worker and configuration are installed.
 
-Reports are written to `.eval-results/similarQuestionsRetrieval/<dataset>/<retrieval-name>/`.
+Reports are written to `.eval-results/similar-questions-retrieval/<dataset>/<retrieval-name>/`.
