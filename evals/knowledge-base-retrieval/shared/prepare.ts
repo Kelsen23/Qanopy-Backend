@@ -24,6 +24,7 @@ type RetrievalCorpusPassage = Omit<
 
 const needsDenseRepresentation = (retrievalName: RetrievalName) =>
   retrievalName.includes("dense");
+
 const needsSparseRepresentation = (retrievalName: RetrievalName) =>
   retrievalName.includes("splade");
 
@@ -72,6 +73,7 @@ const prepareKnowledgeBaseRetrievalCorpus = async (
 ) => {
   const embeddingMetadata: LLMMetadata[] = [];
   const embeddingInputs = passages.map(buildEmbeddingInput);
+
   const embeddingRoute = getLlmFeatureRoute("embeddings").primary;
   const denseEmbeddingCache = needsDenseRepresentation(retrievalName)
     ? await createDenseEmbeddingCache()
@@ -101,6 +103,7 @@ const prepareKnowledgeBaseRetrievalCorpus = async (
       "Dense provider returned a different vector count than passages",
     );
   }
+
   if (sparseVectors.length && sparseVectors.length !== passages.length) {
     throw new Error(
       "SPLADE provider returned a different vector count than passages",
@@ -121,6 +124,7 @@ const prepareKnowledgeBaseRetrievalCorpus = async (
         : {}),
     }),
   );
+
   const denseModel = needsDenseRepresentation(retrievalName)
     ? embeddingRoute.model
     : "not-used";
