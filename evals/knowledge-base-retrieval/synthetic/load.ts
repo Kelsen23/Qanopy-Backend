@@ -17,13 +17,16 @@ const readJsonl = async <T>(filename: string, schema: ZodType<T>) => {
     input: createReadStream(filename),
     crlfDelay: Infinity,
   });
+
   let lineNumber = 0;
 
   for await (const line of lines) {
     lineNumber += 1;
+
     if (!line.trim()) continue;
 
     let value: unknown;
+
     try {
       value = JSON.parse(line);
     } catch (error) {
@@ -33,6 +36,7 @@ const readJsonl = async <T>(filename: string, schema: ZodType<T>) => {
     }
 
     const result = schema.safeParse(value);
+
     if (!result.success) {
       throw new Error(`${filename}:${lineNumber}: ${result.error.message}`);
     }
@@ -48,16 +52,20 @@ const loadKnowledgeBaseRetrievalCorpus = async (filename: string) => {
     corpusPassageSchema,
   );
   const result = corpusSchema.safeParse(passages);
-  if (!result.success)
+  if (!result.success) {
     throw new Error(`${filename}: invalid corpus: ${result.error.message}`);
+  }
+
   return result.data;
 };
 
 const loadKnowledgeBaseRetrievalCases = async (filename: string) => {
   const cases = await readJsonl<RetrievalCase>(filename, retrievalCaseSchema);
   const result = retrievalCasesSchema.safeParse(cases);
-  if (!result.success)
+  if (!result.success) {
     throw new Error(`${filename}: invalid cases: ${result.error.message}`);
+  }
+
   return result.data;
 };
 
