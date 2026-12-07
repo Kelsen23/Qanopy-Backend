@@ -134,6 +134,7 @@ const packKnowledgeBaseTextUnits = (
   targetTokens: number,
   overlapTokens: number,
   tokenizer: KnowledgeBaseTokenizer,
+  preserveWhitespace = false,
 ): KnowledgeBaseTextChunk[] => {
   const chunks: KnowledgeBaseTextChunk[] = [];
   let start = 0;
@@ -153,7 +154,10 @@ const packKnowledgeBaseTextUnits = (
       end += 1;
     }
 
-    const text = renderUnits(units.slice(start, end)).trim();
+    const renderedText = renderUnits(units.slice(start, end));
+    const text = preserveWhitespace
+      ? renderedText.replace(/^\n+|\n+$/g, "")
+      : renderedText.trim();
 
     if (!text || !fitsChunk(text, prefix, targetTokens, tokenizer)) {
       throw new Error("Knowledge Base prose chunk exceeded its token target");

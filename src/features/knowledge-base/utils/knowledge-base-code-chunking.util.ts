@@ -53,7 +53,7 @@ const splitTopLevelStatements = (text: string) => {
   let depth = 0;
 
   const flushCurrentStatement = () => {
-    const statement = currentLines.join("\n").trim();
+    const statement = currentLines.join("\n").replace(/^\n+|\n+$/g, "");
 
     if (statement) statements.push(statement);
     currentLines = [];
@@ -157,7 +157,7 @@ const splitOversizedContainer = ({
   const renderContainer = (entries: string[][]) =>
     [container.header, continuationMarker, ...entries.flat(), container.footer]
       .join("\n")
-      .trim();
+      .replace(/^\n+|\n+$/g, "");
   const units: KnowledgeBaseTextUnit[] = [];
   let currentEntries: string[][] = [];
 
@@ -338,6 +338,7 @@ const splitKnowledgeBaseCode = ({
     targetTokens,
     overlapTokens,
     tokenizer,
+    true,
   );
 };
 

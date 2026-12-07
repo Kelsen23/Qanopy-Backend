@@ -98,7 +98,11 @@ const extractContentBlocks = (
       const tagName = element.tagName.toLowerCase();
       const type = getContentType(tagName);
       const text =
-        type === "TABLE" ? serializeTable($, node) : normalizeText(node.text());
+        type === "TABLE"
+          ? serializeTable($, node)
+          : type === "CODE"
+            ? normalizeCodeText(node.text())
+            : normalizeText(node.text());
 
       if (!text) {
         return;
@@ -129,8 +133,8 @@ const updateHeadingPath = (
   text: string,
 ) => {
   const level = Number(tagName.slice(1));
-  headingPath.length = level - 1;
-  headingPath[level - 1] = text;
+  headingPath.length = Math.min(headingPath.length, level - 1);
+  headingPath.push(text);
 };
 
 const MAX_TABLE_SPAN = 32;
@@ -328,5 +332,7 @@ const normalizeText = (value: string) =>
     .replace(/[\t\r\f ]+/g, " ")
     .replace(/ *\n */g, "\n")
     .trim();
+
+const normalizeCodeText = (value: string) => value.replace(/\r\n?/g, "\n");
 
 export { extractKnowledgeContent };

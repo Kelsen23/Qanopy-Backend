@@ -61,9 +61,9 @@ const getContentGroups = (content: unknown) => {
   const groups: ContentGroup[] = [];
 
   for (const block of content) {
-    const text = block.text.trim();
+    const text = block.type === "CODE" ? block.text : block.text.trim();
 
-    if (!text) continue;
+    if (!text.trim()) continue;
 
     const currentGroup = groups[groups.length - 1];
     const hasSameHeadingPath =
