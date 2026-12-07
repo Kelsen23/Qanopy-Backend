@@ -35,6 +35,8 @@ const knowledgeDocumentRevisionSchema = new Schema(
       default: "PENDING",
     },
     indexingError: String,
+    indexingLeaseId: String,
+    indexingLeaseExpiresAt: Date,
     indexedAt: Date,
   },
   {
