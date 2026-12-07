@@ -34,9 +34,11 @@ describe("Knowledge Base index handoff reconciliation", () => {
       _id: { toString: () => "revision-id" },
       documentId: { toString: () => "document-id" },
     };
+
     findRevisions
       .mockReturnValueOnce(createQuery([revision]))
       .mockReturnValueOnce(createQuery([revision]));
+
     getJob.mockResolvedValue({
       getState: vi.fn().mockResolvedValue("failed"),
       remove: removeJob,
@@ -54,12 +56,14 @@ describe("Knowledge Base index handoff reconciliation", () => {
         $unset: { indexingLeaseId: 1, indexingLeaseExpiresAt: 1 },
       },
     );
+
     expect(removeJob).toHaveBeenCalledOnce();
     expect(addJob).toHaveBeenCalledWith(
       "index-revision",
       { documentId: "document-id", revisionId: "revision-id" },
       { jobId: "knowledgeBaseIndex-revision-id", removeOnComplete: true },
     );
+
     expect(result).toEqual({
       pendingRevisions: 1,
       recoveredRevisions: 1,
@@ -72,9 +76,11 @@ describe("Knowledge Base index handoff reconciliation", () => {
       _id: { toString: () => "revision-id" },
       documentId: { toString: () => "document-id" },
     };
+
     findRevisions
       .mockReturnValueOnce(createQuery([]))
       .mockReturnValueOnce(createQuery([revision]));
+
     getJob.mockResolvedValue({
       getState: vi.fn().mockResolvedValue("active"),
       remove: removeJob,
