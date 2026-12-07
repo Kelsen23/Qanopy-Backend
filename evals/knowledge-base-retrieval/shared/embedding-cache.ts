@@ -69,6 +69,7 @@ const createDenseEmbeddingCache = async ({
       ) {
         return undefined;
       }
+
       if (error instanceof SyntaxError) {
         await unlink(filename).catch(() => undefined);
         return undefined;
@@ -102,6 +103,7 @@ const createDenseEmbeddingCache = async ({
       }
 
       const cachedEmbedding = await readCachedEmbedding(key);
+
       if (cachedEmbedding) {
         embeddingsByKey.set(key, cachedEmbedding);
         cacheHits += 1;
@@ -117,6 +119,7 @@ const createDenseEmbeddingCache = async ({
       const generatedEmbeddings = await embedBatch(
         missingEntries.map(([, input]) => input),
       );
+
       if (generatedEmbeddings.length !== missingEntries.length) {
         throw new Error(
           "Dense embedding provider returned a different vector count than requested",
@@ -127,6 +130,7 @@ const createDenseEmbeddingCache = async ({
         const generatedEmbedding = parseCachedEmbedding(
           generatedEmbeddings[index],
         );
+
         if (!generatedEmbedding) {
           throw new Error(
             "Dense embedding provider returned an invalid vector",
@@ -138,6 +142,7 @@ const createDenseEmbeddingCache = async ({
           `${key}.${process.pid}.${randomUUID()}.tmp`,
         );
         const cacheFilename = path.join(directory, `${key}.json`);
+
         await writeFile(
           temporaryFilename,
           `${JSON.stringify(generatedEmbedding)}\n`,
@@ -150,6 +155,7 @@ const createDenseEmbeddingCache = async ({
           cacheMisses += 1;
         } catch (error) {
           if (!(error instanceof Error) || !("code" in error)) throw error;
+
           if (error.code !== "EEXIST") throw error;
 
           const winningEmbedding = await readCachedEmbedding(key);
@@ -168,7 +174,9 @@ const createDenseEmbeddingCache = async ({
 
     return keys.map((key) => {
       const embedding = embeddingsByKey.get(key);
+
       if (!embedding) throw new Error("Dense embedding cache entry is missing");
+
       return embedding;
     });
   };
