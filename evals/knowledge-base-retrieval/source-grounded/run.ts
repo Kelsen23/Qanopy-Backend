@@ -52,8 +52,14 @@ type SourcePassage = KnowledgeBaseRetrievalDocument & {
 type SourceDatasetName = "dev" | "holdout" | "regression";
 
 const getSourceCasesFile = (dataset: SourceDatasetName) => {
-  if (dataset === "dev") return "cases.dev.jsonl";
-  if (dataset === "holdout") return "cases.holdout.v1.jsonl";
+  if (dataset === "dev") {
+    return "cases.dev.jsonl";
+  }
+
+  if (dataset === "holdout") {
+    return "cases.holdout.v1.jsonl";
+  }
+
   return "cases.regression.jsonl";
 };
 
@@ -71,6 +77,7 @@ const readJsonl = async <T>(filename: string, parse: (value: unknown) => T) => {
 
   for await (const line of lines) {
     lineNumber += 1;
+
     if (!line.trim()) continue;
 
     try {
@@ -93,6 +100,7 @@ const parseWithSchema =
 const getArgument = (args: string[], name: string, fallback: string) => {
   const index = args.findIndex((argument) => argument === name);
   const separateValue = index >= 0 ? args[index + 1] : undefined;
+
   const inlineValue = args
     .find((argument) => argument.startsWith(`${name}=`))
     ?.slice(name.length + 1);
@@ -107,6 +115,7 @@ const getArgument = (args: string[], name: string, fallback: string) => {
 
 const parsePositiveInteger = (value: string, name: string) => {
   const number = Number(value);
+
   if (!Number.isSafeInteger(number) || number < 0) {
     throw new Error(`${name} must be a non-negative integer`);
   }
@@ -286,6 +295,7 @@ const measureBudgetedFactCoverage = (
       versions: candidate.versions,
       headingPath: candidate.headingPath,
     };
+
     const contextChunks = [...candidate.contextChunks].sort(
       (left, right) =>
         Math.abs(left.chunkIndex - candidate.chunkIndex) -
@@ -313,6 +323,7 @@ const measureBudgetedFactCoverage = (
     });
 
     const baseEvidence = createEvidence();
+
     if (
       tokenizer.encode(JSON.stringify([...evidence, baseEvidence])).length >
       evidenceTokenBudget
@@ -322,6 +333,7 @@ const measureBudgetedFactCoverage = (
 
     evidence.push(baseEvidence);
     coveredChunkIds.add(candidate.chunkId);
+
     sourceBlockIdsByChunkId
       .get(candidate.chunkId)
       ?.forEach((blockId) => retrievedBlockIds.add(blockId));
@@ -343,6 +355,7 @@ const measureBudgetedFactCoverage = (
 
       evidence[evidence.length - 1] = expandedEvidence;
       coveredChunkIds.add(contextChunk.chunkId);
+
       sourceBlockIdsByChunkId
         .get(contextChunk.chunkId)
         ?.forEach((blockId) => retrievedBlockIds.add(blockId));
@@ -359,6 +372,7 @@ const measureBudgetedFactCoverage = (
 
   const tokenCount = tokenizer.encode(JSON.stringify(evidence)).length;
   const factRecall = factsSatisfied.length / evalCase.requiredFacts.length;
+
   const criticalFactIds = new Set(
     evalCase.requiredFacts
       .filter(({ critical }) => critical)
@@ -419,6 +433,7 @@ const createSourceCaseResult = (
       getFactIdsCoveredAtK(evalCase, candidates, sourceBlockIdsByChunkId, 15)
         .length / evalCase.requiredFacts.length,
   };
+
   const factsAtFive = getFactIdsCoveredAtK(
     evalCase,
     candidates,
@@ -591,8 +606,10 @@ const run = async () => {
 
   for (const evalCase of cases) {
     const startedAt = performance.now();
+
     try {
       const queryVectors = await queryEmbedding(evalCase.query);
+
       const actual = await retrievalSuite[retrievalName]({
         query: evalCase.query,
         ...queryVectors,
@@ -604,11 +621,13 @@ const run = async () => {
         contextChunkRecords,
         knowledgeBaseContextChunkRadius,
       );
+
       const matchedOnlyResult = createSourceCaseResult(
         evalCase,
         actual,
         sourceBlockIdsByChunkId,
       );
+
       const expandedResult = createSourceCaseResult(
         evalCase,
         expandedActual,
@@ -616,6 +635,7 @@ const run = async () => {
       );
       const evidenceTokenBudget =
         aiAnswerRetrievalLimits.sources.KNOWLEDGE_BASE.maxEvidenceTokens;
+
       const matchedOnlyBudget = measureBudgetedFactCoverage(
         evalCase,
         actual,
@@ -630,6 +650,7 @@ const run = async () => {
         tokenizer,
         Number.MAX_SAFE_INTEGER,
       );
+
       const expandedBudget = measureBudgetedFactCoverage(
         evalCase,
         expandedActual,
@@ -741,6 +762,7 @@ const run = async () => {
         0,
       ) / criticalCoverageResults.length
     : null;
+
   const criticalBudgetedResults = successfulResults.filter(
     ({ budgetedEvidence }) =>
       budgetedEvidence.expanded.criticalFactRecall !== null,
@@ -752,6 +774,7 @@ const run = async () => {
         0,
       ) / criticalBudgetedResults.length
     : null;
+
   const timestamp = new Date().toISOString();
   const reportDatasetDirectory = getSourceReportDatasetDirectory(dataset);
   const resultDirectory = fileURLToPath(
@@ -767,6 +790,7 @@ const run = async () => {
     getFileSha256(`${sourceDirectory}/corpus.v1.jsonl`),
     getFileSha256(casesPath),
   ]);
+
   const report = {
     metadata: {
       timestamp,
@@ -824,6 +848,7 @@ const run = async () => {
   };
 
   await mkdir(resultDirectory, { recursive: true });
+
   await writeFile(reportPath, `${JSON.stringify(report, null, 2)}\n`, "utf8");
   console.log(
     `Knowledge Base source-document retrieval eval: ${dataset} / v1 / ${retrievalName}`,
