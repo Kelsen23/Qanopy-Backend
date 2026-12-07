@@ -39,8 +39,9 @@ const parseDatasetName = (args: string[]): DatasetName => {
       "Missing value for --dataset. Expected dev, holdout, or regression.",
     );
   }
-  if (value === "dev" || value === "holdout" || value === "regression")
+  if (value === "dev" || value === "holdout" || value === "regression") {
     return value;
+  }
 
   throw new Error(`Unsupported Knowledge Base retrieval dataset: ${value}`);
 };
@@ -61,8 +62,9 @@ const parseRetrievalName = (args: string[]): RetrievalName => {
       "Missing value for --retrieval. Expected a supported retrieval name.",
     );
   }
-  if (retrievalNames.includes(retrievalName as RetrievalName))
+  if (retrievalNames.includes(retrievalName as RetrievalName)) {
     return retrievalName as RetrievalName;
+  }
 
   throw new Error(
     `Unsupported retrieval: ${retrievalName}. Supported retrievals: ${retrievalNames.join(", ")}`,
