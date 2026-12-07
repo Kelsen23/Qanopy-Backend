@@ -27,11 +27,12 @@ const crawlKnowledgeBasePages = async (
   counts: KnowledgeBaseCrawlCounts,
 ): Promise<CrawlPageResult> => {
   const discovery = await discoverKnowledgeBaseUrls(source, deadlineAt);
-  const missingDocumentUrls = await getMissingDocumentsForVerification(
+  const verificationUrls = await getDocumentsForVerification(
     source,
     leaseToken,
+    discovery.urls,
   );
-  const discoveredUrls = new Set([...missingDocumentUrls, ...discovery.urls]);
+  const discoveredUrls = new Set([...verificationUrls, ...discovery.urls]);
 
   counts.pagesDiscovered = discoveredUrls.size;
 
@@ -61,12 +62,13 @@ const crawlKnowledgeBasePages = async (
   return { timedOut: Date.now() >= deadlineAt };
 };
 
-const getMissingDocumentsForVerification = async (
+const getDocumentsForVerification = async (
   source: KnowledgeBaseCrawlSource,
   leaseToken: string,
+  discoveredUrls: Set<string>,
 ): Promise<string[]> => {
   const verificationPageLimit = Math.floor(source.crawl.maxPages / 2);
-  const documents = await KnowledgeDocument.find({
+  const missingDocuments = await KnowledgeDocument.find({
     sourceId: source._id,
     status: "MISSING_PENDING_VERIFICATION",
   })
@@ -74,6 +76,28 @@ const getMissingDocumentsForVerification = async (
     .limit(verificationPageLimit)
     .select("canonicalUrl")
     .lean();
+  const activeVerificationLimit = Math.max(
+    0,
+    verificationPageLimit - missingDocuments.length,
+  );
+  const activeDocuments =
+    activeVerificationLimit === 0
+      ? []
+      : await KnowledgeDocument.find({
+          sourceId: source._id,
+          status: "ACTIVE",
+          canonicalUrl: {
+            $nin: [
+              ...discoveredUrls,
+              ...missingDocuments.map(({ canonicalUrl }) => canonicalUrl),
+            ],
+          },
+        })
+          .sort({ lastCrawledAt: 1 })
+          .limit(activeVerificationLimit)
+          .select("_id canonicalUrl")
+          .lean();
+  const documents = [...missingDocuments, ...activeDocuments];
 
   await markKnowledgeDocumentsVerificationAttempted(
     source._id.toString(),
