@@ -28,6 +28,7 @@ const buildKnowledgeBaseDenseHnswIndex = (
   );
   const dimensions = documents.find(({ denseVector }) => denseVector.length)
     ?.denseVector.length;
+
   if (!dimensions) return null;
 
   return buildHnswVectorIndex({
@@ -69,6 +70,7 @@ const findKnowledgeBaseDenseHnswCandidates = async ({
     index === undefined
       ? buildKnowledgeBaseDenseHnswIndex(corpus, filters)
       : index;
+
   if (!denseIndex) return [];
 
   return denseIndex
