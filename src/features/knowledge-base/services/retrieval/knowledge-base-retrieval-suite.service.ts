@@ -23,6 +23,7 @@ const createKnowledgeBaseRetrievalSuite = (
   corpus: KnowledgeBaseRetrievalCorpus,
 ): KnowledgeBaseRetrievalSuite => {
   const chunkIds = corpus.documents.map(({ chunkId }) => chunkId);
+
   if (new Set(chunkIds).size !== chunkIds.length) {
     throw new Error("Knowledge Base retrieval corpus chunk IDs must be unique");
   }
@@ -31,19 +32,24 @@ const createKnowledgeBaseRetrievalSuite = (
     string,
     ReturnType<typeof buildKnowledgeBaseDenseHnswIndex>
   >();
+
   const bm25Index = buildKnowledgeBaseBm25Index(corpus.documents);
+
   const getDenseIndex = (filters: KnowledgeBaseRetrievalQuery["filters"]) => {
     const key = JSON.stringify([
       filters?.sourceType ?? "BOTH",
       filters?.technology?.trim().toLowerCase() ?? "",
       filters?.version ?? "",
     ]);
+
     if (denseIndexes.has(key)) return denseIndexes.get(key) ?? null;
 
     const index = buildKnowledgeBaseDenseHnswIndex(corpus, filters);
+
     denseIndexes.set(key, index);
     return index;
   };
+
   const retrieve =
     (
       fn: (
@@ -56,18 +62,21 @@ const createKnowledgeBaseRetrievalSuite = (
       fn({ ...input, corpus });
 
   const denseExact = retrieve(findKnowledgeBaseDenseExactCandidates);
+
   const denseHnsw = (input: KnowledgeBaseRetrievalQuery) =>
     findKnowledgeBaseDenseHnswCandidates({
       ...input,
       corpus,
       index: getDenseIndex(input.filters),
     });
+
   const bm25 = (input: KnowledgeBaseRetrievalQuery) =>
     findKnowledgeBaseBm25Candidates({
       ...input,
       corpus,
       index: bm25Index,
     });
+
   const splade = retrieve(findKnowledgeBaseSpladeCandidates);
 
   const retrieveHybrid =
