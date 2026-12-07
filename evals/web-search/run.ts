@@ -25,19 +25,19 @@ const datasetConfigs: Record<DatasetName, DatasetConfig> = {
   dev: {
     path: fileURLToPath(new URL("./cases.dev.jsonl", import.meta.url)),
     reportDirectory: fileURLToPath(
-      new URL("../../.eval-results/webSearch/dev/", import.meta.url),
+      new URL("../../.eval-results/web-search/dev/", import.meta.url),
     ),
   },
   holdout: {
     path: fileURLToPath(new URL("./cases.holdout.v1.jsonl", import.meta.url)),
     reportDirectory: fileURLToPath(
-      new URL("../../.eval-results/webSearch/holdout-v1/", import.meta.url),
+      new URL("../../.eval-results/web-search/holdout-v1/", import.meta.url),
     ),
   },
   regression: {
     path: fileURLToPath(new URL("./cases.regression.jsonl", import.meta.url)),
     reportDirectory: fileURLToPath(
-      new URL("../../.eval-results/webSearch/regression/", import.meta.url),
+      new URL("../../.eval-results/web-search/regression/", import.meta.url),
     ),
   },
 };
