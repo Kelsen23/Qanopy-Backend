@@ -2,7 +2,7 @@ import buildQuestionEmbeddingInput from "../dense/question-embedding-text.servic
 import {
   encodeSparseText,
   type SparseVector,
-} from "./sparse-embedding-worker.service.js";
+} from "../../../../../infrastructure/retrieval/splade/splade-embedding-worker.service.js";
 
 import spladeConfig from "../../../../../infrastructure/retrieval/splade/splade.config.js";
 import QuestionSparseEmbedding from "../../../models/question-sparse-embedding.model.js";
