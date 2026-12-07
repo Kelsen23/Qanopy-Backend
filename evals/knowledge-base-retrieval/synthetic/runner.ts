@@ -135,6 +135,7 @@ const runCase = async (
   retrievalName: RetrievalName,
 ): Promise<RetrievalEvalCaseResult> => {
   const startedAt = dependencies.now();
+
   let actual: KnowledgeBaseRetrievalCandidate[] = [];
 
   try {
@@ -143,6 +144,7 @@ const runCase = async (
       limit: 100,
       filters: evalCase.filters,
     });
+
     const score = scoreKnowledgeBaseRetrievalCase(evalCase, actual);
 
     return {
@@ -178,6 +180,7 @@ const calculateMean = (values: number[]) =>
 
 const calculateMedian = (values: number[]) => {
   if (values.length === 0) return null;
+
   const sorted = [...values].sort((left, right) => left - right);
   const middle = Math.floor(sorted.length / 2);
   return sorted.length % 2 === 1
@@ -187,6 +190,7 @@ const calculateMedian = (values: number[]) => {
 
 const calculateSummary = (cases: RetrievalEvalCaseResult[]) => {
   const successfulCases = cases.filter(({ status }) => status === "PASS");
+
   const scores = successfulCases.flatMap(({ score }) => (score ? [score] : []));
   const latencies = cases.map(({ latencyMs }) => latencyMs);
 
