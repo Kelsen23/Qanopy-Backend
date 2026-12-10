@@ -1,7 +1,10 @@
 import KnowledgeDocumentRevision from "../../models/knowledge-document-revision.model.js";
 import knowledgeBaseIndexQueue from "../../queues/knowledge-base-index.queue.js";
 
-const requeueIndexJob = async (documentId: string, revisionId: string) => {
+const requeueKnowledgeBaseIndexJob = async (
+  documentId: string,
+  revisionId: string,
+) => {
   const jobId = `knowledgeBaseIndex-${revisionId}`;
   const existingJob = await knowledgeBaseIndexQueue.getJob(jobId);
 
@@ -69,7 +72,9 @@ const reconcilePendingKnowledgeBaseIndexJobs = async () => {
     const documentId = revision.documentId.toString();
     const revisionId = revision._id.toString();
 
-    if (await requeueIndexJob(documentId, revisionId)) queuedJobs += 1;
+    if (await requeueKnowledgeBaseIndexJob(documentId, revisionId)) {
+      queuedJobs += 1;
+    }
   }
 
   return {
@@ -79,4 +84,4 @@ const reconcilePendingKnowledgeBaseIndexJobs = async () => {
   };
 };
 
-export { reconcilePendingKnowledgeBaseIndexJobs };
+export { reconcilePendingKnowledgeBaseIndexJobs, requeueKnowledgeBaseIndexJob };
