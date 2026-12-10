@@ -60,6 +60,8 @@ type KnowledgeBaseContextChunkDocument = {
 };
 
 const knowledgeBaseDenseRetrievalVersion = "dense-hnsw-v1";
+const knowledgeBaseDenseMaximumCandidateDepth = 1000;
+
 const matchesRetrievalFilters = (
   candidate: KnowledgeBaseChunkCandidateRecord,
   filters: KnowledgeBaseDenseRetrievalInput["filters"],
@@ -150,49 +152,48 @@ const findKnowledgeBaseDenseCandidates = async ({
     );
   }
 
-  const matches = index.search(
-    embedding.embedding,
-    getKnowledgeBaseDenseCandidateDepth(limit),
-  );
+  const loadEligibleCandidates = async (
+    matches: ReturnType<KnowledgeBaseDenseIndex["search"]>,
+  ): Promise<KnowledgeBaseRetrievalCandidate[]> => {
+    if (matches.length === 0) return [];
 
-  if (matches.length === 0) return [];
+    const chunks = await KnowledgeChunk.find({
+      _id: { $in: matches.map(({ id }) => new Types.ObjectId(id)) },
+    })
+      .select(
+        "_id documentId revisionId sourceId chunkIndex text headingPath contentType canonicalUrl title publisher sourceType technology versions",
+      )
+      .lean<KnowledgeBaseChunkCandidateRecord[]>();
 
-  const chunks = await KnowledgeChunk.find({
-    _id: { $in: matches.map(({ id }) => new Types.ObjectId(id)) },
-  })
-    .select(
-      "_id documentId revisionId sourceId chunkIndex text headingPath contentType canonicalUrl title publisher sourceType technology versions",
-    )
-    .lean<KnowledgeBaseChunkCandidateRecord[]>();
+    const chunkById = new Map(
+      chunks.map((chunk) => [String(chunk._id), chunk]),
+    );
 
-  const chunkById = new Map(chunks.map((chunk) => [String(chunk._id), chunk]));
+    const documents = await KnowledgeDocument.find({
+      _id: { $in: chunks.map(({ documentId }) => documentId) },
+      status: "ACTIVE",
+    })
+      .select("_id sourceId activeRevisionId")
+      .lean<ActiveDocumentRecord[]>();
 
-  const documents = await KnowledgeDocument.find({
-    _id: { $in: chunks.map(({ documentId }) => documentId) },
-    status: "ACTIVE",
-  })
-    .select("_id sourceId activeRevisionId")
-    .lean<ActiveDocumentRecord[]>();
+    const activeRevisionByDocumentId = new Map(
+      documents.map((document) => [
+        String(document._id),
+        String(document.activeRevisionId),
+      ]),
+    );
 
-  const activeRevisionByDocumentId = new Map(
-    documents.map((document) => [
-      String(document._id),
-      String(document.activeRevisionId),
-    ]),
-  );
+    const enabledSources = await KnowledgeSource.find({
+      _id: { $in: documents.map(({ sourceId }) => sourceId) },
+      enabled: true,
+    })
+      .select("_id")
+      .lean<EnabledSourceRecord[]>();
+    const enabledSourceIds = new Set(
+      enabledSources.map(({ _id }) => String(_id)),
+    );
 
-  const enabledSources = await KnowledgeSource.find({
-    _id: { $in: documents.map(({ sourceId }) => sourceId) },
-    enabled: true,
-  })
-    .select("_id")
-    .lean<EnabledSourceRecord[]>();
-  const enabledSourceIds = new Set(
-    enabledSources.map(({ _id }) => String(_id)),
-  );
-
-  const candidates = matches
-    .flatMap(({ id, distance, payload }) => {
+    return matches.flatMap(({ id, distance, payload }) => {
       const chunk = chunkById.get(id);
       const activeRevisionId = activeRevisionByDocumentId.get(
         payload.documentId,
@@ -231,8 +232,35 @@ const findKnowledgeBaseDenseCandidates = async ({
           representationVersion: knowledgeBaseDenseRepresentationVersion,
         },
       ];
-    })
-    .slice(0, limit);
+    });
+  };
+
+  const maximumCandidateDepth = Math.max(
+    limit,
+    knowledgeBaseDenseMaximumCandidateDepth,
+  );
+  let candidateDepth = Math.min(
+    getKnowledgeBaseDenseCandidateDepth(limit),
+    maximumCandidateDepth,
+  );
+  let candidates: KnowledgeBaseRetrievalCandidate[] = [];
+
+  while (true) {
+    const matches = index.search(embedding.embedding, candidateDepth);
+    candidates = await loadEligibleCandidates(matches);
+
+    if (
+      candidates.length >= limit ||
+      matches.length < candidateDepth ||
+      candidateDepth >= maximumCandidateDepth
+    ) {
+      break;
+    }
+
+    candidateDepth = Math.min(candidateDepth * 2, maximumCandidateDepth);
+  }
+
+  candidates = candidates.slice(0, limit);
 
   if (candidates.length === 0) return candidates;
 
