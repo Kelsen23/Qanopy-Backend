@@ -3,13 +3,14 @@ import mongoose, { Types, type ClientSession } from "mongoose";
 
 import type { KnowledgeBaseCrawlSource } from "../../knowledge-base-crawl.type.js";
 
+import { requeueKnowledgeBaseIndexJob } from "../indexing/knowledge-base-index-handoff-reconciliation.service.js";
+
 import type { extractKnowledgeContent } from "../../utils/knowledge-base-content-extraction.util.js";
 
 import KnowledgeChunk from "../../models/knowledge-chunk.model.js";
 import KnowledgeDocument from "../../models/knowledge-document.model.js";
 import KnowledgeDocumentRevision from "../../models/knowledge-document-revision.model.js";
 import KnowledgeSource from "../../models/knowledge-source.model.js";
-import knowledgeBaseIndexQueue from "../../queues/knowledge-base-index.queue.js";
 
 type ExtractedKnowledgePage = ReturnType<typeof extractKnowledgeContent>;
 
@@ -117,10 +118,12 @@ const persistExtractedPage = async (
           return { changed: false, document };
         }
 
-        if (
-          !["PENDING", "INDEXING", "FAILED"].includes(
-            existingRevision.status as string,
-          )
+        if (existingRevision.status === "FAILED") {
+          existingRevision.status = "PENDING";
+          existingRevision.indexingError = undefined;
+          await existingRevision.save({ session });
+        } else if (
+          !["PENDING", "INDEXING"].includes(existingRevision.status as string)
         ) {
           existingRevision.status = "PENDING";
           await existingRevision.save({ session });
@@ -275,13 +278,7 @@ const createPendingRevision = async (
 const enqueueRevisionIndexing = async (
   documentId: string,
   revisionId: string,
-) => {
-  await knowledgeBaseIndexQueue.add(
-    "index-revision",
-    { documentId, revisionId },
-    { jobId: `knowledgeBaseIndex-${revisionId}`, removeOnComplete: true },
-  );
-};
+) => requeueKnowledgeBaseIndexJob(documentId, revisionId);
 
 const markKnowledgeDocumentMissing = async (
   sourceId: string,
