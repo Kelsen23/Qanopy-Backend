@@ -51,6 +51,48 @@ export default [
     },
   },
   {
+    files: ["src/**/*.{js,ts}", "tests/**/*.ts", "evals/**/*.ts"],
+    languageOptions: {
+      parser: tsParser,
+      parserOptions: {
+        ecmaVersion: "latest",
+        sourceType: "module",
+      },
+    },
+    plugins: {
+      "@typescript-eslint": typescript,
+    },
+    rules: {
+      "no-undef": "off",
+      "no-unused-vars": "off",
+      "@typescript-eslint/naming-convention": [
+        "error",
+        {
+          selector: "variable",
+          format: ["camelCase", "UPPER_CASE"],
+          leadingUnderscore: "allow",
+          filter: {
+            regex: "^(__filename|__dirname)$",
+            match: false,
+          },
+        },
+        {
+          selector: "function",
+          format: ["camelCase"],
+          leadingUnderscore: "allow",
+        },
+        {
+          selector: "typeLike",
+          format: ["PascalCase"],
+        },
+        {
+          selector: "enumMember",
+          format: ["PascalCase"],
+        },
+      ],
+    },
+  },
+  {
     files: ["src/**/*.d.ts"],
     rules: {
       "no-unused-vars": "off",

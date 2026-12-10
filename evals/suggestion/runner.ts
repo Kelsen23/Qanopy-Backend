@@ -1,4 +1,4 @@
-import type { LLMMetadata } from "../../src/services/llmGateway/llmGateway.types.js";
+import type { LLMMetadata } from "../../src/infrastructure/llm-gateway/services/llm-gateway.types.js";
 
 import type { SuggestionEvalCase, SuggestionEvalInput } from "./schema.js";
 import {
@@ -75,7 +75,6 @@ type RunSuggestionEvalOptions = {
   model: string;
   judgeProvider?: string;
   judgeModel?: string;
-  caseId?: string;
 };
 
 const calculateRate = (numerator: number, denominator: number) =>
@@ -147,16 +146,8 @@ const runSuggestionEval = async ({
   model,
   judgeProvider,
   judgeModel,
-  caseId,
 }: RunSuggestionEvalOptions) => {
-  const loadedCases = await dependencies.loadCases(datasetConfig.path);
-  const testCases = caseId
-    ? loadedCases.filter((testCase) => testCase.id === caseId)
-    : loadedCases;
-
-  if (caseId && testCases.length === 0) {
-    throw new Error(`Suggestion eval case was not found: ${caseId}`);
-  }
+  const testCases = await dependencies.loadCases(datasetConfig.path);
 
   const generatedCases: Array<{
     testCase: SuggestionEvalCase;
@@ -252,7 +243,6 @@ const runSuggestionEval = async ({
       configuredModel: model,
       ...(judgeProvider ? { judgeProvider } : {}),
       ...(judgeModel ? { judgeModel } : {}),
-      caseId: caseId ?? null,
     },
     summary,
     cases: caseResults,

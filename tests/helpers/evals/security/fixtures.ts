@@ -1,4 +1,4 @@
-import type { SecurityVerifierResult } from "../../../../src/validations/question/securityVerifier.schema.js";
+import type { SecurityVerifierResult } from "../../../../src/features/question/validations/security-verifier.schema.js";
 
 import type { SecurityEvalExecution } from "../../../../evals/security/runner.js";
 import type { SecurityEvalCase } from "../../../../evals/security/schema.js";

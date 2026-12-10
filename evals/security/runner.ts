@@ -1,5 +1,5 @@
-import type { LLMMetadata } from "../../src/services/llmGateway/llmGateway.types.js";
-import type { SecurityVerifierResult } from "../../src/validations/question/securityVerifier.schema.js";
+import type { LLMMetadata } from "../../src/infrastructure/llm-gateway/services/llm-gateway.types.js";
+import type { SecurityVerifierResult } from "../../src/features/question/validations/security-verifier.schema.js";
 
 import type { SecurityEvalCase, SecurityEvalInput } from "./schema.js";
 import { scoreSecurityCase, type SecurityEvalActualResult } from "./score.js";

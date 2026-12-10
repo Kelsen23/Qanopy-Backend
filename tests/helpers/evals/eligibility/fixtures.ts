@@ -1,4 +1,4 @@
-import type { QuestionEligibilityGateResult } from "../../../../src/validations/question/eligibilityGate.schema.js";
+import type { QuestionEligibilityGateResult } from "../../../../src/features/question/validations/eligibility-gate.schema.js";
 
 import type { QuestionEligibilityEvalExecution } from "../../../../evals/eligibility/runner.js";
 import type { QuestionEligibilityEvalCase } from "../../../../evals/eligibility/schema.js";

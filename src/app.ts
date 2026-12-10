@@ -5,6 +5,7 @@ type CreateAppOptions = {
   includeAuthRoutes?: boolean;
   includeUserRoutes?: boolean;
   includeQuestionRoutes?: boolean;
+  includeAiAnswerRoutes?: boolean;
   includeModerationRoutes?: boolean;
 };
 
@@ -12,6 +13,7 @@ const createApp = async ({
   includeAuthRoutes = true,
   includeUserRoutes = true,
   includeQuestionRoutes = true,
+  includeAiAnswerRoutes = true,
   includeModerationRoutes = true,
 }: CreateAppOptions = {}) => {
   const app = express();
@@ -23,25 +25,36 @@ const createApp = async ({
   app.use(cookieParser());
 
   if (includeAuthRoutes) {
-    const { default: authRoute } = await import("./routes/auth.route.js");
+    const { default: authRoute } = await import(
+      "./features/auth/api/http/routes/auth.route.js"
+    );
     app.use("/api/auth", authRoute);
   }
 
   if (includeUserRoutes) {
-    const { default: userRoute } = await import("./routes/user.route.js");
+    const { default: userRoute } = await import(
+      "./features/user/api/http/routes/user.route.js"
+    );
     app.use("/api/user", userRoute);
   }
 
   if (includeQuestionRoutes) {
     const { default: questionRoute } = await import(
-      "./routes/question.route.js"
+      "./features/question/api/http/routes/question.route.js"
     );
     app.use("/api/question", questionRoute);
   }
 
+  if (includeAiAnswerRoutes) {
+    const { default: aiAnswerRoute } = await import(
+      "./features/ai-answer/api/http/routes/ai-answer.route.js"
+    );
+    app.use("/api/question", aiAnswerRoute);
+  }
+
   if (includeModerationRoutes) {
     const { default: moderationRoute } = await import(
-      "./routes/moderation.route.js"
+      "./features/moderation/api/http/routes/moderation.route.js"
     );
     app.use("/api/moderation", moderationRoute);
   }

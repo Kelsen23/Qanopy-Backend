@@ -1,5 +1,5 @@
-import type { QuestionEligibilityGateResult } from "../../src/validations/question/eligibilityGate.schema.js";
-import type { LLMMetadata } from "../../src/services/llmGateway/llmGateway.types.js";
+import type { QuestionEligibilityGateResult } from "../../src/features/question/validations/eligibility-gate.schema.js";
+import type { LLMMetadata } from "../../src/infrastructure/llm-gateway/services/llm-gateway.types.js";
 
 import type {
   QuestionEligibilityEvalCase,

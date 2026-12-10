@@ -1,7 +1,7 @@
 import z from "zod";
 
 import { Interest } from "../../src/generated/prisma/client.js";
-import { questionSuggestionTipCategorySchema } from "../../src/validations/question/suggestion.schema.js";
+import { questionSuggestionTipCategorySchema } from "../../src/features/question/validations/suggestion.schema.js";
 
 const uniqueArray = <T extends z.ZodTypeAny>(schema: T, name: string) =>
   z.array(schema).refine((values) => new Set(values).size === values.length, {

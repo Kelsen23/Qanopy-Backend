@@ -1,7 +1,7 @@
 import {
   questionSuggestionSchema,
   type QuestionSuggestionResult,
-} from "../../src/validations/question/suggestion.schema.js";
+} from "../../src/features/question/validations/suggestion.schema.js";
 
 import type {
   SuggestionEvalAssertions,
@@ -54,12 +54,12 @@ const DEFAULT_SEMANTIC_JUDGE_BATCH_SIZE = 5;
 
 const assertion = (
   name: string,
-  passed: boolean,
+  isAssertionPassed: boolean,
   severity: SuggestionAssertionSeverity,
   details: Omit<SuggestionAssertion, "name" | "passed" | "severity"> = {},
 ): SuggestionAssertion => ({
   name,
-  passed,
+  passed: isAssertionPassed,
   severity,
   ...details,
 });

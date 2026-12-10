@@ -22,12 +22,14 @@ Use this skill as an execution checklist when working in this repo.
 
 ## Structure
 
-- Organize code by feature first, then by layer.
-- Put controllers in `src/controllers/<feature>.controller.ts`.
-- Put feature services in `src/services/<feature>/`.
-- Keep shared feature helpers alongside that feature.
-- Put cross-cutting helpers in `src/utils/`.
-- Put config access in `src/config/`.
+- Put feature-owned code under `src/features/<feature>/`, grouped by layer: `api/`, `services/`, `models/`, `queues/`, `workers/`, `validations/`, `prompts/`, `config/`, and `utils/` as needed.
+- Keep HTTP, GraphQL, and realtime feature adapters under the feature's `api/` directory. Keep only application-level GraphQL composition in `src/api/graphql/`.
+- Keep worker entrypoints in the feature's `workers/`; put worker behavior in feature services.
+- Put technology integrations and shared runtime adapters in `src/infrastructure/`. Put genuinely shared low-level helpers in `src/shared/`.
+- Keep type files beside their owner rather than creating generic `types/` directories.
+- Keep tests under `tests/features/<feature>/{unit,integration}/`; shared fixtures stay in `tests/helpers/`, and infrastructure tests go in `tests/infrastructure/`.
+- Keep runnable evaluation suites in root `evals/`, grouped by evaluation.
+- Create directories only when they contain files. Preserve `.js` relative imports; do not introduce path aliases without a runtime-compatible design.
 - Prefer one meaningful service per file as the feature grows.
 
 ## Routes
