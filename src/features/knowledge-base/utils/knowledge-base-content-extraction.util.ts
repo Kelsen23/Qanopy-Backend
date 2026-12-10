@@ -100,9 +100,11 @@ const extractContentBlocks = (
       const text =
         type === "TABLE"
           ? serializeTable($, node)
-          : type === "CODE"
-            ? normalizeCodeText(node.text())
-            : normalizeText(node.text());
+          : type === "LIST"
+            ? serializeList($, node)
+            : type === "CODE"
+              ? normalizeCodeText(node.text())
+              : normalizeText(node.text());
 
       if (!text) {
         return;
@@ -244,6 +246,54 @@ const getTableSpan = (value: string | undefined, attribute: string) => {
 
 const renderTableRow = (cells: string[]) =>
   `| ${cells.map((cell) => cell.replace(/\|/g, "\\|")).join(" | ")} |`;
+
+const serializeList = ($: CheerioAPI, list: Cheerio<AnyNode>) => {
+  const root = list[0];
+
+  if (!root || !("tagName" in root)) return "";
+
+  const serializeItems = (listElement: AnyNode, depth: number): string[] => {
+    const listNode = $(listElement);
+    const isOrdered = listElement.tagName.toLowerCase() === "ol";
+    let nextNumber = Number(listNode.attr("start") ?? 1);
+
+    if (!Number.isSafeInteger(nextNumber)) nextNumber = 1;
+
+    const lines: string[] = [];
+
+    listNode.children("li").each((_, item) => {
+      const itemNode = $(item);
+      const itemText = itemNode.clone().find("ul,ol").remove().end().text();
+      const normalizedItemText = normalizeText(itemText);
+      const explicitNumber = Number(itemNode.attr("value"));
+
+      if (isOrdered && Number.isSafeInteger(explicitNumber)) {
+        nextNumber = explicitNumber;
+      }
+
+      if (normalizedItemText) {
+        const marker = isOrdered ? `${nextNumber}.` : "-";
+        lines.push(`${"  ".repeat(depth)}${marker} ${normalizedItemText}`);
+      }
+
+      itemNode
+        .find("ul,ol")
+        .filter(
+          (_, nestedList) =>
+            $(nestedList).parents("ul,ol").first()[0] === listElement,
+        )
+        .each((_, nestedList) => {
+          lines.push(...serializeItems(nestedList, depth + 1));
+        });
+
+      if (isOrdered) nextNumber += 1;
+    });
+
+    return lines;
+  };
+
+  return serializeItems(root, 0).join("\n");
+};
 
 const getContentType = (tagName: string): KnowledgeContentType => {
   if (tagName === "pre") {
