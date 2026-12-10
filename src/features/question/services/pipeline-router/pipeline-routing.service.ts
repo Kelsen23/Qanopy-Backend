@@ -13,7 +13,7 @@ import contentPipelineRouter from "../../queues/content-pipeline-router.queue.js
 import questionEmbeddingQueue from "../../queues/question-embedding.queue.js";
 import questionEligibilityGateQueue from "../../queues/question-eligibility-gate.queue.js";
 import questionSecurityVerifierQueue from "../../queues/question-security-verifier.queue.js";
-import similarQuestionSearchQueue from "../../queues/similar-question-search.queue.js";
+import similarQuestionsSearchQueue from "../../queues/similar-questions-search.queue.js";
 
 export type QuestionPipelineStep =
   | "ELIGIBILITY_GATE"
@@ -149,7 +149,7 @@ const queueQuestionPipelineStep = async ({
   }
 
   return queueJobIfNeeded({
-    queue: similarQuestionSearchQueue,
+    queue: similarQuestionsSearchQueue,
     jobName: "SIMILAR_QUESTION_SEARCH",
     data: { questionId, version, ...(refresh ? { refresh: true } : {}) },
     jobId: makeJobId("similarQuestionSearch", questionId, version),

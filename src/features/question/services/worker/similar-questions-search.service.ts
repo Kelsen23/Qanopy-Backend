@@ -63,7 +63,7 @@ const runReadySideEffectsIfCurrent = async ({
   });
 };
 
-const processSimilarQuestionSearchJob = async ({
+const processSimilarQuestionsSearchJob = async ({
   questionId,
   version,
   refresh = false,
@@ -152,4 +152,4 @@ const processSimilarQuestionSearchJob = async ({
   }
 };
 
-export default processSimilarQuestionSearchJob;
+export default processSimilarQuestionsSearchJob;

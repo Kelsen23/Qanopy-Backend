@@ -1,6 +1,6 @@
 import { Worker } from "bullmq";
 
-import processSimilarQuestionSearchJob from "../services/worker/similar-question-search.service.js";
+import processSimilarQuestionsSearchJob from "../services/worker/similar-questions-search.service.js";
 
 import connectMongoDB from "../../../infrastructure/database/mongodb.config.js";
 import { redisMessagingClientConnection } from "../../../infrastructure/redis/redis.config.js";
@@ -9,14 +9,14 @@ import { createWorkerEventHandlers } from "../../../infrastructure/queues/utils/
 
 async function startWorker() {
   await connectMongoDB(process.env.MONGO_URI as string);
-  console.log("Mongo connected, starting similar question search worker...");
+  console.log("Mongo connected, starting similar questions search worker...");
 
   const handlers = createWorkerEventHandlers("similarQuestionSearch");
 
   const worker = new Worker(
     "similarQuestionSearchQueue",
     async (job) => {
-      await processSimilarQuestionSearchJob(job.data);
+      await processSimilarQuestionsSearchJob(job.data);
     },
     {
       connection: redisMessagingClientConnection,
@@ -31,6 +31,6 @@ async function startWorker() {
 }
 
 startWorker().catch((error) => {
-  console.error("Failed to start similar question search worker:", error);
+  console.error("Failed to start similar questions search worker:", error);
   process.exit(1);
 });
