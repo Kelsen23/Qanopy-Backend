@@ -121,7 +121,14 @@ const hasEncodedPathSeparator = (pathname: string) => {
 };
 
 const normalizeUrl = (value: string, base?: string) => {
-  const url = new URL(value, base);
+  let url: URL;
+
+  try {
+    url = new URL(value, base);
+  } catch {
+    return null;
+  }
+
   url.hash = "";
 
   if (url.protocol !== "http:" && url.protocol !== "https:") {
