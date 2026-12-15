@@ -37,8 +37,9 @@ vi.mock(
   () => mockUserLimiters,
 );
 
-vi.mock("../../../../../src/features/auth/api/http/middleware/auth.middleware.js", () =>
-  createMockAuthMiddlewareModule(),
+vi.mock(
+  "../../../../../src/features/auth/api/http/middleware/auth.middleware.js",
+  () => createMockAuthMiddlewareModule(),
 );
 
 const app = await createUserTestApp();
@@ -61,10 +62,13 @@ describe("POST /api/user/email/change/send", () => {
   });
 
   it("sends the email change OTP successfully", async () => {
+    const emailChangeOtpExpireAt = new Date(Date.now() + 120_000);
+    const emailChangeOtpResendAvailableAt = new Date(Date.now() + 30_000);
+
     mocks.sendEmailChangeService.mockResolvedValue({
       pendingEmail: "new@example.com",
-      emailChangeOtpExpireAt: new Date("2026-01-01T00:00:00.000Z"),
-      emailChangeOtpResendAvailableAt: new Date("2026-01-01T00:00:30.000Z"),
+      emailChangeOtpExpireAt,
+      emailChangeOtpResendAvailableAt,
     });
 
     const response = await request(app)
@@ -77,8 +81,9 @@ describe("POST /api/user/email/change/send", () => {
     expect(response.body).toEqual({
       message: "Email change OTP sent",
       pendingEmail: "new@example.com",
-      emailChangeOtpExpireAt: "2026-01-01T00:00:00.000Z",
-      emailChangeOtpResendAvailableAt: "2026-01-01T00:00:30.000Z",
+      emailChangeOtpExpireAt: emailChangeOtpExpireAt.toISOString(),
+      emailChangeOtpResendAvailableAt:
+        emailChangeOtpResendAvailableAt.toISOString(),
     });
     expect(mocks.sendEmailChangeService).toHaveBeenCalledWith({
       userId: "user_1",
@@ -165,10 +170,13 @@ describe("POST /api/user/email/change/resend", () => {
   });
 
   it("resends the email change OTP successfully", async () => {
+    const emailChangeOtpExpireAt = new Date(Date.now() + 120_000);
+    const emailChangeOtpResendAvailableAt = new Date(Date.now() + 30_000);
+
     mocks.resendEmailChangeService.mockResolvedValue({
       pendingEmail: "new@example.com",
-      emailChangeOtpExpireAt: new Date("2026-01-01T00:10:00.000Z"),
-      emailChangeOtpResendAvailableAt: new Date("2026-01-01T00:10:30.000Z"),
+      emailChangeOtpExpireAt,
+      emailChangeOtpResendAvailableAt,
     });
 
     const response = await request(app).post("/api/user/email/change/resend");
@@ -177,8 +185,9 @@ describe("POST /api/user/email/change/resend", () => {
     expect(response.body).toEqual({
       message: "Successfully sent another OTP to your new email address",
       pendingEmail: "new@example.com",
-      emailChangeOtpExpireAt: "2026-01-01T00:10:00.000Z",
-      emailChangeOtpResendAvailableAt: "2026-01-01T00:10:30.000Z",
+      emailChangeOtpExpireAt: emailChangeOtpExpireAt.toISOString(),
+      emailChangeOtpResendAvailableAt:
+        emailChangeOtpResendAvailableAt.toISOString(),
     });
     expect(mocks.resendEmailChangeService).toHaveBeenCalledWith({
       userId: "user_1",

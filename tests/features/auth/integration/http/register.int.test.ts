@@ -43,6 +43,9 @@ describe("POST /api/auth/register", () => {
   });
 
   it("registers a user and sets the auth cookie", async () => {
+    const otpExpireAt = new Date(Date.now() + 120_000);
+    const otpResendAvailableAt = new Date(Date.now() + 30_000);
+
     mocks.registerService.mockResolvedValue({
       user: {
         id: "user_1",
@@ -51,8 +54,8 @@ describe("POST /api/auth/register", () => {
         email: "test@example.com",
         isVerified: false,
       },
-      otpExpireAt: new Date("2026-01-01T00:00:00.000Z"),
-      otpResendAvailableAt: new Date("2026-01-01T00:00:30.000Z"),
+      otpExpireAt,
+      otpResendAvailableAt,
     });
 
     const response = await request(app).post("/api/auth/register").send({
@@ -67,8 +70,8 @@ describe("POST /api/auth/register", () => {
       user: {
         username: "testUser",
         email: "test@example.com",
-        otpExpireAt: "2026-01-01T00:00:00.000Z",
-        otpResendAvailableAt: "2026-01-01T00:00:30.000Z",
+        otpExpireAt: otpExpireAt.toISOString(),
+        otpResendAvailableAt: otpResendAvailableAt.toISOString(),
         isVerified: false,
       },
     });
@@ -98,6 +101,9 @@ describe("POST /api/auth/register", () => {
   });
 
   it("cleans usernames through zod before calling the service", async () => {
+    const otpExpireAt = new Date(Date.now() + 120_000);
+    const otpResendAvailableAt = new Date(Date.now() + 30_000);
+
     mocks.registerService.mockResolvedValue({
       user: {
         id: "user_1",
@@ -106,8 +112,8 @@ describe("POST /api/auth/register", () => {
         email: "test@example.com",
         isVerified: false,
       },
-      otpExpireAt: new Date("2026-01-01T00:00:00.000Z"),
-      otpResendAvailableAt: new Date("2026-01-01T00:00:30.000Z"),
+      otpExpireAt,
+      otpResendAvailableAt,
     });
 
     const response = await request(app).post("/api/auth/register").send({

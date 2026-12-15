@@ -114,8 +114,8 @@ const makeEmailChange = (overrides: Record<string, unknown> = {}) => ({
   userId: "user_1",
   pendingEmail: "new@example.com",
   otp: "hashed-otp",
-  otpExpireAt: new Date("2026-01-01T00:02:00.000Z"),
-  otpResendAvailableAt: new Date("2026-01-01T00:00:30.000Z"),
+  otpExpireAt: new Date(Date.now() + 120_000),
+  otpResendAvailableAt: new Date(Date.now() + 30_000),
   ...overrides,
 });
 
@@ -230,8 +230,8 @@ describe("user email change services", () => {
         emailChange: {
           pendingEmail: "old-pending@example.com",
           otp: "old-hash",
-          otpExpireAt: new Date("2026-01-01T00:00:00.000Z"),
-          otpResendAvailableAt: new Date("2026-01-01T00:00:00.000Z"),
+          otpExpireAt: new Date(Date.now() - 60_000),
+          otpResendAvailableAt: new Date(Date.now() - 60_000),
         },
       }),
     );
