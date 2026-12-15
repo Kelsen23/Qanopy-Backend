@@ -29,7 +29,6 @@ const aiAnswerSchema = new Schema(
       type: Schema.Types.Mixed,
       default: {},
     },
-    isPublished: { type: Boolean, default: false },
     createdAt: Date,
     updatedAt: Date,
   },
@@ -50,11 +49,6 @@ const aiAnswerSchema = new Schema(
 aiAnswerSchema.index(
   { questionId: 1, questionVersion: 1, aiAnswerVersion: 1 },
   { unique: true },
-);
-
-aiAnswerSchema.index(
-  { questionId: 1, isPublished: 1 },
-  { unique: true, partialFilterExpression: { isPublished: true } },
 );
 
 export default mongoose.model("AiAnswer", aiAnswerSchema, "ai_answers");
