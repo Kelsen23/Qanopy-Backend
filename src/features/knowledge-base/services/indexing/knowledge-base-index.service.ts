@@ -12,7 +12,7 @@ import { createKnowledgeBaseChunks } from "./knowledge-base-chunking.service.js"
 import knowledgeBaseIndexConfig from "../../config/knowledge-base-index.config.js";
 import { getLlmFeatureRoute } from "../../../../infrastructure/llm-gateway/llm-gateway.config.js";
 
-import { loadKnowledgeBaseTokenizer } from "../../utils/knowledge-base-tokenizer.util.js";
+import { loadEmbeddingTokenizer } from "../../../../infrastructure/llm-gateway/utils/embedding-tokenizer.util.js";
 
 import KnowledgeChunk from "../../models/knowledge-chunk.model.js";
 import KnowledgeChunkEmbedding from "../../models/knowledge-chunk-embedding.model.js";
@@ -142,7 +142,7 @@ const indexKnowledgeBaseRevision = async ({
       return { status: "SUPERSEDED" };
     }
 
-    const tokenizer = await loadKnowledgeBaseTokenizer();
+    const tokenizer = await loadEmbeddingTokenizer();
     const chunks = createKnowledgeBaseChunks({
       title: revision.title,
       content: revision.content,

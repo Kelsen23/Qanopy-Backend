@@ -1,4 +1,4 @@
-import type { KnowledgeBaseTokenizer } from "./knowledge-base-tokenizer.util.js";
+import type { EmbeddingTokenizer } from "../../../infrastructure/llm-gateway/utils/embedding-tokenizer.util.js";
 
 type KnowledgeBaseTableChunk = {
   text: string;
@@ -85,7 +85,7 @@ const fitPrefixToText = (
   prefix: string,
   text: string,
   targetTokens: number,
-  tokenizer: KnowledgeBaseTokenizer,
+  tokenizer: EmbeddingTokenizer,
 ) => {
   const prefixTokens = tokenizer.encode(prefix);
   const textTokenCount = tokenizer.encode(text).length;
@@ -115,7 +115,7 @@ const fitPrefixToText = (
 const splitTextAtTokenBoundaries = (
   text: string,
   tokenLimit: number,
-  tokenizer: KnowledgeBaseTokenizer,
+  tokenizer: EmbeddingTokenizer,
 ) => {
   let remainingTokens = tokenizer.encode(text);
   const parts: string[] = [];
@@ -162,7 +162,7 @@ const splitOversizedRow = ({
   headerCells: string[];
   prefix: string;
   targetTokens: number;
-  tokenizer: KnowledgeBaseTokenizer;
+  tokenizer: EmbeddingTokenizer;
 }): KnowledgeBaseTableChunk[] => {
   const chunks: KnowledgeBaseTableChunk[] = [];
 
@@ -260,7 +260,7 @@ const splitKnowledgeBaseTable = ({
   text: string;
   prefix: string;
   targetTokens: number;
-  tokenizer: KnowledgeBaseTokenizer;
+  tokenizer: EmbeddingTokenizer;
 }): KnowledgeBaseTableChunk[] => {
   const table = parseKnowledgeBaseTable(text);
   const headerText = [

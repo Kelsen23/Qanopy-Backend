@@ -1,4 +1,4 @@
-import type { KnowledgeBaseTokenizer } from "./knowledge-base-tokenizer.util.js";
+import type { EmbeddingTokenizer } from "../../../infrastructure/llm-gateway/utils/embedding-tokenizer.util.js";
 
 type KnowledgeBaseTextChunk = {
   text: string;
@@ -34,14 +34,14 @@ const fitsChunk = (
   text: string,
   prefix: string,
   targetTokens: number,
-  tokenizer: KnowledgeBaseTokenizer,
+  tokenizer: EmbeddingTokenizer,
 ) => tokenizer.encode(`${prefix}${text}`).length <= targetTokens;
 
 const splitOversizedSentence = (
   sentence: string,
   prefix: string,
   targetTokens: number,
-  tokenizer: KnowledgeBaseTokenizer,
+  tokenizer: EmbeddingTokenizer,
 ): string[] => {
   const sentenceTokens = tokenizer.encode(sentence);
   const parts: string[] = [];
@@ -107,7 +107,7 @@ const findOverlapStart = (
   start: number,
   end: number,
   overlapTokens: number,
-  tokenizer: KnowledgeBaseTokenizer,
+  tokenizer: EmbeddingTokenizer,
 ) => {
   if (overlapTokens === 0) return end;
 
@@ -133,7 +133,7 @@ const packKnowledgeBaseTextUnits = (
   prefix: string,
   targetTokens: number,
   overlapTokens: number,
-  tokenizer: KnowledgeBaseTokenizer,
+  tokenizer: EmbeddingTokenizer,
   preserveWhitespace = false,
 ): KnowledgeBaseTextChunk[] => {
   const chunks: KnowledgeBaseTextChunk[] = [];
@@ -204,7 +204,7 @@ const splitKnowledgeBaseProse = ({
   prefix: string;
   targetTokens: number;
   overlapTokens: number;
-  tokenizer: KnowledgeBaseTokenizer;
+  tokenizer: EmbeddingTokenizer;
 }): KnowledgeBaseTextChunk[] => {
   const paragraphs = text
     .split(/\n\s*\n/)

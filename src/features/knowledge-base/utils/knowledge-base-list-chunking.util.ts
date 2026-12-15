@@ -1,4 +1,4 @@
-import type { KnowledgeBaseTokenizer } from "./knowledge-base-tokenizer.util.js";
+import type { EmbeddingTokenizer } from "../../../infrastructure/llm-gateway/utils/embedding-tokenizer.util.js";
 
 import {
   packKnowledgeBaseTextUnits,
@@ -22,7 +22,7 @@ const splitKnowledgeBaseList = ({
   prefix: string;
   targetTokens: number;
   overlapTokens: number;
-  tokenizer: KnowledgeBaseTokenizer;
+  tokenizer: EmbeddingTokenizer;
 }) => {
   const items: string[] = [];
   let currentLines: string[] = [];

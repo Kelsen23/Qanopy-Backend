@@ -5,11 +5,11 @@ import { fileURLToPath } from "node:url";
 import z from "zod";
 
 import {
-  knowledgeBaseChunkingContentBlockSchema,
-  knowledgeBaseChunkingContentTypeSchema,
-  knowledgeBaseChunkingJudgeResultSchema,
-} from "./schema.js";
-import type { KnowledgeBaseChunkingPreparedCase } from "./runner.js";
+  chunkingJudgeCaseResultSchema,
+  chunkingJudgeInputSchema,
+  preparedChunkingJudgeCaseSchema,
+} from "../shared/chunking-judge/schema.js";
+import type { PreparedChunkingJudgeCase } from "../shared/chunking-judge/schema.js";
 import type { KnowledgeBaseChunkingJudgeCaseResult } from "./judge.js";
 
 const knowledgeBaseChunkingDatasetSchema = z.enum([
@@ -17,33 +17,8 @@ const knowledgeBaseChunkingDatasetSchema = z.enum([
   "holdout",
   "regression",
 ]);
-
 const sha256Schema = z.string().regex(/^[a-f0-9]{64}$/);
-
-const knowledgeBaseChunkingJudgeInputSchema = z
-  .object({
-    sourceDocument: z
-      .object({
-        documentId: z.string().trim().min(1),
-        title: z.string().trim().min(1),
-        blocks: z.array(knowledgeBaseChunkingContentBlockSchema),
-      })
-      .strict(),
-    chunks: z.array(
-      z
-        .object({
-          chunkIndex: z.number().int().nonnegative(),
-          text: z.string().trim().min(1),
-          embeddingInput: z.string().trim().min(1),
-          prefix: z.string(),
-          headingPath: z.array(z.string().trim().min(1)),
-          contentType: knowledgeBaseChunkingContentTypeSchema,
-          sharedTextWithPrevious: z.string().nullable(),
-        })
-        .strict(),
-    ),
-  })
-  .strict();
+const knowledgeBaseChunkingJudgeInputSchema = chunkingJudgeInputSchema;
 
 const knowledgeBaseChunkingPreparationSchema = z
   .object({
@@ -75,108 +50,17 @@ const knowledgeBaseChunkingPreparationSchema = z
       })
       .strict(),
     cases: z
-      .array(
-        z
-          .object({
-            caseId: z.string().trim().min(1),
-            description: z.string().trim().min(1),
-            tags: z.array(z.string().trim().min(1)),
-            judgeInput: knowledgeBaseChunkingJudgeInputSchema,
-          })
-          .strict(),
-      )
+      .array(preparedChunkingJudgeCaseSchema)
       .refine(
         (cases) =>
           new Set(cases.map(({ caseId }) => caseId)).size === cases.length,
         "Prepared case IDs must be unique",
       ),
   })
-  .strict()
-  .superRefine(({ cases }, context) => {
-    cases.forEach(({ judgeInput }, caseIndex) => {
-      judgeInput.chunks.forEach((chunk, chunkIndex) => {
-        if (chunk.chunkIndex !== chunkIndex) {
-          context.addIssue({
-            code: z.ZodIssueCode.custom,
-            path: [
-              "cases",
-              caseIndex,
-              "judgeInput",
-              "chunks",
-              chunkIndex,
-              "chunkIndex",
-            ],
-            message: "Chunk indices must be contiguous and match their order",
-          });
-        }
-
-        if (chunk.embeddingInput !== `${chunk.prefix}${chunk.text}`) {
-          context.addIssue({
-            code: z.ZodIssueCode.custom,
-            path: [
-              "cases",
-              caseIndex,
-              "judgeInput",
-              "chunks",
-              chunkIndex,
-              "embeddingInput",
-            ],
-            message:
-              "Embedding input must equal the prefix followed by chunk text",
-          });
-        }
-      });
-    });
-  });
-
-const knowledgeBaseChunkingLlmMetadataSchema = z
-  .object({
-    feature: z.literal("knowledgeBaseChunkingEvalJudge"),
-    provider: z.enum(["openai", "anthropic", "openrouter", "voyage"]),
-    model: z.string().trim().min(1),
-    fallbackUsed: z.boolean(),
-    promptHash: sha256Schema,
-    latencyMs: z.number().nonnegative(),
-    usage: z
-      .object({
-        inputTokens: z.number().nonnegative().optional(),
-        outputTokens: z.number().nonnegative().optional(),
-        totalTokens: z.number().nonnegative().optional(),
-        cacheReadTokens: z.number().nonnegative().optional(),
-        cacheCreationTokens: z.number().nonnegative().optional(),
-      })
-      .strict(),
-    cost: z
-      .object({
-        providerReportedUsd: z.number().nonnegative().optional(),
-        estimatedUsd: z.number().nonnegative().optional(),
-      })
-      .strict(),
-    cacheHit: z.boolean().optional(),
-    routedModel: z.string().trim().min(1).optional(),
-  })
   .strict();
 
-const knowledgeBaseChunkingJudgeCaseResultSchema = z.discriminatedUnion(
-  "status",
-  [
-    z
-      .object({
-        caseId: z.string().trim().min(1),
-        status: z.literal("COMPLETED"),
-        result: knowledgeBaseChunkingJudgeResultSchema,
-        metadata: knowledgeBaseChunkingLlmMetadataSchema,
-      })
-      .strict(),
-    z
-      .object({
-        caseId: z.string().trim().min(1),
-        status: z.literal("FAILED"),
-        error: z.string().trim().min(1),
-      })
-      .strict(),
-  ],
-);
+const knowledgeBaseChunkingJudgeCaseResultSchema =
+  chunkingJudgeCaseResultSchema;
 
 const knowledgeBaseChunkingEvaluationReportSchema = z
   .object({
@@ -258,7 +142,7 @@ const createKnowledgeBaseChunkingPreparation = ({
   tokenizer: { provider: string; model: string };
   settings: { chunkTargetTokens: number; chunkOverlapTokens: number };
   chunkerVersion: string;
-  cases: KnowledgeBaseChunkingPreparedCase[];
+  cases: PreparedChunkingJudgeCase[];
   createdAt?: string;
 }): KnowledgeBaseChunkingPreparation =>
   knowledgeBaseChunkingPreparationSchema.parse({

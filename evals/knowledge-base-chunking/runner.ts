@@ -3,36 +3,19 @@ import {
   createKnowledgeBaseChunks,
   getKnowledgeBaseChunkerVersion,
 } from "../../src/features/knowledge-base/services/indexing/knowledge-base-chunking.service.js";
-import type { KnowledgeBaseTokenizer } from "../../src/features/knowledge-base/utils/knowledge-base-tokenizer.util.js";
+import type { EmbeddingTokenizer } from "../../src/infrastructure/llm-gateway/utils/embedding-tokenizer.util.js";
+import type {
+  ChunkingJudgeInput,
+  PreparedChunkingJudgeCase,
+} from "../shared/chunking-judge/schema.js";
 
 import type {
   KnowledgeBaseChunkingEvalCase,
   KnowledgeBaseChunkingEvalCaseSet,
 } from "./schema.js";
 
-type KnowledgeBaseChunkingJudgeInput = {
-  sourceDocument: {
-    documentId: string;
-    title: string;
-    blocks: KnowledgeBaseChunkingEvalCase["input"]["blocks"];
-  };
-  chunks: {
-    chunkIndex: number;
-    text: string;
-    embeddingInput: string;
-    prefix: string;
-    headingPath: string[];
-    contentType: KnowledgeBaseChunkingEvalCase["input"]["blocks"][number]["type"];
-    sharedTextWithPrevious: string | null;
-  }[];
-};
-
-type KnowledgeBaseChunkingPreparedCase = {
-  caseId: string;
-  description: string;
-  tags: string[];
-  judgeInput: KnowledgeBaseChunkingJudgeInput;
-};
+type KnowledgeBaseChunkingJudgeInput = ChunkingJudgeInput;
+type KnowledgeBaseChunkingPreparedCase = PreparedChunkingJudgeCase;
 
 const MIN_SHARED_CHUNK_TEXT_CHARACTERS = 24;
 
@@ -79,7 +62,7 @@ const getLongestSharedSuffixPrefix = (
 
 const prepareKnowledgeBaseChunkingCase = (
   evalCase: KnowledgeBaseChunkingEvalCase,
-  tokenizer: KnowledgeBaseTokenizer,
+  tokenizer: EmbeddingTokenizer,
   settings: KnowledgeBaseChunkingSettings,
 ): KnowledgeBaseChunkingJudgeInput => {
   const chunks = createKnowledgeBaseChunks({
@@ -132,7 +115,7 @@ const prepareKnowledgeBaseChunkingDataset = ({
   settings,
 }: {
   cases: KnowledgeBaseChunkingEvalCaseSet;
-  tokenizer: KnowledgeBaseTokenizer;
+  tokenizer: EmbeddingTokenizer;
   settings: KnowledgeBaseChunkingSettings;
 }) => ({
   chunkerVersion: getKnowledgeBaseChunkerVersion(settings),

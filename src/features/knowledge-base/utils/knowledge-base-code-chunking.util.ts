@@ -1,4 +1,4 @@
-import type { KnowledgeBaseTokenizer } from "./knowledge-base-tokenizer.util.js";
+import type { EmbeddingTokenizer } from "../../../infrastructure/llm-gateway/utils/embedding-tokenizer.util.js";
 
 import {
   packKnowledgeBaseTextUnits,
@@ -89,7 +89,7 @@ const fitsChunk = (
   text: string,
   prefix: string,
   targetTokens: number,
-  tokenizer: KnowledgeBaseTokenizer,
+  tokenizer: EmbeddingTokenizer,
 ) => tokenizer.encode(`${prefix}${text}`).length <= targetTokens;
 
 const makeCodeUnit = (
@@ -145,7 +145,7 @@ const splitOversizedContainer = ({
   statement: string;
   prefix: string;
   targetTokens: number;
-  tokenizer: KnowledgeBaseTokenizer;
+  tokenizer: EmbeddingTokenizer;
 }): KnowledgeBaseTextUnit[] | null => {
   const lines = statement.split("\n");
   const container = getContainerEntries(lines);
@@ -208,7 +208,7 @@ const splitOversizedStatementByLines = ({
   statement: string;
   prefix: string;
   targetTokens: number;
-  tokenizer: KnowledgeBaseTokenizer;
+  tokenizer: EmbeddingTokenizer;
 }): KnowledgeBaseTextUnit[] => {
   const lines = statement.split("\n").filter((line) => line.length > 0);
   const units: KnowledgeBaseTextUnit[] = [];
@@ -308,7 +308,7 @@ const splitKnowledgeBaseCode = ({
   prefix: string;
   targetTokens: number;
   overlapTokens: number;
-  tokenizer: KnowledgeBaseTokenizer;
+  tokenizer: EmbeddingTokenizer;
 }) => {
   const statements = splitTopLevelStatements(text);
   const units = statements.flatMap((statement) => {

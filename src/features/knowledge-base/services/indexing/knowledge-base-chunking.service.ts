@@ -11,12 +11,12 @@ import { splitKnowledgeBaseCode } from "../../utils/knowledge-base-code-chunking
 import { splitKnowledgeBaseList } from "../../utils/knowledge-base-list-chunking.util.js";
 import { splitKnowledgeBaseProse } from "../../utils/knowledge-base-prose-chunking.util.js";
 import { splitKnowledgeBaseTable } from "../../utils/knowledge-base-table-chunking.util.js";
-import type { KnowledgeBaseTokenizer } from "../../utils/knowledge-base-tokenizer.util.js";
+import type { EmbeddingTokenizer } from "../../../../infrastructure/llm-gateway/utils/embedding-tokenizer.util.js";
 
 type ChunkKnowledgeRevisionInput = {
   title: string;
   content: unknown;
-  tokenizer: KnowledgeBaseTokenizer;
+  tokenizer: EmbeddingTokenizer;
   settings?: KnowledgeBaseChunkingSettings;
 };
 
@@ -101,7 +101,7 @@ const buildEmbeddingPrefix = (title: string, headingPath: string[]) => {
 const fitEmbeddingPrefix = (
   prefix: string,
   targetTokens: number,
-  tokenizer: KnowledgeBaseTokenizer,
+  tokenizer: EmbeddingTokenizer,
 ) => {
   const tokens = tokenizer.encode(prefix);
 

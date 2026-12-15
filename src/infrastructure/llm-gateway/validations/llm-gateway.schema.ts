@@ -179,9 +179,9 @@ type LlmGatewayEnvRulesInput = Partial<
     | "LLM_EVALS_WEB_SEARCH_JUDGE_PROVIDER"
     | "LLM_EVALS_WEB_SEARCH_JUDGE_MODEL"
     | "LLM_EVALS_WEB_SEARCH_JUDGE_EFFORT"
-    | "LLM_EVALS_KNOWLEDGE_BASE_CHUNKING_JUDGE_PROVIDER"
-    | "LLM_EVALS_KNOWLEDGE_BASE_CHUNKING_JUDGE_MODEL"
-    | "LLM_EVALS_KNOWLEDGE_BASE_CHUNKING_JUDGE_EFFORT"
+    | "LLM_EVALS_CHUNKING_JUDGE_PROVIDER"
+    | "LLM_EVALS_CHUNKING_JUDGE_MODEL"
+    | "LLM_EVALS_CHUNKING_JUDGE_EFFORT"
     | "LLM_EMBEDDINGS_PROVIDER"
     | "LLM_QUESTION_GATE_FALLBACK_MODEL"
     | "LLM_SECURITY_VERIFIER_FALLBACK_MODEL"
@@ -211,7 +211,7 @@ const addRequiredProviderApiKeyIssues = (
     env.LLM_ANSWER_PLANNER_FALLBACK_PROVIDER,
     env.LLM_EVALS_SUGGESTION_JUDGE_PROVIDER,
     env.LLM_EVALS_WEB_SEARCH_JUDGE_PROVIDER,
-    env.LLM_EVALS_KNOWLEDGE_BASE_CHUNKING_JUDGE_PROVIDER,
+    env.LLM_EVALS_CHUNKING_JUDGE_PROVIDER,
     env.LLM_EMBEDDINGS_PROVIDER,
   ];
 
@@ -261,8 +261,8 @@ const validateLlmGatewayEnvRules = (
     ["LLM_EVALS_SUGGESTION_JUDGE_PROVIDER", "LLM_EVALS_SUGGESTION_JUDGE_MODEL"],
     ["LLM_EVALS_WEB_SEARCH_JUDGE_PROVIDER", "LLM_EVALS_WEB_SEARCH_JUDGE_MODEL"],
     [
-      "LLM_EVALS_KNOWLEDGE_BASE_CHUNKING_JUDGE_PROVIDER",
-      "LLM_EVALS_KNOWLEDGE_BASE_CHUNKING_JUDGE_MODEL",
+      "LLM_EVALS_CHUNKING_JUDGE_PROVIDER",
+      "LLM_EVALS_CHUNKING_JUDGE_MODEL",
     ],
   ] as const;
 
@@ -280,15 +280,15 @@ const validateLlmGatewayEnvRules = (
   }
 
   if (
-    env.LLM_EVALS_KNOWLEDGE_BASE_CHUNKING_JUDGE_EFFORT &&
-    (!env.LLM_EVALS_KNOWLEDGE_BASE_CHUNKING_JUDGE_PROVIDER ||
-      !env.LLM_EVALS_KNOWLEDGE_BASE_CHUNKING_JUDGE_MODEL)
+    env.LLM_EVALS_CHUNKING_JUDGE_EFFORT &&
+    (!env.LLM_EVALS_CHUNKING_JUDGE_PROVIDER ||
+      !env.LLM_EVALS_CHUNKING_JUDGE_MODEL)
   ) {
     ctx.addIssue({
       code: "custom",
       message:
-        "LLM_EVALS_KNOWLEDGE_BASE_CHUNKING_JUDGE_EFFORT requires the judge provider and model to be configured",
-      path: ["LLM_EVALS_KNOWLEDGE_BASE_CHUNKING_JUDGE_EFFORT"],
+        "LLM_EVALS_CHUNKING_JUDGE_EFFORT requires the judge provider and model to be configured",
+      path: ["LLM_EVALS_CHUNKING_JUDGE_EFFORT"],
     });
   }
 
@@ -498,21 +498,21 @@ const validateLlmGatewayEnvRules = (
   );
   validateFeatureProvider(
     ctx,
-    "knowledgeBaseChunkingEvalJudge",
-    env.LLM_EVALS_KNOWLEDGE_BASE_CHUNKING_JUDGE_PROVIDER as
+    "chunkingEvalJudge",
+    env.LLM_EVALS_CHUNKING_JUDGE_PROVIDER as
       | (typeof supportedProviders)[number]
       | undefined,
-    "LLM_EVALS_KNOWLEDGE_BASE_CHUNKING_JUDGE_PROVIDER",
+    "LLM_EVALS_CHUNKING_JUDGE_PROVIDER",
   );
   validateReasoningProvider(
     ctx,
-    env.LLM_EVALS_KNOWLEDGE_BASE_CHUNKING_JUDGE_PROVIDER as
+    env.LLM_EVALS_CHUNKING_JUDGE_PROVIDER as
       | (typeof supportedProviders)[number]
       | undefined,
-    env.LLM_EVALS_KNOWLEDGE_BASE_CHUNKING_JUDGE_EFFORT as
+    env.LLM_EVALS_CHUNKING_JUDGE_EFFORT as
       | LLMReasoningEffort
       | undefined,
-    "LLM_EVALS_KNOWLEDGE_BASE_CHUNKING_JUDGE_EFFORT",
+    "LLM_EVALS_CHUNKING_JUDGE_EFFORT",
   );
   validateFeatureProvider(
     ctx,
@@ -611,9 +611,9 @@ const llmGatewayEnvSchema = z
     LLM_EVALS_WEB_SEARCH_JUDGE_PROVIDER: optionalProviderSchema,
     LLM_EVALS_WEB_SEARCH_JUDGE_MODEL: z.string().trim().optional(),
     LLM_EVALS_WEB_SEARCH_JUDGE_EFFORT: optionalReasoningEffortSchema,
-    LLM_EVALS_KNOWLEDGE_BASE_CHUNKING_JUDGE_PROVIDER: optionalProviderSchema,
-    LLM_EVALS_KNOWLEDGE_BASE_CHUNKING_JUDGE_MODEL: z.string().trim().optional(),
-    LLM_EVALS_KNOWLEDGE_BASE_CHUNKING_JUDGE_EFFORT:
+    LLM_EVALS_CHUNKING_JUDGE_PROVIDER: optionalProviderSchema,
+    LLM_EVALS_CHUNKING_JUDGE_MODEL: z.string().trim().optional(),
+    LLM_EVALS_CHUNKING_JUDGE_EFFORT:
       optionalReasoningEffortSchema,
 
     LLM_EMBEDDINGS_PROVIDER: requiredString("LLM_EMBEDDINGS_PROVIDER")
@@ -757,17 +757,17 @@ const llmGatewayConfigSchema: z.ZodType<LLMGatewayConfig> =
             env.LLM_EVALS_WEB_SEARCH_JUDGE_EFFORT,
           ),
         },
-        knowledgeBaseChunkingEvalJudge: {
+        chunkingEvalJudge: {
           primary: withReasoningEffort(
             {
               provider:
-                env.LLM_EVALS_KNOWLEDGE_BASE_CHUNKING_JUDGE_PROVIDER ??
+                env.LLM_EVALS_CHUNKING_JUDGE_PROVIDER ??
                 env.LLM_SUGGESTION_GENERATION_PRIMARY_PROVIDER,
               model:
-                env.LLM_EVALS_KNOWLEDGE_BASE_CHUNKING_JUDGE_MODEL ??
+                env.LLM_EVALS_CHUNKING_JUDGE_MODEL ??
                 env.LLM_SUGGESTION_GENERATION_PRIMARY_MODEL,
             },
-            env.LLM_EVALS_KNOWLEDGE_BASE_CHUNKING_JUDGE_EFFORT,
+            env.LLM_EVALS_CHUNKING_JUDGE_EFFORT,
           ),
         },
         embeddings: {
@@ -812,16 +812,16 @@ const webSearchEvalJudgeEnvSchema = z.object({
   LLM_EVALS_WEB_SEARCH_JUDGE_EFFORT: optionalReasoningEffortSchema,
 });
 
-const knowledgeBaseChunkingEvalJudgeEnvSchema = z.object({
-  LLM_EVALS_KNOWLEDGE_BASE_CHUNKING_JUDGE_PROVIDER: requiredString(
-    "LLM_EVALS_KNOWLEDGE_BASE_CHUNKING_JUDGE_PROVIDER",
+const chunkingEvalJudgeEnvSchema = z.object({
+  LLM_EVALS_CHUNKING_JUDGE_PROVIDER: requiredString(
+    "LLM_EVALS_CHUNKING_JUDGE_PROVIDER",
   )
     .transform((value) => value.toLowerCase())
     .pipe(providerSchema),
-  LLM_EVALS_KNOWLEDGE_BASE_CHUNKING_JUDGE_MODEL: requiredString(
-    "LLM_EVALS_KNOWLEDGE_BASE_CHUNKING_JUDGE_MODEL",
+  LLM_EVALS_CHUNKING_JUDGE_MODEL: requiredString(
+    "LLM_EVALS_CHUNKING_JUDGE_MODEL",
   ),
-  LLM_EVALS_KNOWLEDGE_BASE_CHUNKING_JUDGE_EFFORT: optionalReasoningEffortSchema,
+  LLM_EVALS_CHUNKING_JUDGE_EFFORT: optionalReasoningEffortSchema,
 });
 
 export {
@@ -829,6 +829,6 @@ export {
   llmGatewayEnvSchema,
   suggestionEvalJudgeEnvSchema,
   webSearchEvalJudgeEnvSchema,
-  knowledgeBaseChunkingEvalJudgeEnvSchema,
+  chunkingEvalJudgeEnvSchema,
   validateLlmGatewayEnvRules,
 };

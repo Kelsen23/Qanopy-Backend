@@ -25,9 +25,9 @@ import {
   knowledgeBaseContextChunkRadius,
 } from "../../../src/features/knowledge-base/utils/knowledge-base-context-expansion.util.js";
 import {
-  loadKnowledgeBaseTokenizer,
-  type KnowledgeBaseTokenizer,
-} from "../../../src/features/knowledge-base/utils/knowledge-base-tokenizer.util.js";
+  loadEmbeddingTokenizer,
+  type EmbeddingTokenizer,
+} from "../../../src/infrastructure/llm-gateway/utils/embedding-tokenizer.util.js";
 
 import { MAX_KNOWLEDGE_BASE_SEARCH_RESULTS } from "../../../src/features/ai-answer/validations/knowledge-base-search.schema.js";
 
@@ -124,7 +124,7 @@ const parsePositiveInteger = (value: string, name: string) => {
 
 const createSourcePassages = (
   documents: SourceDocument[],
-  tokenizer: KnowledgeBaseTokenizer,
+  tokenizer: EmbeddingTokenizer,
   chunkTargetTokens: number,
   chunkOverlapTokens: number,
 ) => {
@@ -272,7 +272,7 @@ const measureBudgetedFactCoverage = (
   evalCase: SourceRetrievalCase,
   candidates: KnowledgeBaseRetrievalCandidate[],
   sourceBlockIdsByChunkId: Map<string, string[]>,
-  tokenizer: KnowledgeBaseTokenizer,
+  tokenizer: EmbeddingTokenizer,
   evidenceTokenBudget: number,
 ) => {
   const evidence: Array<{ chunkId: string; text: string; metadata: unknown }> =
@@ -536,7 +536,7 @@ const run = async () => {
       `${sourceDirectory}/${getSourceCasesFile(dataset)}`,
       parseWithSchema(sourceRetrievalCaseSchema),
     ),
-    loadKnowledgeBaseTokenizer(),
+    loadEmbeddingTokenizer(),
   ]);
   validateSourceReferences(documents, cases);
 
