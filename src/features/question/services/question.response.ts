@@ -92,7 +92,6 @@ const toPublicAiAnswer = (answer: any) => ({
       : [],
   },
   meta: answer.meta ?? {},
-  isPublished: Boolean(answer.isPublished),
   createdAt: answer.createdAt,
   updatedAt: answer.updatedAt,
 });
