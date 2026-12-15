@@ -62,7 +62,7 @@ Do not use retrieval merely because capabilities exist. Use it only when expecte
 
 ## INTERNAL_KNOWLEDGE
 
-This source searches Qanopy's internal knowledge. In its current implementation, it reuses version-current Similar Questions edges for the target QuestionVersion and searches eligible published AI Answers for those candidates. It does not repeat global semantic retrieval.
+This source searches Qanopy's internal knowledge. In its current implementation, it reuses version-current Similar Questions edges for the target QuestionVersion and searches available AI Answers for those candidates. It does not repeat global semantic retrieval.
 
 Internal knowledge may provide useful precedent, explanations, approaches, examples, and Qanopy-specific context. AI-generated answers are not automatically authoritative factual evidence. Prefer stronger primary evidence when correctness depends on authoritative or current information.
 

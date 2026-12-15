@@ -17,7 +17,7 @@ const toMetadataRecord = (metadata: unknown) =>
     ? (metadata as Record<string, unknown>)
     : undefined;
 
-const loadLatestPublishedAiAnswers = async (
+const loadLatestAiAnswers = async (
   candidates: InternalKnowledgeQuestionVersion[],
 ): Promise<InternalKnowledgeAnswerSnapshot[]> => {
   const validCandidates = candidates.filter(({ questionId }) =>
@@ -27,7 +27,6 @@ const loadLatestPublishedAiAnswers = async (
   if (validCandidates.length === 0) return [];
 
   const answers = await AiAnswer.find({
-    isPublished: true,
     $or: validCandidates.map(({ questionId, questionVersion }) => ({
       questionId: new mongoose.Types.ObjectId(questionId),
       questionVersion,
@@ -61,4 +60,4 @@ const loadLatestPublishedAiAnswers = async (
   });
 };
 
-export { loadLatestPublishedAiAnswers };
+export { loadLatestAiAnswers };

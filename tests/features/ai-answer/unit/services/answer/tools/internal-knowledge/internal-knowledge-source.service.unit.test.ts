@@ -44,7 +44,7 @@ describe("internal knowledge answer candidate source", () => {
       loadInternalKnowledgeAnswerCandidates(source, {
         loadReadySimilarQuestionEdges: async () => null,
         loadEligibleCurrentCandidateVersions,
-        loadLatestPublishedAiAnswers: async () => [],
+        loadLatestAiAnswers: async () => [],
       }),
     ).resolves.toEqual({
       status: "SIMILAR_QUESTIONS_UNAVAILABLE",
@@ -66,12 +66,12 @@ describe("internal knowledge answer candidate source", () => {
       { questionId: "candidate-b", questionVersion: 2 },
     ];
     const answers = [answer("candidate-a", 3), answer("candidate-b", 2)];
-    const loadLatestPublishedAiAnswers = vi.fn(async () => answers);
+    const loadLatestAiAnswers = vi.fn(async () => answers);
 
     const result = await loadInternalKnowledgeAnswerCandidates(source, {
       loadReadySimilarQuestionEdges: async () => edges,
       loadEligibleCurrentCandidateVersions: async () => currentVersions,
-      loadLatestPublishedAiAnswers,
+      loadLatestAiAnswers,
     });
 
     expect(result.status).toBe("READY");
@@ -95,7 +95,7 @@ describe("internal knowledge answer candidate source", () => {
         answer: answers[1],
       },
     ]);
-    expect(loadLatestPublishedAiAnswers).toHaveBeenCalledWith([
+    expect(loadLatestAiAnswers).toHaveBeenCalledWith([
       { questionId: "candidate-a", questionVersion: 3 },
       { questionId: "candidate-b", questionVersion: 2 },
     ]);
@@ -113,7 +113,7 @@ describe("internal knowledge answer candidate source", () => {
         requested = references;
         return references;
       },
-      loadLatestPublishedAiAnswers: async () => [],
+      loadLatestAiAnswers: async () => [],
     });
 
     expect(requested).toHaveLength(8);

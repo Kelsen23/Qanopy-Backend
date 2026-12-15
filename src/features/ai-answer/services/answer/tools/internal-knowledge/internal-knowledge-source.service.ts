@@ -13,7 +13,7 @@ import {
   loadEligibleCurrentCandidateVersions,
   loadReadySimilarQuestionEdges,
 } from "./mongo-candidate-source.service.js";
-import { loadLatestPublishedAiAnswers } from "./mongo-ai-answer-source.service.js";
+import { loadLatestAiAnswers } from "./mongo-ai-answer-source.service.js";
 
 const makeQuestionVersionIdentity = ({
   questionId,
@@ -35,7 +35,7 @@ type InternalKnowledgeSourceDependencies = {
     references: InternalKnowledgeQuestionVersion[],
     excludedQuestionId: string,
   ) => Promise<InternalKnowledgeQuestionVersion[]>;
-  loadLatestPublishedAiAnswers: (
+  loadLatestAiAnswers: (
     candidates: InternalKnowledgeQuestionVersion[],
   ) => Promise<InternalKnowledgeAnswerSnapshot[]>;
 };
@@ -43,7 +43,7 @@ type InternalKnowledgeSourceDependencies = {
 const defaultDependencies: InternalKnowledgeSourceDependencies = {
   loadReadySimilarQuestionEdges,
   loadEligibleCurrentCandidateVersions,
-  loadLatestPublishedAiAnswers,
+  loadLatestAiAnswers,
 };
 
 const loadInternalKnowledgeAnswerCandidates = async (
@@ -95,8 +95,7 @@ const loadInternalKnowledgeAnswerCandidates = async (
   const currentCandidates = currentEdges.map(
     ({ questionId, questionVersion }) => ({ questionId, questionVersion }),
   );
-  const answers =
-    await dependencies.loadLatestPublishedAiAnswers(currentCandidates);
+  const answers = await dependencies.loadLatestAiAnswers(currentCandidates);
   const answerByIdentity = new Map(
     answers.map((answer) => [makeQuestionVersionIdentity(answer), answer]),
   );

@@ -26,12 +26,10 @@ const createFeedbackOnAiAnswerService = async (
   },
 ) => {
   const foundAiAnswer = await AiAnswer.findById(aiAnswerId)
-    .select("_id questionId isPublished")
+    .select("_id questionId")
     .lean();
 
   if (!foundAiAnswer) throw new HttpError("AI answer not found", 404);
-  if (!foundAiAnswer.isPublished)
-    throw new HttpError("AI answer must be published before feedback", 400);
 
   const foundQuestionVersion = await QuestionVersion.findOne({
     questionId: foundAiAnswer.questionId,
