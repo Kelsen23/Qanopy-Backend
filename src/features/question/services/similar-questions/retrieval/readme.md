@@ -25,10 +25,18 @@ Offline implementations must not be imported into application request or worker 
 
 The runner is `evals/similar-questions-retrieval/run.ts` and defaults to `dense-v1`.
 
+Development and holdout datasets report ranking quality using Recall, nDCG, and MRR. Regression cases use explicit retrieval and pairwise ranking assertions instead; their aggregate ranking metrics are omitted. Reports separate execution status from assertion status, and the regression command exits non-zero when an assertion or execution fails.
+
 Run the production architecture with:
 
 ```bash
 npm run eval:similar-questions-retrieval -- --dataset=dev --retrieval=dense-v1
+```
+
+Run behavioral regression assertions with:
+
+```bash
+npm run eval:similar-questions-retrieval -- --dataset=regression --retrieval=dense-v1
 ```
 
 Run an offline architecture only when its optional worker and configuration are installed.
