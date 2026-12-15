@@ -260,10 +260,7 @@ const validateLlmGatewayEnvRules = (
     ],
     ["LLM_EVALS_SUGGESTION_JUDGE_PROVIDER", "LLM_EVALS_SUGGESTION_JUDGE_MODEL"],
     ["LLM_EVALS_WEB_SEARCH_JUDGE_PROVIDER", "LLM_EVALS_WEB_SEARCH_JUDGE_MODEL"],
-    [
-      "LLM_EVALS_CHUNKING_JUDGE_PROVIDER",
-      "LLM_EVALS_CHUNKING_JUDGE_MODEL",
-    ],
+    ["LLM_EVALS_CHUNKING_JUDGE_PROVIDER", "LLM_EVALS_CHUNKING_JUDGE_MODEL"],
   ] as const;
 
   for (const [providerKey, modelKey] of fallbackPairs) {
@@ -509,9 +506,7 @@ const validateLlmGatewayEnvRules = (
     env.LLM_EVALS_CHUNKING_JUDGE_PROVIDER as
       | (typeof supportedProviders)[number]
       | undefined,
-    env.LLM_EVALS_CHUNKING_JUDGE_EFFORT as
-      | LLMReasoningEffort
-      | undefined,
+    env.LLM_EVALS_CHUNKING_JUDGE_EFFORT as LLMReasoningEffort | undefined,
     "LLM_EVALS_CHUNKING_JUDGE_EFFORT",
   );
   validateFeatureProvider(
@@ -613,8 +608,7 @@ const llmGatewayEnvSchema = z
     LLM_EVALS_WEB_SEARCH_JUDGE_EFFORT: optionalReasoningEffortSchema,
     LLM_EVALS_CHUNKING_JUDGE_PROVIDER: optionalProviderSchema,
     LLM_EVALS_CHUNKING_JUDGE_MODEL: z.string().trim().optional(),
-    LLM_EVALS_CHUNKING_JUDGE_EFFORT:
-      optionalReasoningEffortSchema,
+    LLM_EVALS_CHUNKING_JUDGE_EFFORT: optionalReasoningEffortSchema,
 
     LLM_EMBEDDINGS_PROVIDER: requiredString("LLM_EMBEDDINGS_PROVIDER")
       .transform((value) => value.toLowerCase())

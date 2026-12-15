@@ -115,12 +115,11 @@ const loadEligibleCurrentCandidateVersions = async (
     }),
     { $project: { _id: 1, currentVersion: 1 } },
   ]);
-  const currentVersions: InternalKnowledgeQuestionVersion[] = currentQuestions.map(
-    (question) => ({
+  const currentVersions: InternalKnowledgeQuestionVersion[] =
+    currentQuestions.map((question) => ({
       questionId: String(question._id),
       questionVersion: question.currentVersion,
-    }),
-  );
+    }));
 
   if (currentVersions.length === 0) return [];
 
@@ -145,7 +144,4 @@ const loadEligibleCurrentCandidateVersions = async (
   );
 };
 
-export {
-  loadEligibleCurrentCandidateVersions,
-  loadReadySimilarQuestionEdges,
-};
+export { loadEligibleCurrentCandidateVersions, loadReadySimilarQuestionEdges };
