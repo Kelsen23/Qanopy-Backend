@@ -14,7 +14,7 @@ import {
 
 type RetrievalCandidateDiagnostic = RetrievalCandidate & {
   rank: number;
-  relevanceGrade: number;
+  relevanceGrade: number | null;
 };
 
 type RetrievalCaseMetrics = {
@@ -47,10 +47,13 @@ const makeVersionIdentity = (questionId: string, version: number) =>
 const getRelevanceGrade = (
   relevanceByIdentity: Map<string, RetrievalRelevanceJudgment>,
   candidate: RetrievalCandidate,
-) =>
-  relevanceByIdentity.get(
+) => {
+  const judgment = relevanceByIdentity.get(
     makeVersionIdentity(candidate.questionId, candidate.version),
-  )?.grade ?? 0;
+  );
+
+  return judgment?.grade ?? null;
+};
 
 const assertValidRanking = (
   evalCase: RetrievalEvalCase,
@@ -91,7 +94,7 @@ const scoreRetrievalCase = (
   assertValidRanking(evalCase, actual);
 
   const relevanceByIdentity = new Map(
-    evalCase.relevant.map((judgment) => [
+    evalCase.judgments.map((judgment) => [
       makeVersionIdentity(judgment.questionId, judgment.version),
       judgment,
     ]),
@@ -102,9 +105,9 @@ const scoreRetrievalCase = (
     relevanceGrade: getRelevanceGrade(relevanceByIdentity, candidate),
   }));
   const rankedGrades = actualWithDiagnostics.map(
-    ({ relevanceGrade }) => relevanceGrade,
+    ({ relevanceGrade }) => relevanceGrade ?? 0,
   );
-  const knownRelevanceGrades = evalCase.relevant.map(({ grade }) => grade);
+  const knownRelevanceGrades = evalCase.judgments.map(({ grade }) => grade);
   const totalRelevant = knownRelevanceGrades.filter(
     (grade) => grade >= MIN_RELEVANT_GRADE,
   ).length;
@@ -133,14 +136,15 @@ const scoreRetrievalCase = (
     description: evalCase.description,
     tags: evalCase.tags,
     source: evalCase.source,
-    relevance: evalCase.relevant,
+    relevance: evalCase.judgments,
     actual: actualWithDiagnostics,
-    missingJudgedTargets: evalCase.relevant.filter(
-      ({ questionId, version }) =>
+    missingJudgedTargets: evalCase.judgments.filter(
+      ({ questionId, version, grade }) =>
+        grade >= MIN_RELEVANT_GRADE &&
         !retrievedIdentities.has(makeVersionIdentity(questionId, version)),
     ),
     unjudgedRetrieved: actualWithDiagnostics.filter(
-      ({ relevanceGrade }) => relevanceGrade === 0,
+      ({ relevanceGrade }) => relevanceGrade === null,
     ),
     metrics: {
       recallAt5: metricsByK.get(5)?.recall ?? 0,

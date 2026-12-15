@@ -17,7 +17,23 @@ type RetrievalEvalCaseResult = {
   caseId: string;
   description: string;
   tags: string[];
-  status: "PASS" | "EXECUTION_FAILURE";
+  executionStatus: "SUCCEEDED" | "FAILED";
+  assertionStatus: "PASS" | "FAIL" | "NOT_APPLICABLE";
+  assertionResults?: {
+    mustRetrieveWithin: Array<{
+      candidate: RetrievalEvalCase["source"];
+      withinRank: number;
+      actualRank: number | null;
+      passed: boolean;
+    }>;
+    mustRankBefore: Array<{
+      preferred: RetrievalEvalCase["source"];
+      lessPreferred: RetrievalEvalCase["source"];
+      preferredRank: number | null;
+      lessPreferredRank: number | null;
+      passed: boolean;
+    }>;
+  };
   source: RetrievalEvalCase["source"];
   actual: RetrievalCandidate[];
   score?: RetrievalCaseScore;
@@ -31,6 +47,7 @@ type RetrievalEvalSummary = {
   executionFailures: number;
   averageLatencyMs: number | null;
   medianLatencyMs: number | null;
+  rankingMetricsApplicable: boolean;
   meanRecallAt5: number | null;
   meanRecallAt10: number | null;
   meanRecallAt15: number | null;
@@ -38,10 +55,23 @@ type RetrievalEvalSummary = {
   meanNDCGAt5: number | null;
   meanNDCGAt10: number | null;
   meanNDCGAt15: number | null;
-  totalRelevantRetrievedAt5: number;
-  totalRelevantTargets: number;
+  noEvidenceCases: number;
+  meanNoEvidenceResultsAt5: number | null;
+  meanNoEvidenceResultsAt15: number | null;
+  totalRelevantRetrievedAt5: number | null;
+  totalRelevantTargets: number | null;
   unjudgedRetrieved: number;
   missingJudgedTargets: number;
+  assertionCases: number;
+  assertionCasesPassed: number;
+  assertionCasePassRate: number | null;
+  retrievalAssertionsPassed: number;
+  retrievalAssertionsTotal: number;
+  pairwiseAssertionsPassed: number;
+  pairwiseAssertionsTotal: number;
+  assertionChecksPassed: number;
+  assertionChecksTotal: number;
+  assertionPassRate: number | null;
 };
 
 type RetrievalEvalRunnerDependencies = {
@@ -93,7 +123,21 @@ const validateCorpusReferences = (
   );
 
   for (const testCase of testCases) {
-    const references = [testCase.source, ...testCase.relevant];
+    const assertionReferences = testCase.assertions
+      ? [
+          ...testCase.assertions.mustRetrieveWithin.map(
+            ({ candidate }) => candidate,
+          ),
+          ...testCase.assertions.mustRankBefore.flatMap(
+            ({ preferred, lessPreferred }) => [preferred, lessPreferred],
+          ),
+        ]
+      : [];
+    const references = [
+      testCase.source,
+      ...testCase.judgments,
+      ...assertionReferences,
+    ];
 
     for (const reference of references) {
       const identity = makeVersionIdentity(
@@ -109,6 +153,61 @@ const validateCorpusReferences = (
     }
   }
 };
+
+const evaluateAssertions = (
+  testCase: RetrievalEvalCase,
+  actual: RetrievalCandidate[],
+) => {
+  if (!testCase.assertions) return undefined;
+
+  const rankByIdentity = new Map(
+    actual.map((candidate, index) => [
+      makeVersionIdentity(candidate.questionId, candidate.version),
+      index + 1,
+    ]),
+  );
+  const getRank = ({ questionId, version }: RetrievalEvalCase["source"]) =>
+    rankByIdentity.get(makeVersionIdentity(questionId, version)) ?? null;
+
+  const mustRetrieveWithin = testCase.assertions.mustRetrieveWithin.map(
+    ({ candidate, withinRank }) => {
+      const actualRank = getRank(candidate);
+
+      return {
+        candidate,
+        withinRank,
+        actualRank,
+        passed: actualRank !== null && actualRank <= withinRank,
+      };
+    },
+  );
+  const mustRankBefore = testCase.assertions.mustRankBefore.map(
+    ({ preferred, lessPreferred }) => {
+      const preferredRank = getRank(preferred);
+      const lessPreferredRank = getRank(lessPreferred);
+
+      return {
+        preferred,
+        lessPreferred,
+        preferredRank,
+        lessPreferredRank,
+        passed:
+          preferredRank !== null &&
+          (lessPreferredRank === null || preferredRank < lessPreferredRank),
+      };
+    },
+  );
+
+  return { mustRetrieveWithin, mustRankBefore };
+};
+
+const hasPassedAssertions = (
+  assertionResults: NonNullable<ReturnType<typeof evaluateAssertions>>,
+) =>
+  [
+    ...assertionResults.mustRetrieveWithin,
+    ...assertionResults.mustRankBefore,
+  ].every(({ passed }) => passed);
 
 const runCase = async (
   testCase: RetrievalEvalCase,
@@ -136,13 +235,20 @@ const runCase = async (
       limit: 50,
     });
     const score = scoreRetrievalCase(testCase, actual);
+    const assertionResults = evaluateAssertions(testCase, actual);
 
     return {
       retrievalName,
       caseId: testCase.id,
       description: testCase.description,
       tags: testCase.tags,
-      status: "PASS",
+      executionStatus: "SUCCEEDED",
+      assertionStatus: assertionResults
+        ? hasPassedAssertions(assertionResults)
+          ? "PASS"
+          : "FAIL"
+        : "NOT_APPLICABLE",
+      ...(assertionResults ? { assertionResults } : {}),
       source: testCase.source,
       actual,
       score,
@@ -154,7 +260,8 @@ const runCase = async (
       caseId: testCase.id,
       description: testCase.description,
       tags: testCase.tags,
-      status: "EXECUTION_FAILURE",
+      executionStatus: "FAILED",
+      assertionStatus: "NOT_APPLICABLE",
       source: testCase.source,
       actual,
       error: error instanceof Error ? error.message : String(error),
@@ -179,9 +286,29 @@ const calculateMedian = (values: number[]) => {
 
 const calculateSummary = (
   cases: RetrievalEvalCaseResult[],
+  dataset: DatasetName,
 ): RetrievalEvalSummary => {
-  const successfulCases = cases.filter(({ status }) => status === "PASS");
+  const successfulCases = cases.filter(
+    ({ executionStatus }) => executionStatus === "SUCCEEDED",
+  );
   const scores = successfulCases.flatMap(({ score }) => (score ? [score] : []));
+  const judgedScores = scores.filter(
+    ({ metrics }) => metrics.relevantTotal > 0,
+  );
+  const noEvidenceScores = scores.filter(
+    ({ metrics }) => metrics.relevantTotal === 0,
+  );
+  const assertionCases = successfulCases.filter(
+    ({ assertionStatus }) => assertionStatus !== "NOT_APPLICABLE",
+  );
+  const retrievalAssertions = assertionCases.flatMap(
+    ({ assertionResults }) => assertionResults?.mustRetrieveWithin ?? [],
+  );
+  const pairwiseAssertions = assertionCases.flatMap(
+    ({ assertionResults }) => assertionResults?.mustRankBefore ?? [],
+  );
+  const assertionChecks = [...retrievalAssertions, ...pairwiseAssertions];
+  const rankingMetricsApplicable = dataset !== "regression";
   const latencies = cases.map(({ latencyMs }) => latencyMs);
 
   return {
@@ -190,29 +317,44 @@ const calculateSummary = (
     executionFailures: cases.length - successfulCases.length,
     averageLatencyMs: calculateMean(latencies),
     medianLatencyMs: calculateMedian(latencies),
-    meanRecallAt5: calculateMean(
-      scores.map(({ metrics }) => metrics.recallAt5),
+    rankingMetricsApplicable,
+    meanRecallAt5: rankingMetricsApplicable
+      ? calculateMean(judgedScores.map(({ metrics }) => metrics.recallAt5))
+      : null,
+    meanRecallAt10: rankingMetricsApplicable
+      ? calculateMean(judgedScores.map(({ metrics }) => metrics.recallAt10))
+      : null,
+    meanRecallAt15: rankingMetricsApplicable
+      ? calculateMean(judgedScores.map(({ metrics }) => metrics.recallAt15))
+      : null,
+    meanReciprocalRank: rankingMetricsApplicable
+      ? calculateMean(judgedScores.map(({ metrics }) => metrics.reciprocalRank))
+      : null,
+    meanNDCGAt5: rankingMetricsApplicable
+      ? calculateMean(judgedScores.map(({ metrics }) => metrics.nDCGAt5))
+      : null,
+    meanNDCGAt10: rankingMetricsApplicable
+      ? calculateMean(judgedScores.map(({ metrics }) => metrics.nDCGAt10))
+      : null,
+    meanNDCGAt15: rankingMetricsApplicable
+      ? calculateMean(judgedScores.map(({ metrics }) => metrics.nDCGAt15))
+      : null,
+    noEvidenceCases: noEvidenceScores.length,
+    meanNoEvidenceResultsAt5: calculateMean(
+      noEvidenceScores.map(({ actual }) => actual.slice(0, 5).length),
     ),
-    meanRecallAt10: calculateMean(
-      scores.map(({ metrics }) => metrics.recallAt10),
+    meanNoEvidenceResultsAt15: calculateMean(
+      noEvidenceScores.map(({ actual }) => actual.slice(0, 15).length),
     ),
-    meanRecallAt15: calculateMean(
-      scores.map(({ metrics }) => metrics.recallAt15),
-    ),
-    meanReciprocalRank: calculateMean(
-      scores.map(({ metrics }) => metrics.reciprocalRank),
-    ),
-    meanNDCGAt5: calculateMean(scores.map(({ metrics }) => metrics.nDCGAt5)),
-    meanNDCGAt10: calculateMean(scores.map(({ metrics }) => metrics.nDCGAt10)),
-    meanNDCGAt15: calculateMean(scores.map(({ metrics }) => metrics.nDCGAt15)),
-    totalRelevantRetrievedAt5: scores.reduce(
-      (total, { metrics }) => total + metrics.relevantRetrievedAt5,
-      0,
-    ),
-    totalRelevantTargets: scores.reduce(
-      (total, { metrics }) => total + metrics.relevantTotal,
-      0,
-    ),
+    totalRelevantRetrievedAt5: rankingMetricsApplicable
+      ? scores.reduce(
+          (total, { metrics }) => total + metrics.relevantRetrievedAt5,
+          0,
+        )
+      : null,
+    totalRelevantTargets: rankingMetricsApplicable
+      ? scores.reduce((total, { metrics }) => total + metrics.relevantTotal, 0)
+      : null,
     unjudgedRetrieved: scores.reduce(
       (total, { unjudgedRetrieved }) => total + unjudgedRetrieved.length,
       0,
@@ -220,6 +362,28 @@ const calculateSummary = (
     missingJudgedTargets: scores.reduce(
       (total, { missingJudgedTargets }) => total + missingJudgedTargets.length,
       0,
+    ),
+    assertionCases: assertionCases.length,
+    assertionCasesPassed: assertionCases.filter(
+      ({ assertionStatus }) => assertionStatus === "PASS",
+    ).length,
+    assertionCasePassRate: calculateMean(
+      assertionCases.map(({ assertionStatus }) =>
+        assertionStatus === "PASS" ? 1 : 0,
+      ),
+    ),
+    retrievalAssertionsPassed: retrievalAssertions.filter(
+      ({ passed }) => passed,
+    ).length,
+    retrievalAssertionsTotal: retrievalAssertions.length,
+    pairwiseAssertionsPassed: pairwiseAssertions.filter(({ passed }) => passed)
+      .length,
+    pairwiseAssertionsTotal: pairwiseAssertions.length,
+    assertionChecksPassed: assertionChecks.filter(({ passed }) => passed)
+      .length,
+    assertionChecksTotal: assertionChecks.length,
+    assertionPassRate: calculateMean(
+      assertionChecks.map(({ passed }) => (passed ? 1 : 0)),
     ),
   };
 };
@@ -233,13 +397,30 @@ const printSummary = (
   log(`Retrieval eval: ${dataset}`);
   log(`Cases: ${summary.totalCases}`);
   log(`Execution failures: ${summary.executionFailures}`);
-  log(`Mean Recall@5: ${summary.meanRecallAt5 ?? "n/a"}`);
-  log(`Mean Recall@10: ${summary.meanRecallAt10 ?? "n/a"}`);
-  log(`Mean Recall@15: ${summary.meanRecallAt15 ?? "n/a"}`);
-  log(`Mean Reciprocal Rank: ${summary.meanReciprocalRank ?? "n/a"}`);
-  log(`Mean nDCG@5: ${summary.meanNDCGAt5 ?? "n/a"}`);
-  log(`Mean nDCG@10: ${summary.meanNDCGAt10 ?? "n/a"}`);
-  log(`Mean nDCG@15: ${summary.meanNDCGAt15 ?? "n/a"}`);
+  if (summary.rankingMetricsApplicable) {
+    log(`Mean Recall@5: ${summary.meanRecallAt5 ?? "n/a"}`);
+    log(`Mean Recall@10: ${summary.meanRecallAt10 ?? "n/a"}`);
+    log(`Mean Recall@15: ${summary.meanRecallAt15 ?? "n/a"}`);
+    log(`Mean Reciprocal Rank: ${summary.meanReciprocalRank ?? "n/a"}`);
+    log(`Mean nDCG@5: ${summary.meanNDCGAt5 ?? "n/a"}`);
+    log(`Mean nDCG@10: ${summary.meanNDCGAt10 ?? "n/a"}`);
+    log(`Mean nDCG@15: ${summary.meanNDCGAt15 ?? "n/a"}`);
+    log(`No-evidence cases: ${summary.noEvidenceCases}`);
+    log(
+      `Mean results on no-evidence cases @15: ${summary.meanNoEvidenceResultsAt15 ?? "n/a"}`,
+    );
+  } else {
+    log(
+      `Assertion cases passed: ${summary.assertionCasesPassed}/${summary.assertionCases}`,
+    );
+    log(
+      `Pairwise accuracy: ${summary.pairwiseAssertionsPassed}/${summary.pairwiseAssertionsTotal}`,
+    );
+    log(
+      `Retrieval assertions passed: ${summary.retrievalAssertionsPassed}/${summary.retrievalAssertionsTotal}`,
+    );
+    log(`Assertion pass rate: ${summary.assertionPassRate ?? "n/a"}`);
+  }
   log(`Unjudged retrieved: ${summary.unjudgedRetrieved}`);
   log(`Missing judged targets: ${summary.missingJudgedTargets}`);
   log(`Report: ${reportPath}`);
@@ -256,6 +437,14 @@ const runRetrievalEval = async ({
     dependencies.loadCases(datasetConfig.casesPath),
     dependencies.loadCorpus(datasetConfig.corpusPath),
   ]);
+  if (
+    dataset === "regression" &&
+    testCases.some(({ assertions }) => !assertions)
+  ) {
+    throw new Error(
+      "Every regression eval case must define behavioral assertions",
+    );
+  }
   validateCorpusReferences(testCases, corpus);
   const caseResults: RetrievalEvalCaseResult[] = [];
 
@@ -263,13 +452,13 @@ const runRetrievalEval = async ({
     const result = await runCase(testCase, corpus, dependencies, retrievalName);
     caseResults.push(result);
     dependencies.log(
-      `${result.status === "PASS" ? "✓" : "✗"} [${retrievalName}] ${result.caseId} ${result.status}`,
+      `${result.executionStatus === "SUCCEEDED" && result.assertionStatus !== "FAIL" ? "✓" : "✗"} [${retrievalName}] ${result.caseId} execution=${result.executionStatus} assertions=${result.assertionStatus}`,
     );
-    if (result.status === "EXECUTION_FAILURE")
+    if (result.executionStatus === "FAILED")
       dependencies.log(`  ${result.error}`);
   }
 
-  const summary = calculateSummary(caseResults);
+  const summary = calculateSummary(caseResults, dataset);
   const timestamp = dependencies.getTimestamp();
   const retrievalReportDirectory = `${datasetConfig.reportDirectory}/${retrievalName}`;
   const reportPath = `${retrievalReportDirectory}/run-${timestamp.replace(/[.:]/g, "-")}.json`;
@@ -278,6 +467,14 @@ const runRetrievalEval = async ({
       timestamp,
       dataset,
       retrievalName,
+      evaluationPurpose:
+        dataset === "regression"
+          ? "behavioral_assertions"
+          : dataset === "dev"
+            ? "development_ranking_quality"
+            : "held_out_generalization",
+      rankingMetricsApplicable: dataset !== "regression",
+      missingLessPreferredCandidatePolicy: "ranked_after_returned_candidates",
       latencyScope: "all_attempted_calls",
       gitCommit: dependencies.getGitCommit(),
       ...reportMetadata,

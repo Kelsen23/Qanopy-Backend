@@ -12,13 +12,20 @@ const run = async () => {
   const retrievalName = parseRetrievalName(args);
 
   try {
-    await runRetrievalEval({
+    const result = await runRetrievalEval({
       retrievalName,
       dataset,
       datasetConfig: datasetConfigs[dataset],
       reportMetadata: getReportMetadata(retrievalName),
       dependencies: createRetrievalDependencies(retrievalName),
     });
+
+    const hasExecutionFailures = result.summary.executionFailures > 0;
+    const hasRegressionFailures =
+      dataset === "regression" &&
+      result.summary.assertionCasesPassed < result.summary.assertionCases;
+
+    if (hasExecutionFailures || hasRegressionFailures) process.exitCode = 1;
   } finally {
     await closeRetrievalWorkers();
   }
