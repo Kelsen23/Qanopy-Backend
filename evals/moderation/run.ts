@@ -7,6 +7,7 @@ import { aiModerateContentWithMetadata } from "../../src/features/moderation/ser
 
 import { llmGatewayConfig } from "../../src/infrastructure/llm-gateway/llm-gateway.config.js";
 
+import { parseDatasetArgument } from "../shared/cli/parse-dataset.js";
 import { loadModerationEvalCases } from "./load.js";
 import {
   runModerationEval,
@@ -36,44 +37,16 @@ const datasetConfigs: Record<DatasetName, DatasetConfig> = {
   },
 };
 
-const parseDatasetName = (args: string[]): DatasetName => {
-  const datasetArgumentIndex = args.findIndex((arg) => arg === "--dataset");
-  let datasetArgument: string | undefined;
-
-  if (datasetArgumentIndex >= 0) {
-    const value = args[datasetArgumentIndex + 1];
-
-    if (!value || value.startsWith("--")) {
-      throw new Error(
-        "Missing value for --dataset. Expected dev, holdout, or regression.",
-      );
-    }
-
-    datasetArgument = value;
-  } else {
-    const inlineArgument = args.find((arg) => arg.startsWith("--dataset="));
-
-    if (inlineArgument !== undefined) {
-      datasetArgument = inlineArgument.slice(10);
-    }
-  }
-
-  if (datasetArgument === "") {
-    throw new Error(
+const parseDatasetName = (args: string[]): DatasetName =>
+  parseDatasetArgument({
+    args,
+    supportedDatasets: ["dev", "holdout", "regression"],
+    defaultDataset: "dev",
+    missingValueMessage:
       "Missing value for --dataset. Expected dev, holdout, or regression.",
-    );
-  }
-
-  const dataset = datasetArgument ?? "dev";
-
-  if (dataset === "dev" || dataset === "holdout" || dataset === "regression") {
-    return dataset;
-  }
-
-  throw new Error(
-    `Unsupported moderation eval dataset: ${dataset}. Expected dev, holdout, or regression.`,
-  );
-};
+    unsupportedValueMessage: (value) =>
+      `Unsupported moderation eval dataset: ${value}. Expected dev, holdout, or regression.`,
+  });
 
 const getGitCommit = () => {
   try {

@@ -1,3 +1,5 @@
+import { parseDatasetArgument } from "../shared/cli/parse-dataset.js";
+
 type RetrievalName =
   | "dense-v1"
   | "hybrid-v1"
@@ -33,27 +35,16 @@ const denseSpladeBm25RetrievalNames: RetrievalName[] = [
   "dense-splade-bm25-strong-dense-rrf-v1",
 ];
 
-const parseDatasetName = (args: string[]) => {
-  const argumentIndex = args.findIndex((arg) => arg === "--dataset");
-  const separateValue =
-    argumentIndex >= 0 ? args[argumentIndex + 1] : undefined;
-  const inlineValue = args
-    .find((arg) => arg.startsWith("--dataset="))
-    ?.slice("--dataset=".length);
-  const value = separateValue ?? inlineValue ?? "dev";
-
-  if (!value || value.startsWith("--"))
-    throw new Error(
+const parseDatasetName = (args: string[]) =>
+  parseDatasetArgument({
+    args,
+    supportedDatasets: ["dev", "holdout", "regression"],
+    defaultDataset: "dev",
+    missingValueMessage:
       "Missing value for --dataset. Expected dev, holdout, or regression.",
-    );
-
-  if (value === "dev" || value === "holdout" || value === "regression")
-    return value;
-
-  throw new Error(
-    `Unsupported similarQuestions retrieval eval dataset: ${value}. Expected dev, holdout, or regression.`,
-  );
-};
+    unsupportedValueMessage: (value) =>
+      `Unsupported similarQuestions retrieval eval dataset: ${value}. Expected dev, holdout, or regression.`,
+  });
 
 const parseRetrievalName = (args: string[]): RetrievalName => {
   const argument = args.find(
