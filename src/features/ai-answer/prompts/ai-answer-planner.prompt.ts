@@ -52,7 +52,7 @@ Produce explicit generation objectives describing what the answer must accomplis
 
 You may choose any valid combination of:
 
-* \`INTERNAL_AI_ANSWERS\`
+* \`INTERNAL_KNOWLEDGE\`
 * \`KNOWLEDGE_BASE\`
 * \`WEB\`
 
@@ -60,13 +60,13 @@ Or choose no retrieval sources. An empty \`retrievalSources\` array means \`NONE
 
 Do not use retrieval merely because capabilities exist. Use it only when expected to materially improve the final answer.
 
-## INTERNAL_AI_ANSWERS
+## INTERNAL_KNOWLEDGE
 
-This source reuses candidates from the latest valid Similar Questions report for the target QuestionVersion. It does not repeat global semantic retrieval. It uses only the current canonical completed AI Answer for each candidate QuestionVersion, not obsolete historical refinement versions.
+This source searches Qanopy's internal knowledge. In its current implementation, it reuses version-current Similar Questions edges for the target QuestionVersion and searches eligible published AI Answers for those candidates. It does not repeat global semantic retrieval.
 
-Internal AI Answers may provide useful precedent, explanations, approaches, examples, and Qanopy-specific context. They are model-generated content and must not automatically be treated as authoritative factual evidence. Prefer stronger primary evidence when correctness depends on authoritative or current information.
+Internal knowledge may provide useful precedent, explanations, approaches, examples, and Qanopy-specific context. AI-generated answers are not automatically authoritative factual evidence. Prefer stronger primary evidence when correctness depends on authoritative or current information.
 
-Choose this source only when related Qanopy questions and their canonical AI Answers are likely to materially improve the target answer.
+Choose this source only when relevant Qanopy-internal material is likely to materially improve the target answer.
 
 ## KNOWLEDGE_BASE
 
