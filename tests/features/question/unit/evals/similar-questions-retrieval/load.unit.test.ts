@@ -41,7 +41,7 @@ const validCase = (id: string, sourceQuestionId = id) =>
     id,
     description: `Case ${id}`,
     source: { questionId: sourceQuestionId, version: 1 },
-    relevant: [{ questionId: "target", version: 1, grade: 3 }],
+    judgments: [{ questionId: "target", version: 1, grade: 3 }],
     tags: ["fixture"],
   });
 
@@ -120,7 +120,7 @@ describe("loadRetrievalEvalDataset", () => {
 
   it("reports eval case schema failures with filename and line number", async () => {
     const filename = await createJsonlFile(
-      '\n\n{"id":"case-1","description":"Missing source","relevant":[],"tags":[]}\n',
+      '\n\n{"id":"case-1","description":"Missing source","judgments":[],"tags":[]}\n',
     );
 
     await expect(loadRetrievalEvalDataset(filename)).rejects.toThrow(

@@ -8,7 +8,7 @@ const evalCase = {
   id: "case-1",
   description: "Test retrieval case",
   source: { questionId: "source", version: 1 },
-  relevant: [
+  judgments: [
     { questionId: "grade-3", version: 1, grade: 3 as const },
     { questionId: "grade-2", version: 1, grade: 2 as const },
     { questionId: "grade-1", version: 1, grade: 1 as const },
@@ -39,7 +39,7 @@ describe("scoreRetrievalCase", () => {
 
     expect(result.actual).toEqual([
       { ...candidate("grade-3", 0.91), rank: 1, relevanceGrade: 3 },
-      { ...candidate("unjudged", 0.88), rank: 2, relevanceGrade: 0 },
+      { ...candidate("unjudged", 0.88), rank: 2, relevanceGrade: null },
       { ...candidate("grade-2", 0.72), rank: 3, relevanceGrade: 2 },
     ]);
     expect(result.unjudgedRetrieved).toHaveLength(1);
@@ -69,14 +69,13 @@ describe("scoreRetrievalCase", () => {
 
     expect(result.missingJudgedTargets).toEqual([
       { questionId: "grade-2", version: 1, grade: 2 },
-      { questionId: "grade-1", version: 1, grade: 1 },
     ]);
   });
 
   it("distinguishes question versions when assigning judgments", () => {
     const versionedCase = {
       ...evalCase,
-      relevant: [{ questionId: "target", version: 2, grade: 3 as const }],
+      judgments: [{ questionId: "target", version: 2, grade: 3 as const }],
     };
     const result = scoreRetrievalCase(versionedCase, [
       candidate("target", 0.9, 1),
@@ -84,7 +83,8 @@ describe("scoreRetrievalCase", () => {
     ]);
 
     expect(result.actual.map(({ relevanceGrade }) => relevanceGrade)).toEqual([
-      0, 3,
+      null,
+      3,
     ]);
   });
 

@@ -20,7 +20,7 @@ const testCase: RetrievalEvalCase = {
   id: "case-1",
   description: "Fixture retrieval case",
   source: { questionId: "source", version: 1 },
-  relevant: [{ questionId: "target", version: 1, grade: 3 }],
+  judgments: [{ questionId: "target", version: 1, grade: 3 }],
   tags: ["fixture"],
 };
 
@@ -76,7 +76,8 @@ describe("similarQuestions retrieval eval runner", () => {
     expect(result).toMatchObject({
       retrievalName: "fixture-retriever",
       caseId: "case-1",
-      status: "PASS",
+      executionStatus: "SUCCEEDED",
+      assertionStatus: "NOT_APPLICABLE",
       actual: [candidate],
       latencyMs: 25,
     });
@@ -94,7 +95,7 @@ describe("similarQuestions retrieval eval runner", () => {
     );
 
     expect(retrieve).not.toHaveBeenCalled();
-    expect(result.status).toBe("EXECUTION_FAILURE");
+    expect(result.executionStatus).toBe("FAILED");
     expect(result.error).toContain("missing from retrieval corpus");
   });
 
@@ -128,9 +129,9 @@ describe("similarQuestions retrieval eval runner", () => {
       dependencies,
     });
 
-    expect(result.cases.map(({ status }) => status)).toEqual([
-      "PASS",
-      "EXECUTION_FAILURE",
+    expect(result.cases.map(({ executionStatus }) => executionStatus)).toEqual([
+      "SUCCEEDED",
+      "FAILED",
     ]);
     expect(result.cases[1]?.error).toBe("database unavailable");
     expect(dependencies.createReportDirectory).toHaveBeenCalledWith(
@@ -148,50 +149,55 @@ describe("similarQuestions retrieval eval runner", () => {
   });
 
   it("calculates aggregate metrics only from successful cases", () => {
-    const summary = calculateSummary([
-      {
-        retrievalName: "fixture-retriever",
-        caseId: "pass",
-        description: "pass",
-        tags: [],
-        status: "PASS",
-        source: testCase.source,
-        actual: [candidate],
-        score: {
+    const summary = calculateSummary(
+      [
+        {
+          retrievalName: "fixture-retriever",
           caseId: "pass",
           description: "pass",
           tags: [],
+          executionStatus: "SUCCEEDED",
+          assertionStatus: "NOT_APPLICABLE",
           source: testCase.source,
-          relevance: testCase.relevant,
-          actual: [],
-          missingJudgedTargets: [],
-          unjudgedRetrieved: [],
-          metrics: {
-            recallAt5: 1,
-            recallAt10: 1,
-            recallAt15: 1,
-            nDCGAt5: 1,
-            nDCGAt10: 1,
-            nDCGAt15: 1,
-            reciprocalRank: 1,
-            relevantRetrievedAt5: 1,
-            relevantTotal: 1,
+          actual: [candidate],
+          score: {
+            caseId: "pass",
+            description: "pass",
+            tags: [],
+            source: testCase.source,
+            relevance: testCase.judgments,
+            actual: [],
+            missingJudgedTargets: [],
+            unjudgedRetrieved: [],
+            metrics: {
+              recallAt5: 1,
+              recallAt10: 1,
+              recallAt15: 1,
+              nDCGAt5: 1,
+              nDCGAt10: 1,
+              nDCGAt15: 1,
+              reciprocalRank: 1,
+              relevantRetrievedAt5: 1,
+              relevantTotal: 1,
+            },
           },
+          latencyMs: 10,
         },
-        latencyMs: 10,
-      },
-      {
-        retrievalName: "fixture-retriever",
-        caseId: "failure",
-        description: "failure",
-        tags: [],
-        status: "EXECUTION_FAILURE",
-        source: testCase.source,
-        actual: [],
-        error: "failed",
-        latencyMs: 30,
-      },
-    ]);
+        {
+          retrievalName: "fixture-retriever",
+          caseId: "failure",
+          description: "failure",
+          tags: [],
+          executionStatus: "FAILED",
+          assertionStatus: "NOT_APPLICABLE",
+          source: testCase.source,
+          actual: [],
+          error: "failed",
+          latencyMs: 30,
+        },
+      ],
+      "dev",
+    );
 
     expect(summary).toMatchObject({
       totalCases: 2,
@@ -214,7 +220,7 @@ describe("similarQuestions retrieval eval runner", () => {
         [
           {
             ...testCase,
-            relevant: [{ questionId: "missing", version: 1, grade: 3 }],
+            judgments: [{ questionId: "missing", version: 1, grade: 3 }],
           },
         ],
         corpus,
