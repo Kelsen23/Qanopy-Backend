@@ -1,7 +1,5 @@
 import { z } from "zod";
 
-import { chunkingContentBlockSchema } from "../shared/chunking-judge/schema.js";
-
 const internalKnowledgeChunkingDatasetSchema = z.enum([
   "dev",
   "holdout",
@@ -12,6 +10,8 @@ const internalKnowledgeChunkingEvalCaseSchema = z
   .object({
     id: z.string().trim().min(1),
     description: z.string().trim().min(1),
+    sourceQuestionId: z.string().trim().min(1),
+    sourceQuestionVersion: z.number().int().positive(),
     questionTitle: z.string().trim().min(1),
     answerBody: z.string().trim().min(1),
     tags: z.array(z.string().trim().min(1)).min(1),
@@ -23,6 +23,7 @@ const internalKnowledgeChunkingEvalCaseSetSchema = z
   .min(1)
   .superRefine((cases, context) => {
     const ids = new Set<string>();
+    const sourceQuestionIds = new Set<string>();
 
     cases.forEach(({ id }, index) => {
       if (ids.has(id)) {
@@ -34,6 +35,18 @@ const internalKnowledgeChunkingEvalCaseSetSchema = z
       }
 
       ids.add(id);
+    });
+
+    cases.forEach(({ sourceQuestionId }, index) => {
+      if (sourceQuestionIds.has(sourceQuestionId)) {
+        context.addIssue({
+          code: "custom",
+          path: [index, "sourceQuestionId"],
+          message: `Duplicate source question ID: ${sourceQuestionId}`,
+        });
+      }
+
+      sourceQuestionIds.add(sourceQuestionId);
     });
   });
 

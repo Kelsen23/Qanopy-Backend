@@ -56,10 +56,13 @@ const parseInteger = (value: string, option: string, minimum: number) => {
 };
 
 const parseRunOptions = (args: string[]): RunOptions => {
-  const options: RunOptions = {
-    dataset: "dev",
+  const defaultSettings = {
     chunkTargetTokens: internalKnowledgeIndexConfig.chunkTargetTokens,
     chunkOverlapTokens: internalKnowledgeIndexConfig.chunkOverlapTokens,
+  };
+  const options: RunOptions = {
+    dataset: "dev",
+    ...defaultSettings,
     prepareOnly: false,
   };
   const optionNames = {
@@ -124,9 +127,7 @@ const run = async () => {
     loadInternalKnowledgeChunkingEvalCases(datasetPath),
   ]);
   const embeddingRoute = getLlmFeatureRoute("embeddings").primary;
-  const judgeRoute = getLlmFeatureRoute(
-    "chunkingEvalJudge",
-  ).primary;
+  const judgeRoute = getLlmFeatureRoute("chunkingEvalJudge").primary;
   const settings = {
     chunkTargetTokens: options.chunkTargetTokens,
     chunkOverlapTokens: options.chunkOverlapTokens,
