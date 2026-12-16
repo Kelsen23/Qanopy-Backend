@@ -170,6 +170,7 @@ const indexKnowledgeBaseRevision = async ({
             text: chunk.text,
             headingPath: chunk.headingPath,
             contentType: chunk.contentType,
+            ...(chunk.codeFragment ? { codeFragment: chunk.codeFragment } : {}),
             canonicalUrl: revision.canonicalUrl,
             title: revision.title,
             publisher: revision.publisher,
@@ -182,6 +183,9 @@ const indexKnowledgeBaseRevision = async ({
             chunkIndex: chunk.chunkIndex,
             chunkerVersion: chunk.chunkerVersion,
           },
+          ...(chunk.codeFragment
+            ? {}
+            : { $unset: { codeFragment: 1 as const } }),
         },
         upsert: true,
       },

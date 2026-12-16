@@ -1,5 +1,17 @@
 import mongoose, { Schema } from "mongoose";
 
+const codeFragmentSchema = new Schema(
+  {
+    blockId: { type: String, required: true },
+    language: String,
+    startOffset: { type: Number, min: 0, required: true },
+    endOffset: { type: Number, min: 0, required: true },
+    fragmentIndex: { type: Number, min: 1, required: true },
+    fragmentCount: { type: Number, min: 1, required: true },
+  },
+  { _id: false },
+);
+
 const knowledgeChunkSchema = new Schema(
   {
     documentId: {
@@ -21,6 +33,7 @@ const knowledgeChunkSchema = new Schema(
     chunkHash: { type: String, required: true },
     text: { type: String, required: true },
     headingPath: { type: [String], default: [] },
+    codeFragment: codeFragmentSchema,
     contentType: {
       type: String,
       enum: ["PROSE", "CODE", "TABLE", "WARNING", "LIST", "OTHER"],
