@@ -24,8 +24,28 @@ const chunkingContentBlockSchema = z
     type: chunkingContentTypeSchema,
     headingPath: z.array(nonEmptyTextSchema),
     text: z.string(),
+    language: nonEmptyTextSchema.optional(),
   })
   .strict();
+
+const chunkingCodeFragmentSchema = z
+  .object({
+    blockId: nonEmptyTextSchema,
+    language: nonEmptyTextSchema.optional(),
+    startOffset: z.number().int().nonnegative(),
+    endOffset: z.number().int().nonnegative(),
+    fragmentIndex: z.number().int().positive(),
+    fragmentCount: z.number().int().positive(),
+  })
+  .strict()
+  .refine(
+    ({ startOffset, endOffset }) => startOffset <= endOffset,
+    "Code fragment start offset must not exceed its end offset",
+  )
+  .refine(
+    ({ fragmentIndex, fragmentCount }) => fragmentIndex <= fragmentCount,
+    "Code fragment index must not exceed its fragment count",
+  );
 
 const chunkingJudgeDimensionSchema = z.enum([
   "meaningAndContentPreservation",
@@ -147,18 +167,29 @@ const chunkingJudgeInputSchema = z
       z
         .object({
           chunkIndex: z.number().int().nonnegative(),
-          text: nonEmptyTextSchema,
-          embeddingInput: nonEmptyTextSchema,
+          // Preserve whitespace: code fragment offsets are measured against the
+          // exact source block, and trimming would corrupt those spans.
+          text: z.string().min(1, "Text must not be empty"),
+          embeddingInput: z
+            .string()
+            .min(1, "Embedding input must not be empty"),
           prefix: z.string(),
           headingPath: z.array(nonEmptyTextSchema),
           contentType: chunkingContentTypeSchema,
           sharedTextWithPrevious: z.string().nullable(),
+          codeFragment: chunkingCodeFragmentSchema.optional(),
         })
         .strict(),
     ),
   })
   .strict()
-  .superRefine(({ chunks }, context) => {
+  .superRefine(({ sourceDocument, chunks }, context) => {
+    const sourceBlocks = new Map(
+      sourceDocument.blocks.map((block) => [block.blockId, block]),
+    );
+    const fragmentIndicesByBlock = new Map<string, number[]>();
+    const fragmentCountsByBlock = new Map<string, number>();
+
     chunks.forEach((chunk, index) => {
       if (chunk.chunkIndex !== index) {
         context.addIssue({
@@ -195,7 +226,97 @@ const chunkingJudgeInputSchema = z
           });
         }
       }
+
+      const codeFragment = chunk.codeFragment;
+      if (!codeFragment) return;
+
+      const sourceBlock = sourceBlocks.get(codeFragment.blockId);
+      if (
+        !sourceBlock ||
+        sourceBlock.type !== "CODE" ||
+        chunk.contentType !== "CODE"
+      ) {
+        context.addIssue({
+          code: "custom",
+          path: ["chunks", index, "codeFragment", "blockId"],
+          message: "Code fragment must reference a code source block",
+        });
+        return;
+      }
+
+      if (
+        codeFragment.endOffset > sourceBlock.text.length ||
+        sourceBlock.text.slice(
+          codeFragment.startOffset,
+          codeFragment.endOffset,
+        ) !== chunk.text
+      ) {
+        context.addIssue({
+          code: "custom",
+          path: ["chunks", index, "codeFragment"],
+          message: "Code fragment text must exactly match its source span",
+        });
+      }
+
+      if (
+        codeFragment.language !== undefined &&
+        sourceBlock.language !== undefined &&
+        codeFragment.language !== sourceBlock.language
+      ) {
+        context.addIssue({
+          code: "custom",
+          path: ["chunks", index, "codeFragment", "language"],
+          message: "Code fragment language must match its source block",
+        });
+      }
+
+      const fragmentIndices =
+        fragmentIndicesByBlock.get(codeFragment.blockId) ?? [];
+      fragmentIndices.push(codeFragment.fragmentIndex);
+      fragmentIndicesByBlock.set(codeFragment.blockId, fragmentIndices);
+      const existingFragmentCount = fragmentCountsByBlock.get(
+        codeFragment.blockId,
+      );
+      if (
+        existingFragmentCount !== undefined &&
+        existingFragmentCount !== codeFragment.fragmentCount
+      ) {
+        context.addIssue({
+          code: "custom",
+          path: ["chunks", index, "codeFragment", "fragmentCount"],
+          message: "Fragments from one code block must use the same count",
+        });
+      }
+      fragmentCountsByBlock.set(
+        codeFragment.blockId,
+        codeFragment.fragmentCount,
+      );
     });
+
+    for (const [blockId, fragmentIndices] of fragmentIndicesByBlock) {
+      if (fragmentIndices.length !== fragmentCountsByBlock.get(blockId)) {
+        context.addIssue({
+          code: "custom",
+          path: ["chunks"],
+          message: `Code fragments for ${blockId} must include every source fragment`,
+        });
+      }
+      const expectedIndices = Array.from(
+        { length: fragmentIndices.length },
+        (_, index) => index + 1,
+      );
+      if (
+        fragmentIndices.some(
+          (fragmentIndex, index) => fragmentIndex !== expectedIndices[index],
+        )
+      ) {
+        context.addIssue({
+          code: "custom",
+          path: ["chunks"],
+          message: `Code fragments for ${blockId} must appear in source order`,
+        });
+      }
+    }
   });
 
 const preparedChunkingJudgeCaseSchema = z

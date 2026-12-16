@@ -3,11 +3,14 @@ import {
   createKnowledgeBaseChunks,
   getKnowledgeBaseChunkerVersion,
 } from "../../src/features/knowledge-base/services/indexing/knowledge-base-chunking.service.js";
+
 import type { EmbeddingTokenizer } from "../../src/infrastructure/llm-gateway/utils/embedding-tokenizer.util.js";
+
 import type {
   ChunkingJudgeInput,
   PreparedChunkingJudgeCase,
 } from "../shared/chunking-judge/schema.js";
+import { getLongestSharedSuffixPrefix } from "../shared/chunking-judge/overlap.js";
 
 import type {
   KnowledgeBaseChunkingEvalCase,
@@ -18,47 +21,6 @@ type KnowledgeBaseChunkingJudgeInput = ChunkingJudgeInput;
 type KnowledgeBaseChunkingPreparedCase = PreparedChunkingJudgeCase;
 
 const MIN_SHARED_CHUNK_TEXT_CHARACTERS = 24;
-
-const getLongestSharedSuffixPrefix = (
-  previousText: string,
-  currentText: string,
-) => {
-  const prefixLengths = new Array<number>(currentText.length).fill(0);
-
-  for (
-    let index = 1, prefixLength = 0;
-    index < currentText.length;
-    index += 1
-  ) {
-    while (
-      prefixLength > 0 &&
-      currentText[index] !== currentText[prefixLength]
-    ) {
-      prefixLength = prefixLengths[prefixLength - 1];
-    }
-
-    if (currentText[index] === currentText[prefixLength]) prefixLength += 1;
-    prefixLengths[index] = prefixLength;
-  }
-
-  let sharedLength = 0;
-
-  for (let index = 0; index < previousText.length; index += 1) {
-    const character = previousText[index];
-
-    while (
-      sharedLength > 0 &&
-      (sharedLength === currentText.length ||
-        character !== currentText[sharedLength])
-    ) {
-      sharedLength = prefixLengths[sharedLength - 1];
-    }
-
-    if (character === currentText[sharedLength]) sharedLength += 1;
-  }
-
-  return currentText.slice(0, sharedLength);
-};
 
 const prepareKnowledgeBaseChunkingCase = (
   evalCase: KnowledgeBaseChunkingEvalCase,
@@ -105,6 +67,7 @@ const prepareKnowledgeBaseChunkingCase = (
       headingPath: chunk.headingPath,
       contentType: chunk.contentType,
       sharedTextWithPrevious: getSharedTextWithPrevious(chunk.chunkIndex),
+      codeFragment: chunk.codeFragment,
     })),
   };
 };
