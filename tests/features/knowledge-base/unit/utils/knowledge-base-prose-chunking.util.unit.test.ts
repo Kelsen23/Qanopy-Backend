@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { packKnowledgeBaseTextUnits } from "../../../../../src/features/knowledge-base/utils/knowledge-base-prose-chunking.util.js";
+import { packTextUnits } from "../../../../../src/shared/chunking/prose-chunking.util.js";
 
 const createCharacterTokenizer = () => ({
   encode: (text: string) =>
@@ -11,7 +11,7 @@ const createCharacterTokenizer = () => ({
 
 describe("knowledge base prose chunking util", () => {
   it("shrinks overlap to keep new content in the next chunk", () => {
-    const chunks = packKnowledgeBaseTextUnits(
+    const chunks = packTextUnits(
       [
         { text: "A".repeat(20), separatorBefore: "" },
         { text: "B".repeat(20), separatorBefore: "" },
