@@ -215,6 +215,9 @@ const indexAiAnswer = async (jobData: AiAnswerIndexJobData) => {
               text: chunk.text,
               embeddingInput: chunk.embeddingInput,
               headingPath: chunk.headingPath,
+              ...(chunk.codeFragment
+                ? { codeFragment: chunk.codeFragment }
+                : {}),
             },
             $setOnInsert: {
               answerId: answer._id,
@@ -222,6 +225,9 @@ const indexAiAnswer = async (jobData: AiAnswerIndexJobData) => {
               chunkerVersion,
               chunkIndex: chunk.chunkIndex,
             },
+            ...(chunk.codeFragment
+              ? {}
+              : { $unset: { codeFragment: 1 as const } }),
           },
           upsert: true,
         },

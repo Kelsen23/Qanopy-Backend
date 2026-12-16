@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   createInternalKnowledgeStructureAwareChunks,
   getInternalKnowledgeChunkerVersion,
+  parseInternalKnowledgeAnswerBlocks,
 } from "../../../../../../src/features/ai-answer/services/indexing/internal-knowledge-chunking.service.js";
 import type { EmbeddingTokenizer } from "../../../../../../src/infrastructure/llm-gateway/utils/embedding-tokenizer.util.js";
 
@@ -70,6 +71,67 @@ describe("internal knowledge answer chunking", () => {
     expect(chunks[1]?.text).toContain(chunks[0]?.text.slice(-12).trim());
     expect(
       chunks.every(({ headingPath }) => headingPath[0] === "Pool behavior"),
+    ).toBe(true);
+  });
+
+  it("preserves oversized code source spans and records fragment metadata", () => {
+    const sourceCode = [
+      "const routePolicies = {",
+      ...Array.from(
+        { length: 20 },
+        (_, index) =>
+          `  "/v1/resource-${index}": { permission: "resource-${index}:read", maxRequests: ${index + 10} },`,
+      ),
+      "};",
+    ].join("\n");
+    const answerBody = `\`\`\`ts\n${sourceCode}\n\`\`\``;
+    const sourceBlock = parseInternalKnowledgeAnswerBlocks(answerBody)[0];
+    const chunks = createInternalKnowledgeStructureAwareChunks({
+      questionTitle: "How should a large route policy registry be chunked?",
+      answerBody,
+      tokenizer,
+      settings,
+    });
+    const codeChunks = chunks.filter(({ codeFragment }) => codeFragment);
+
+    expect(sourceBlock?.type).toBe("CODE");
+    expect(codeChunks.length).toBeGreaterThan(1);
+    expect(codeChunks[0]?.codeFragment).toMatchObject({
+      blockId: "block-001",
+      language: "ts",
+      startOffset: 0,
+      fragmentIndex: 1,
+      fragmentCount: codeChunks.length,
+    });
+
+    let reconstructedSource = "";
+    let previousEndOffset = 0;
+
+    for (const [index, chunk] of codeChunks.entries()) {
+      const fragment = chunk.codeFragment;
+      expect(fragment).toBeDefined();
+      if (!fragment || !sourceBlock) continue;
+
+      expect(fragment.fragmentIndex).toBe(index + 1);
+      expect(fragment.fragmentCount).toBe(codeChunks.length);
+      expect(chunk.text).toBe(
+        sourceBlock.text.slice(fragment.startOffset, fragment.endOffset),
+      );
+
+      const overlapCharacters = previousEndOffset - fragment.startOffset;
+      expect(overlapCharacters).toBeGreaterThanOrEqual(0);
+      reconstructedSource += chunk.text.slice(overlapCharacters);
+      previousEndOffset = fragment.endOffset;
+    }
+
+    expect(reconstructedSource).toBe(sourceBlock?.text);
+    expect(
+      chunks.some(({ text }) => text.includes("Partial container excerpt")),
+    ).toBe(false);
+    expect(
+      chunks.every(
+        ({ embeddingInput }) => tokenizer.encode(embeddingInput).length <= 128,
+      ),
     ).toBe(true);
   });
 

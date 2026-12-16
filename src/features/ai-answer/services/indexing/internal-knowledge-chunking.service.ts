@@ -1,9 +1,12 @@
+import type {
+  ChunkingContentBlock,
+  CodeFragmentMetadata,
+  StructureAwareChunkingSettings,
+} from "../../../../shared/chunking/chunking.type.js";
+import { createStructureAwareChunks } from "../../../../shared/chunking/structure-aware-chunking.service.js";
 import type { EmbeddingTokenizer } from "../../../../infrastructure/llm-gateway/utils/embedding-tokenizer.util.js";
 
-type InternalKnowledgeChunkingSettings = {
-  chunkTargetTokens: number;
-  chunkOverlapTokens: number;
-};
+type InternalKnowledgeChunkingSettings = StructureAwareChunkingSettings;
 
 type InternalKnowledgeChunkingInput = {
   questionTitle: string;
@@ -17,18 +20,26 @@ type InternalKnowledgeChunkDraft = {
   text: string;
   embeddingInput: string;
   headingPath: string[];
+  contentType: ChunkingContentBlock["type"];
   chunkerVersion: string;
+  codeFragment?: CodeFragmentMetadata;
 };
 
 type MarkdownBlock = {
+  blockId: string;
+  type: ChunkingContentBlock["type"];
   text: string;
   headingPath: string[];
+  language?: string;
 };
 
 const INTERNAL_KNOWLEDGE_CHUNK_OVERLAP_TOKENS = 64;
 const INTERNAL_KNOWLEDGE_CHUNK_TARGET_TOKENS = 512;
 const markdownHeadingPattern = /^\s{0,3}(#{1,6})\s+(.+?)\s*#*\s*$/;
 const markdownListPattern = /^\s*(?:[-+*]|\d+[.)])\s+/;
+const markdownTablePattern = /^\s*\|.*\|\s*$/;
+const markdownFencePattern = /^\s{0,3}(```+|~~~+)/;
+const warningPattern = /^\s*(?:>\s*)?(?:⚠️?\s*)?(?:warning|caution|danger)\b/i;
 
 const validateChunkingInput = ({
   questionTitle,
@@ -58,76 +69,20 @@ const validateChunkingInput = ({
   }
 };
 
-const getInternalKnowledgeChunkerVersion = ({
-  chunkTargetTokens,
-  chunkOverlapTokens,
-}: InternalKnowledgeChunkingSettings) =>
-  `structure-aware-v1-${chunkTargetTokens}-${chunkOverlapTokens}`;
+const classifyMarkdownBlock = (text: string): ChunkingContentBlock["type"] => {
+  const lines = text.split(/\r?\n/);
 
-const createEmbeddingPrefix = (questionTitle: string, headingPath: string[]) =>
-  `Question: ${questionTitle.trim()}\nSection: ${headingPath.join(" > ")}\nAnswer passage:\n`;
+  if (markdownFencePattern.test(lines[0] ?? "")) return "CODE";
+  if (lines.every((line) => markdownTablePattern.test(line))) return "TABLE";
+  if (lines.every((line) => markdownListPattern.test(line))) return "LIST";
+  if (lines.some((line) => warningPattern.test(line))) return "WARNING";
 
-const getBodyTokenCapacity = ({
-  questionTitle,
-  headingPath,
-  tokenizer,
-  targetTokens,
-}: {
-  questionTitle: string;
-  headingPath: string[];
-  tokenizer: EmbeddingTokenizer;
-  targetTokens: number;
-}) => {
-  const prefix = createEmbeddingPrefix(questionTitle, headingPath);
-  const capacity = targetTokens - tokenizer.encode(prefix).length;
-
-  if (capacity < 1) {
-    throw new Error(
-      "Question and section context exceed the internal knowledge chunk target",
-    );
-  }
-
-  return { prefix, capacity };
+  return "PROSE";
 };
 
-const makeChunk = ({
-  chunkIndex,
-  text,
-  headingPath,
-  questionTitle,
-  chunkerVersion,
-  tokenizer,
-  targetTokens,
-}: {
-  chunkIndex: number;
-  text: string;
-  headingPath: string[];
-  questionTitle: string;
-  chunkerVersion: string;
-  tokenizer: EmbeddingTokenizer;
-  targetTokens: number;
-}): InternalKnowledgeChunkDraft => {
-  const normalizedText = text.trim();
-  const embeddingPrefix = createEmbeddingPrefix(questionTitle, headingPath);
-  const embeddingInput = `${embeddingPrefix}${normalizedText}`;
-
-  if (
-    !normalizedText ||
-    tokenizer.encode(embeddingInput).length > targetTokens
-  ) {
-    throw new Error("Internal knowledge chunk exceeded its token target");
-  }
-
-  return {
-    chunkIndex,
-    text: normalizedText,
-    embeddingInput,
-    headingPath,
-    chunkerVersion,
-  };
-};
-
-const parseMarkdownBlocks = (answerBody: string): MarkdownBlock[] => {
+const parseInternalKnowledgeAnswerBlocks = (
+  answerBody: string,
+): MarkdownBlock[] => {
   const blocks: MarkdownBlock[] = [];
   const headingPath: string[] = [];
   const lines = answerBody.split(/\r?\n/);
@@ -135,19 +90,31 @@ const parseMarkdownBlocks = (answerBody: string): MarkdownBlock[] => {
   let currentKind: "prose" | "list" | "code" | undefined;
   let isInsideCodeFence = false;
   let codeFenceMarker = "";
+  let codeLanguage: string | undefined;
 
   const flush = () => {
     const text = currentLines.join("\n").trim();
 
-    if (text) blocks.push({ text, headingPath: [...headingPath] });
+    if (text) {
+      blocks.push({
+        blockId: `block-${String(blocks.length + 1).padStart(3, "0")}`,
+        type: currentKind === "code" ? "CODE" : classifyMarkdownBlock(text),
+        text,
+        headingPath: [...headingPath],
+        ...(currentKind === "code" && codeLanguage
+          ? { language: codeLanguage }
+          : {}),
+      });
+    }
 
     currentLines = [];
     currentKind = undefined;
+    codeLanguage = undefined;
   };
 
   for (const line of lines) {
     const heading = line.match(markdownHeadingPattern);
-    const fence = line.match(/^\s{0,3}(```+|~~~+).*/);
+    const fence = line.match(/^\s{0,3}(```+|~~~+)/);
 
     if (isInsideCodeFence) {
       const marker = line.match(/^\s{0,3}(```+|~~~+)/)?.[1];
@@ -172,6 +139,8 @@ const parseMarkdownBlocks = (answerBody: string): MarkdownBlock[] => {
       isInsideCodeFence = true;
       codeFenceMarker = fence[1];
       currentKind = "code";
+      codeLanguage =
+        line.slice(fence[0].length).trim().split(/\s+/, 1)[0] || undefined;
       currentLines.push(line);
       continue;
     }
@@ -207,100 +176,38 @@ const createInternalKnowledgeStructureAwareChunks = (
   validateChunkingInput(input);
 
   const { questionTitle, answerBody, tokenizer, settings } = input;
-  const blocks = parseMarkdownBlocks(answerBody);
+  const content = parseInternalKnowledgeAnswerBlocks(answerBody);
   const chunkerVersion = getInternalKnowledgeChunkerVersion(settings);
-  const chunks: InternalKnowledgeChunkDraft[] = [];
-  let currentText = "";
-  let currentHeadingPath: string[] = [];
+  const chunks = createStructureAwareChunks({
+    title: questionTitle,
+    content,
+    tokenizer,
+    settings,
+    chunkerVersion,
+  });
 
-  const flush = () => {
-    if (!currentText.trim()) return;
-
-    chunks.push(
-      makeChunk({
-        chunkIndex: chunks.length,
-        text: currentText,
-        headingPath: currentHeadingPath,
-        questionTitle,
-        chunkerVersion,
-        tokenizer,
-        targetTokens: settings.chunkTargetTokens,
-      }),
-    );
-    currentText = "";
-    currentHeadingPath = [];
-  };
-
-  for (const block of blocks) {
-    const { prefix, capacity } = getBodyTokenCapacity({
-      questionTitle,
-      headingPath: block.headingPath,
-      tokenizer,
-      targetTokens: settings.chunkTargetTokens,
-    });
-    const blockTokens = tokenizer.encode(block.text);
-
-    if (blockTokens.length > capacity) {
-      flush();
-      let tokenOffset = 0;
-
-      while (tokenOffset < blockTokens.length) {
-        const endOffset = Math.min(tokenOffset + capacity, blockTokens.length);
-        const text = tokenizer.decode(
-          blockTokens.slice(tokenOffset, endOffset),
-        );
-
-        chunks.push(
-          makeChunk({
-            chunkIndex: chunks.length,
-            text,
-            headingPath: block.headingPath,
-            questionTitle,
-            chunkerVersion,
-            tokenizer,
-            targetTokens: settings.chunkTargetTokens,
-          }),
-        );
-
-        if (endOffset === blockTokens.length) break;
-
-        const overlap = Math.min(settings.chunkOverlapTokens, capacity - 1);
-        tokenOffset = Math.max(tokenOffset + 1, endOffset - overlap);
-      }
-
-      continue;
-    }
-
-    if (
-      currentText &&
-      JSON.stringify(currentHeadingPath) ===
-        JSON.stringify(block.headingPath) &&
-      tokenizer.encode(`${currentText}\n\n${block.text}`).length <= capacity
-    ) {
-      currentText = `${currentText}\n\n${block.text}`;
-      continue;
-    }
-
-    flush();
-    currentText = block.text;
-    currentHeadingPath = block.headingPath;
-
-    if (
-      tokenizer.encode(`${prefix}${currentText}`).length >
-      settings.chunkTargetTokens
-    ) {
-      throw new Error(
-        "Internal knowledge structure-aware chunk exceeded its token target",
-      );
-    }
-  }
-
-  flush();
-  return chunks;
+  return chunks.map(
+    (chunk): InternalKnowledgeChunkDraft => ({
+      chunkIndex: chunk.chunkIndex,
+      text: chunk.text,
+      embeddingInput: chunk.embeddingInput,
+      headingPath: chunk.headingPath,
+      contentType: chunk.contentType,
+      chunkerVersion,
+      codeFragment: chunk.codeFragment,
+    }),
+  );
 };
+
+const getInternalKnowledgeChunkerVersion = ({
+  chunkTargetTokens,
+  chunkOverlapTokens,
+}: InternalKnowledgeChunkingSettings) =>
+  `structure-aware-v1-${chunkTargetTokens}-${chunkOverlapTokens}`;
 
 export {
   createInternalKnowledgeStructureAwareChunks,
+  parseInternalKnowledgeAnswerBlocks,
   getInternalKnowledgeChunkerVersion,
   INTERNAL_KNOWLEDGE_CHUNK_OVERLAP_TOKENS,
   INTERNAL_KNOWLEDGE_CHUNK_TARGET_TOKENS,
