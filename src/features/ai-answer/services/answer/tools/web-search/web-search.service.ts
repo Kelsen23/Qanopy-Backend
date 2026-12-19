@@ -9,6 +9,7 @@ import type {
 
 import braveSearchConfig from "../../../../../../infrastructure/search/brave/brave-search.config.js";
 import { getRedisCacheClient } from "../../../../../../infrastructure/redis/redis.config.js";
+import aiAnswerRetrievalLimits from "../../../../config/ai-answer-retrieval.config.js";
 
 import {
   BRAVE_MAX_CONTEXT_TOKENS,
@@ -382,12 +383,16 @@ const executeWebSearchToolCall = async (
   },
   dependencies: WebSearchDependencies = defaultDependencies,
 ): Promise<WebSearchToolExecutionResult> => {
+  const sourceLimits = aiAnswerRetrievalLimits.sources.WEB;
   const budgetResult = prepareWebSearchCall({
     input,
     callsUsed,
-    callLimit,
+    callLimit: Math.min(callLimit, sourceLimits.maxCalls),
     evidenceTokensUsed,
-    evidenceTokenLimit,
+    evidenceTokenLimit: Math.min(
+      evidenceTokenLimit,
+      sourceLimits.maxEvidenceTokens,
+    ),
   });
 
   if (budgetResult.status !== "READY") return budgetResult;
