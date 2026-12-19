@@ -11,6 +11,7 @@ const similarQuestionResultLimit = 15;
 const denseCandidateLimit = 50;
 const aiAnswerSimilarQuestionScoreThreshold = 0.7;
 const aiAnswerSimilarQuestionResultLimit = 8;
+const similarQuestionsRetrievalVersion = "dense-v1";
 
 const currentLiveQuestionMatch = {
   isActive: true,
@@ -26,6 +27,7 @@ type SimilarQuestionsJobData = {
 export {
   aiAnswerSimilarQuestionResultLimit,
   aiAnswerSimilarQuestionScoreThreshold,
+  similarQuestionsRetrievalVersion,
   downstreamAllowedSecurityVerifierStatuses,
   eligibleQuestionProcessingStateMatch,
   publicQuestionProcessingStateMatch,
