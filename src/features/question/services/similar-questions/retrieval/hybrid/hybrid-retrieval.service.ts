@@ -2,6 +2,7 @@ import type {
   HybridCorpusSource,
   RetrievalCandidate,
   RetrievalInput,
+  RrfWeights,
 } from "../retrieval.types.js";
 
 import { loadCurrentEligibleQuestionDocuments } from "../bm25/bm25-corpus.service.js";
@@ -16,8 +17,8 @@ import {
 } from "../bm25/bm25-scoring.service.js";
 import {
   fuseByReciprocalRank,
-  type RrfWeights,
-} from "./rrf-scoring.service.js";
+  reciprocalRankFusionDefaultK,
+} from "../../../../../../shared/retrieval/reciprocal-rank-fusion.util.js";
 import { findSimilarQuestionCandidates } from "../../similar-questions-search.service.js";
 import {
   denseCandidateLimit,
@@ -50,6 +51,9 @@ type HybridRetrievalRequest = RetrievalInput & {
   rrfWeights?: RrfWeights;
   corpus?: HybridCorpusSource;
 };
+
+const makeCandidateKey = (candidate: RetrievalCandidate) =>
+  `${candidate.questionId}:${candidate.version}`;
 
 const findHybridQuestionCandidates = async ({
   sourceQuestionId,
@@ -91,12 +95,42 @@ const findHybridQuestionCandidates = async ({
     limit,
   });
 
+  const weights = rrfWeights ?? { dense: 1, bm25: 1 };
   const fusedCandidates = fuseByReciprocalRank({
-    denseCandidates,
-    bm25Candidates,
-    limit: Math.max(limit, denseCandidateLimit),
-    weights: rrfWeights,
-  });
+    branches: [
+      { name: "dense", candidates: denseCandidates, weight: weights.dense },
+      {
+        name: "bm25",
+        candidates: bm25Candidates,
+        weight: weights.bm25 ?? 1,
+      },
+    ],
+    getCandidateKey: makeCandidateKey,
+    k: reciprocalRankFusionDefaultK,
+  })
+    .map(({ candidate, score, ranks, branchCandidates }) => ({
+      ...candidate,
+      score,
+      retrievalVersion: "hybrid-v1",
+      model: branchCandidates.dense?.model ?? "hybrid",
+      representationVersion: "hybrid-v1",
+      diagnostics: {
+        dense: branchCandidates.dense
+          ? { rank: ranks.dense!, score: branchCandidates.dense.score }
+          : undefined,
+        bm25: branchCandidates.bm25
+          ? { rank: ranks.bm25!, score: branchCandidates.bm25.score }
+          : undefined,
+        rrf: { k: reciprocalRankFusionDefaultK, weights },
+      },
+    }))
+    .sort(
+      (left, right) =>
+        right.score - left.score ||
+        left.questionId.localeCompare(right.questionId) ||
+        left.version - right.version,
+    )
+    .slice(0, Math.max(limit, denseCandidateLimit));
   const eligibleVersions = makeEligibleQuestionVersionSet(
     await corpus.loadCurrentEligibleQuestionDocumentsById(
       fusedCandidates.map((candidate) => candidate.questionId),

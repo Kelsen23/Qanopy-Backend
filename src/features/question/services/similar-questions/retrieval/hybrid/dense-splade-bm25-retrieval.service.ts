@@ -2,6 +2,7 @@ import type {
   DenseSparseBm25CorpusSource,
   RetrievalCandidate,
   RetrievalInput,
+  RrfWeights,
 } from "../retrieval.types.js";
 
 import findSimilarQuestionCandidates from "../../similar-questions-search.service.js";
@@ -23,7 +24,10 @@ import {
   scoreBm25Index,
   tokenizeBm25,
 } from "../bm25/bm25-scoring.service.js";
-import { rrfK, type RrfWeights } from "./rrf-scoring.service.js";
+import {
+  fuseByReciprocalRank,
+  reciprocalRankFusionDefaultK,
+} from "../../../../../../shared/retrieval/reciprocal-rank-fusion.util.js";
 import {
   loadCurrentEligibleQuestionDocuments,
   loadCurrentEligibleQuestionDocumentsById,
@@ -58,63 +62,69 @@ type DenseSpladeBm25RetrievalRequest = RetrievalInput & {
   corpus?: DenseSparseBm25CorpusSource;
 };
 
-const makeCandidateKey = (candidate: RetrievalCandidate) =>
-  `${candidate.questionId}:${candidate.version}`;
-
 const fuseDenseSpladeBm25ByReciprocalRank = ({
   denseCandidates,
   sparseCandidates,
   bm25Candidates,
   limit,
-  k = rrfK,
-  weights = { dense: 1, sparse: 1, bm25: 1 },
+  weights,
 }: {
   denseCandidates: RetrievalCandidate[];
   sparseCandidates: RetrievalCandidate[];
   bm25Candidates: RetrievalCandidate[];
   limit: number;
-  k?: number;
   weights?: RrfWeights;
 }) => {
-  const fused = new Map<string, RetrievalCandidate & { ranks: number[] }>();
-  const addBranch = (candidates: RetrievalCandidate[], branch: number) => {
-    candidates.forEach((candidate, index) => {
-      const key = makeCandidateKey(candidate);
-      const next = fused.get(key) ?? { ...candidate, score: 0, ranks: [] };
-      const weight =
-        branch === 0
-          ? weights.dense
-          : branch === 1
-            ? (weights.sparse ?? 1)
-            : (weights.bm25 ?? 1);
+  const resolvedWeights = weights ?? { dense: 1, sparse: 1, bm25: 1 };
 
-      next.score += weight / (k + index + 1);
-      next.ranks[branch] = index + 1;
-      fused.set(key, next);
-    });
-  };
-
-  addBranch(denseCandidates, 0);
-  addBranch(sparseCandidates, 1);
-  addBranch(bm25Candidates, 2);
-
-  return [...fused.values()]
-    .map(({ ranks, ...candidate }) => ({
+  return fuseByReciprocalRank({
+    branches: [
+      {
+        name: "dense",
+        candidates: denseCandidates,
+        weight: resolvedWeights.dense,
+      },
+      {
+        name: "sparse",
+        candidates: sparseCandidates,
+        weight: resolvedWeights.sparse ?? 1,
+      },
+      {
+        name: "bm25",
+        candidates: bm25Candidates,
+        weight: resolvedWeights.bm25 ?? 1,
+      },
+    ],
+    getCandidateKey: (candidate) =>
+      `${candidate.questionId}:${candidate.version}`,
+    k: reciprocalRankFusionDefaultK,
+  })
+    .map(({ candidate, score, ranks, branchCandidates }) => ({
       ...candidate,
+      score,
       retrievalVersion: "dense-splade-bm25-v1",
       model: "dense-splade-bm25",
       representationVersion: "dense-splade-bm25-v1",
       diagnostics: {
-        dense: ranks[0]
-          ? { rank: ranks[0], score: denseCandidates[ranks[0] - 1]!.score }
+        dense: branchCandidates.dense
+          ? {
+              rank: ranks.dense!,
+              score: branchCandidates.dense.score,
+            }
           : undefined,
-        sparse: ranks[1]
-          ? { rank: ranks[1], score: sparseCandidates[ranks[1] - 1]!.score }
+        sparse: branchCandidates.sparse
+          ? {
+              rank: ranks.sparse!,
+              score: branchCandidates.sparse.score,
+            }
           : undefined,
-        bm25: ranks[2]
-          ? { rank: ranks[2], score: bm25Candidates[ranks[2] - 1]!.score }
+        bm25: branchCandidates.bm25
+          ? {
+              rank: ranks.bm25!,
+              score: branchCandidates.bm25.score,
+            }
           : undefined,
-        rrf: { k, weights },
+        rrf: { k: reciprocalRankFusionDefaultK, weights: resolvedWeights },
       },
     }))
     .sort(

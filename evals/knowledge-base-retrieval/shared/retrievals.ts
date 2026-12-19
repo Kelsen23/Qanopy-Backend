@@ -12,7 +12,7 @@ import {
   knowledgeBaseBm25B,
   knowledgeBaseBm25K1,
 } from "../../../src/features/knowledge-base/services/retrieval/bm25/knowledge-base-bm25-retrieval.service.js";
-import { knowledgeBaseRrfK } from "../../../src/features/knowledge-base/services/retrieval/knowledge-base-retrieval.shared.js";
+import { reciprocalRankFusionDefaultK } from "../../../src/shared/retrieval/reciprocal-rank-fusion.util.js";
 
 type RetrievalName = KnowledgeBaseRetrievalName;
 type DatasetName = "dev" | "holdout" | "regression";
@@ -83,7 +83,7 @@ const getRetrievalMetadata = (retrievalName: RetrievalName) => ({
     ? { bm25: { k1: knowledgeBaseBm25K1, b: knowledgeBaseBm25B } }
     : {}),
   ...(retrievalName.includes("rrf")
-    ? { fusion: "reciprocal-rank-fusion", rrfK: knowledgeBaseRrfK }
+    ? { fusion: "reciprocal-rank-fusion", rrfK: reciprocalRankFusionDefaultK }
     : {}),
 });
 
