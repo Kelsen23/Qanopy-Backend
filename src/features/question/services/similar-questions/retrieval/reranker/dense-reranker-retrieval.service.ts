@@ -7,8 +7,8 @@ import type {
 import {
   buildRerankerText,
   rerankerRepresentationVersion,
-  scoreRerankerTextPairs,
 } from "../../../embedding/reranker/reranker.service.js";
+import { scoreRerankerTextPairs } from "../../../../../../infrastructure/retrieval/reranker/reranker.service.js";
 import {
   denseCandidateLimit,
   similarQuestionResultLimit,

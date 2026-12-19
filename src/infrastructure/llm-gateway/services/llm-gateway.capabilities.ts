@@ -56,7 +56,7 @@ const featureCapability = {
   aiAnswerPlanner: "textGeneration",
   suggestionEvalJudge: "textGeneration",
   webSearchEvalJudge: "textGeneration",
-  knowledgeBaseChunkingEvalJudge: "textGeneration",
+  chunkingEvalJudge: "textGeneration",
   embeddings: "embeddings",
 } as const satisfies Record<LLMFeature, keyof LLMProviderCapabilities>;
 

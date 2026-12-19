@@ -4,7 +4,7 @@ import path from "node:path";
 
 import { afterEach, describe, expect, it } from "vitest";
 
-import { createDenseEmbeddingCache } from "../../../../../evals/knowledge-base-retrieval/shared/embedding-cache.js";
+import { createDenseEmbeddingCache } from "../../../../../evals/shared/dense-embedding-cache.js";
 
 describe("createDenseEmbeddingCache", () => {
   let temporaryDirectory: string | undefined;

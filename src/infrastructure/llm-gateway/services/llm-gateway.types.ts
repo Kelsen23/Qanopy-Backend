@@ -13,7 +13,7 @@ type LLMFeature =
   | "aiSuggestion"
   | "suggestionEvalJudge"
   | "webSearchEvalJudge"
-  | "knowledgeBaseChunkingEvalJudge"
+  | "chunkingEvalJudge"
   | "embeddings";
 
 type LLMRole = "system" | "user" | "assistant";

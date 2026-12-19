@@ -31,7 +31,7 @@ export const AI_ANSWER_PRICING_POLICY = {
   },
   reasoningEffortMultipliers: { LOW: 0.8, MEDIUM: 1, HIGH: 1.35 },
   retrievalCallSurcharges: {
-    INTERNAL_AI_ANSWERS: 0.04,
+    INTERNAL_KNOWLEDGE: 0.04,
     KNOWLEDGE_BASE: 0.06,
     WEB: 0.1,
   },

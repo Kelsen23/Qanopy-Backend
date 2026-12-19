@@ -17,6 +17,12 @@ type RetrievalCandidate = {
   diagnostics?: RetrievalCandidateDiagnostics;
 };
 
+type RrfWeights = {
+  dense: number;
+  sparse?: number;
+  bm25?: number;
+};
+
 type RetrievalCandidateDiagnostics = {
   dense?: {
     rank: number;
@@ -158,6 +164,7 @@ type RerankerCorpusSource = DenseCorpusSource & {
 type RetrievalRunner = (input: RetrievalInput) => Promise<RetrievalCandidate[]>;
 
 export type {
+  RrfWeights,
   DenseEmbeddingRecord,
   SparseEmbeddingRecord,
   SparseEmbeddingStream,

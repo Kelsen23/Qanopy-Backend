@@ -6,10 +6,10 @@ const defaults = {
   AI_ANSWER_RETRIEVAL_MIN_SELECTED_TOTAL_EVIDENCE_TOKENS: 500,
   AI_ANSWER_RETRIEVAL_MAX_TOTAL_EVIDENCE_TOKENS: 12000,
 
-  AI_ANSWER_RETRIEVAL_INTERNAL_AI_ANSWERS_MIN_CALLS: 1,
-  AI_ANSWER_RETRIEVAL_INTERNAL_AI_ANSWERS_MAX_CALLS: 2,
-  AI_ANSWER_RETRIEVAL_INTERNAL_AI_ANSWERS_MIN_EVIDENCE_TOKENS: 500,
-  AI_ANSWER_RETRIEVAL_INTERNAL_AI_ANSWERS_MAX_EVIDENCE_TOKENS: 4000,
+  AI_ANSWER_RETRIEVAL_INTERNAL_KNOWLEDGE_MIN_CALLS: 1,
+  AI_ANSWER_RETRIEVAL_INTERNAL_KNOWLEDGE_MAX_CALLS: 2,
+  AI_ANSWER_RETRIEVAL_INTERNAL_KNOWLEDGE_MIN_EVIDENCE_TOKENS: 500,
+  AI_ANSWER_RETRIEVAL_INTERNAL_KNOWLEDGE_MAX_EVIDENCE_TOKENS: 4000,
 
   AI_ANSWER_RETRIEVAL_KNOWLEDGE_BASE_MIN_CALLS: 1,
   AI_ANSWER_RETRIEVAL_KNOWLEDGE_BASE_MAX_CALLS: 3,
@@ -44,14 +44,43 @@ const positiveIntegerEnv = (name: string, fallback: number) =>
       return parsed;
     });
 
-const aiAnswerRetrievalEnvSchema = z.object(
-  Object.fromEntries(
-    Object.entries(defaults).map(([name, fallback]) => [
-      name,
-      positiveIntegerEnv(name, fallback),
-    ]),
-  ),
-);
+const relevanceThresholdEnv = (name: string, fallback: number) =>
+  z
+    .string()
+    .trim()
+    .optional()
+    .transform((value, ctx) => {
+      if (value === undefined) return fallback;
+
+      const parsed = Number(value);
+
+      if (!value || !Number.isFinite(parsed) || parsed < 0 || parsed > 1) {
+        ctx.addIssue({
+          code: "custom",
+          message: `${name} must be a non-empty number between 0 and 1`,
+        });
+
+        return z.NEVER;
+      }
+
+      return parsed;
+    });
+
+const positiveIntegerEnvSchema = Object.fromEntries(
+  Object.entries(defaults).map(([name, fallback]) => [
+    name,
+    positiveIntegerEnv(name, fallback),
+  ]),
+) as unknown as { [Key in keyof typeof defaults]: z.ZodType<number> };
+
+const aiAnswerRetrievalEnvSchema = z.object({
+  ...positiveIntegerEnvSchema,
+  AI_ANSWER_RETRIEVAL_INTERNAL_KNOWLEDGE_DENSE_RELEVANCE_THRESHOLD:
+    relevanceThresholdEnv(
+      "AI_ANSWER_RETRIEVAL_INTERNAL_KNOWLEDGE_DENSE_RELEVANCE_THRESHOLD",
+      0.4112530383409658,
+    ),
+});
 
 const sourceLimits = (env: Record<string, number>, source: string) => ({
   minCalls: env[`AI_ANSWER_RETRIEVAL_${source}_MIN_CALLS`],
@@ -68,9 +97,11 @@ const aiAnswerRetrievalConfigSchema = aiAnswerRetrievalEnvSchema
     minSelectedTotalEvidenceTokens:
       env.AI_ANSWER_RETRIEVAL_MIN_SELECTED_TOTAL_EVIDENCE_TOKENS,
     maxTotalEvidenceTokens: env.AI_ANSWER_RETRIEVAL_MAX_TOTAL_EVIDENCE_TOKENS,
+    internalKnowledgeDenseRelevanceThreshold:
+      env.AI_ANSWER_RETRIEVAL_INTERNAL_KNOWLEDGE_DENSE_RELEVANCE_THRESHOLD,
 
     sources: {
-      INTERNAL_AI_ANSWERS: sourceLimits(env, "INTERNAL_AI_ANSWERS"),
+      INTERNAL_KNOWLEDGE: sourceLimits(env, "INTERNAL_KNOWLEDGE"),
       KNOWLEDGE_BASE: sourceLimits(env, "KNOWLEDGE_BASE"),
       WEB: sourceLimits(env, "WEB"),
     },

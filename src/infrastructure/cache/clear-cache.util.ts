@@ -83,7 +83,7 @@ async function clearAiAnswerFeedbackCache(
   aiAnswerId: string,
   feedbackId?: string,
 ) {
-  await deleteKeysByPattern(`aiAnswerFeedbacks:${aiAnswerId}:*`);
+  await deleteKeysByPattern(`aiAnswerFeedbacksV2:${aiAnswerId}:*`);
 
   if (feedbackId) {
     await deleteKeysByPattern(`aiAnswerFeedback:${feedbackId}`);

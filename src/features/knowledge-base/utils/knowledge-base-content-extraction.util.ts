@@ -253,6 +253,8 @@ const serializeList = ($: CheerioAPI, list: Cheerio<AnyNode>) => {
   if (!root || !("tagName" in root)) return "";
 
   const serializeItems = (listElement: AnyNode, depth: number): string[] => {
+    if (!("tagName" in listElement)) return [];
+
     const listNode = $(listElement);
     const isOrdered = listElement.tagName.toLowerCase() === "ol";
     let nextNumber = Number(listNode.attr("start") ?? 1);

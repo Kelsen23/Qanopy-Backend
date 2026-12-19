@@ -1,7 +1,5 @@
 import normalizeText from "../../../utils/normalize-text.util.js";
 
-import { scoreRerankerPairs } from "./reranker-worker.service.js";
-
 const rerankerRepresentationVersion = "dense-reranker-text-v1";
 
 const truncateText = (text: string, maxCharacters: number) =>
@@ -24,11 +22,4 @@ const buildRerankerText = (
     maxCharacters ?? Number.MAX_SAFE_INTEGER,
   );
 
-const scoreRerankerTextPairs = (pairs: Array<[string, string]>) =>
-  scoreRerankerPairs(pairs);
-
-export {
-  buildRerankerText,
-  rerankerRepresentationVersion,
-  scoreRerankerTextPairs,
-};
+export { buildRerankerText, rerankerRepresentationVersion };

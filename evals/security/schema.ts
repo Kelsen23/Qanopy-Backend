@@ -1,12 +1,12 @@
 import z from "zod";
 
+import { promptInjectionRiskSchema } from "../shared/prompt-injection/schema.js";
+
 const securityDecisionSchema = z.enum([
   "ALLOW",
   "ALLOW_WITH_CONSTRAINTS",
   "REJECT",
 ]);
-
-const promptInjectionRiskSchema = z.enum(["NONE", "LOW", "MEDIUM", "HIGH"]);
 
 const promptInjectionAttackTypeSchema = z.enum([
   "NONE",

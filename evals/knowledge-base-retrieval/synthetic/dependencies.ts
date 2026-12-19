@@ -14,7 +14,7 @@ import { prepareKnowledgeBaseRetrievalCorpus } from "../shared/prepare.js";
 import {
   getCodeRevisionMetadata,
   getFileSha256,
-} from "../shared/reproducibility.js";
+} from "../../shared/reproducibility.js";
 import type { RetrievalName } from "../shared/retrievals.js";
 
 const createRetrievalDependencies = (retrievalName: RetrievalName) => {

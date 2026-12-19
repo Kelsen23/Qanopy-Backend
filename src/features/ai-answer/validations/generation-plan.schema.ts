@@ -7,7 +7,7 @@ const MAX_RETRIEVAL_OBJECTIVES_PER_SOURCE = 4;
 const MAX_TOTAL_OBJECTIVES = 12;
 
 const retrievalSourceTypeSchema = z.enum([
-  "INTERNAL_AI_ANSWERS",
+  "INTERNAL_KNOWLEDGE",
   "KNOWLEDGE_BASE",
   "WEB",
 ]);

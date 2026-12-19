@@ -8,14 +8,15 @@ import {
   lockQuestionForSimilarQuestions,
   resetSimilarQuestionsProcessing,
 } from "../similar-questions/similar-questions-state.service.js";
-import { denseCandidateLimit } from "../similar-questions/similar-questions.shared.js";
+import {
+  denseCandidateLimit,
+  similarQuestionsRetrievalVersion,
+} from "../similar-questions/similar-questions.shared.js";
 
 import QuestionEmbedding from "../../models/question-embedding.model.js";
 import QuestionVersion from "../../models/question-version.model.js";
 import SimilarQuestion from "../../models/similar-question.model.js";
 import Question from "../../models/question.model.js";
-
-const similarQuestionsRetrievalVersion = "dense-v1";
 
 const runReadySideEffectsIfCurrent = async ({
   questionId,

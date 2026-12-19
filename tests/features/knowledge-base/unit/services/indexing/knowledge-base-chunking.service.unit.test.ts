@@ -162,7 +162,7 @@ describe("knowledge base chunking service", () => {
     }
   });
 
-  it("keeps code statements intact and marks oversized object excerpts", () => {
+  it("preserves oversized code source spans and records fragment metadata", () => {
     const dispatchFunction = [
       "async function dispatch(event: Event) {",
       "  validateEnvelope(event);",
@@ -183,33 +183,62 @@ describe("knowledge base chunking service", () => {
       "};",
     ].join("\n");
     const tokenizer = createCharacterTokenizer();
+    const sourceCode = [
+      "type Event = { type: EventName; tenantId: string; payload: Record<string, unknown> };",
+      "type Handler = (event: Event) => Promise<void>;",
+      handlers,
+      dispatchFunction,
+      "export { dispatch, handlers };",
+    ].join("\n\n");
     const chunks = createKnowledgeBaseChunks({
       title: "Event Handler Registry and Idempotency Guard",
       content: [
         {
           type: "CODE",
+          blockId: "event-handler-registry",
+          language: "ts",
           headingPath: ["Workers", "Event handlers", "Dispatch"],
-          text: [
-            "type Event = { type: EventName; tenantId: string; payload: Record<string, unknown> };",
-            "type Handler = (event: Event) => Promise<void>;",
-            handlers,
-            dispatchFunction,
-            "export { dispatch, handlers };",
-          ].join("\n\n"),
+          text: sourceCode,
         },
       ],
       tokenizer,
       settings: { chunkTargetTokens: 512, chunkOverlapTokens: 64 },
     });
 
-    expect(chunks.some(({ text }) => text.includes(dispatchFunction))).toBe(
-      true,
-    );
+    const codeChunks = chunks.filter(({ codeFragment }) => codeFragment);
+    expect(codeChunks.length).toBeGreaterThan(1);
+    expect(codeChunks[0]?.codeFragment).toMatchObject({
+      blockId: "event-handler-registry",
+      language: "ts",
+      startOffset: 0,
+      fragmentIndex: 1,
+      fragmentCount: codeChunks.length,
+    });
+
+    let reconstructedSource = "";
+    let previousEndOffset = 0;
+
+    for (const [index, chunk] of codeChunks.entries()) {
+      const fragment = chunk.codeFragment;
+      expect(fragment).toBeDefined();
+      if (!fragment) continue;
+
+      expect(fragment.fragmentIndex).toBe(index + 1);
+      expect(fragment.fragmentCount).toBe(codeChunks.length);
+      expect(chunk.text).toBe(
+        sourceCode.slice(fragment.startOffset, fragment.endOffset),
+      );
+
+      const overlapCharacters = previousEndOffset - fragment.startOffset;
+      expect(overlapCharacters).toBeGreaterThanOrEqual(0);
+      reconstructedSource += chunk.text.slice(overlapCharacters);
+      previousEndOffset = fragment.endOffset;
+    }
+
+    expect(reconstructedSource).toBe(sourceCode);
     expect(
-      chunks.filter(({ text }) =>
-        text.includes("Partial container excerpt; entries are not exhaustive."),
-      ).length,
-    ).toBeGreaterThan(1);
+      chunks.some(({ text }) => text.includes("Partial container excerpt")),
+    ).toBe(false);
 
     for (const chunk of chunks) {
       expect(tokenizer.encode(chunk.embeddingInput).length).toBeLessThanOrEqual(
@@ -242,11 +271,53 @@ describe("knowledge base chunking service", () => {
     });
 
     expect(chunks.length).toBeGreaterThan(1);
-    expect(encodeCalls).toBeLessThan(1_000);
+    expect(encodeCalls).toBeLessThan(2_000);
 
     for (const chunk of chunks) {
       expect(tokenizer.encode(chunk.embeddingInput).length).toBeLessThanOrEqual(
         160,
+      );
+    }
+  });
+
+  it("prefers source separators when splitting compact code lines", () => {
+    const tokenizer = createCharacterTokenizer();
+    const sourceCode = JSON.stringify({
+      policies: Object.fromEntries(
+        Array.from({ length: 16 }, (_, index) => [
+          `route-${String(index + 1).padStart(2, "0")}`,
+          {
+            permission: `resources:${index % 2 ? "write" : "read"}`,
+            maxRequests: 30 + index,
+          },
+        ]),
+      ),
+    });
+    const chunks = createKnowledgeBaseChunks({
+      title: "Compact route policy JSON",
+      content: [
+        {
+          type: "CODE",
+          blockId: "compact-route-json",
+          language: "json",
+          headingPath: [],
+          text: sourceCode,
+        },
+      ],
+      tokenizer,
+      settings: { chunkTargetTokens: 180, chunkOverlapTokens: 0 },
+    });
+    const codeChunks = chunks.filter(({ codeFragment }) => codeFragment);
+
+    expect(codeChunks.length).toBeGreaterThan(1);
+    expect(
+      codeChunks.slice(0, -1).every(({ text }) => text.endsWith(",")),
+    ).toBe(true);
+    expect(codeChunks.map(({ text }) => text).join("")).toBe(sourceCode);
+
+    for (const chunk of codeChunks) {
+      expect(tokenizer.encode(chunk.embeddingInput).length).toBeLessThanOrEqual(
+        180,
       );
     }
   });

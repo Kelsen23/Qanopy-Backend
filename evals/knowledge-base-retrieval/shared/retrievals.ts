@@ -1,5 +1,7 @@
 import type { KnowledgeBaseRetrievalName } from "../../../src/features/knowledge-base/services/retrieval/retrieval.types.js";
 
+import { parseDatasetArgument } from "../../shared/cli/parse-dataset.js";
+
 import {
   KNOWLEDGE_BASE_HNSW_EF_CONSTRUCTION,
   KNOWLEDGE_BASE_HNSW_EF_SEARCH,
@@ -10,7 +12,7 @@ import {
   knowledgeBaseBm25B,
   knowledgeBaseBm25K1,
 } from "../../../src/features/knowledge-base/services/retrieval/bm25/knowledge-base-bm25-retrieval.service.js";
-import { knowledgeBaseRrfK } from "../../../src/features/knowledge-base/services/retrieval/knowledge-base-retrieval.shared.js";
+import { reciprocalRankFusionDefaultK } from "../../../src/shared/retrieval/reciprocal-rank-fusion.util.js";
 
 type RetrievalName = KnowledgeBaseRetrievalName;
 type DatasetName = "dev" | "holdout" | "regression";
@@ -25,26 +27,16 @@ const retrievalNames: RetrievalName[] = [
   "bm25-splade-rrf-v1",
 ];
 
-const parseDatasetName = (args: string[]): DatasetName => {
-  const argumentIndex = args.findIndex((argument) => argument === "--dataset");
-  const separateValue =
-    argumentIndex >= 0 ? args[argumentIndex + 1] : undefined;
-  const inlineValue = args
-    .find((argument) => argument.startsWith("--dataset="))
-    ?.slice("--dataset=".length);
-  const value = separateValue ?? inlineValue ?? "dev";
-
-  if (!value || value.startsWith("--")) {
-    throw new Error(
+const parseDatasetName = (args: string[]): DatasetName =>
+  parseDatasetArgument({
+    args,
+    supportedDatasets: ["dev", "holdout", "regression"],
+    defaultDataset: "dev",
+    missingValueMessage:
       "Missing value for --dataset. Expected dev, holdout, or regression.",
-    );
-  }
-  if (value === "dev" || value === "holdout" || value === "regression") {
-    return value;
-  }
-
-  throw new Error(`Unsupported Knowledge Base retrieval dataset: ${value}`);
-};
+    unsupportedValueMessage: (value) =>
+      `Unsupported Knowledge Base retrieval dataset: ${value}`,
+  });
 
 const parseRetrievalName = (args: string[]): RetrievalName => {
   const argument = args.find(
@@ -91,7 +83,7 @@ const getRetrievalMetadata = (retrievalName: RetrievalName) => ({
     ? { bm25: { k1: knowledgeBaseBm25K1, b: knowledgeBaseBm25B } }
     : {}),
   ...(retrievalName.includes("rrf")
-    ? { fusion: "reciprocal-rank-fusion", rrfK: knowledgeBaseRrfK }
+    ? { fusion: "reciprocal-rank-fusion", rrfK: reciprocalRankFusionDefaultK }
     : {}),
 });
 

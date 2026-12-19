@@ -14,7 +14,7 @@ type EmbedBatch = (inputs: string[]) => Promise<DenseEmbedding[]>;
 
 const DEFAULT_EMBEDDING_CACHE_DIRECTORY = fileURLToPath(
   new URL(
-    "../../../.eval-results/knowledge-base-retrieval/cache/dense-embeddings.v1",
+    "../../.eval-results/knowledge-base-retrieval/cache/dense-embeddings.v1",
     import.meta.url,
   ),
 );
@@ -57,9 +57,11 @@ const createDenseEmbeddingCache = async ({
     try {
       const parsed: unknown = JSON.parse(await readFile(filename, "utf8"));
       const embedding = parseCachedEmbedding(parsed);
+
       if (embedding) return embedding;
 
       await unlink(filename).catch(() => undefined);
+
       return undefined;
     } catch (error) {
       if (
@@ -72,8 +74,10 @@ const createDenseEmbeddingCache = async ({
 
       if (error instanceof SyntaxError) {
         await unlink(filename).catch(() => undefined);
+
         return undefined;
       }
+
       throw error;
     }
   };
@@ -107,14 +111,18 @@ const createDenseEmbeddingCache = async ({
       if (cachedEmbedding) {
         embeddingsByKey.set(key, cachedEmbedding);
         cacheHits += 1;
+
         continue;
       }
 
-      if (!missingByKey.has(key)) missingByKey.set(key, inputs[index] ?? "");
+      if (!missingByKey.has(key)) {
+        missingByKey.set(key, inputs[index] ?? "");
+      }
     }
 
     if (missingByKey.size > 0) {
       await mkdir(directory, { recursive: true });
+
       const missingEntries = [...missingByKey.entries()];
       const generatedEmbeddings = await embedBatch(
         missingEntries.map(([, input]) => input),
@@ -151,14 +159,20 @@ const createDenseEmbeddingCache = async ({
 
         try {
           await link(temporaryFilename, cacheFilename);
+
           embeddingsByKey.set(key, generatedEmbedding);
           cacheMisses += 1;
         } catch (error) {
-          if (!(error instanceof Error) || !("code" in error)) throw error;
+          if (!(error instanceof Error) || !("code" in error)) {
+            throw error;
+          }
 
-          if (error.code !== "EEXIST") throw error;
+          if (error.code !== "EEXIST") {
+            throw error;
+          }
 
           const winningEmbedding = await readCachedEmbedding(key);
+
           if (!winningEmbedding) {
             throw new Error(
               "Concurrent dense embedding cache entry is invalid",
@@ -175,7 +189,9 @@ const createDenseEmbeddingCache = async ({
     return keys.map((key) => {
       const embedding = embeddingsByKey.get(key);
 
-      if (!embedding) throw new Error("Dense embedding cache entry is missing");
+      if (!embedding) {
+        throw new Error("Dense embedding cache entry is missing");
+      }
 
       return embedding;
     });

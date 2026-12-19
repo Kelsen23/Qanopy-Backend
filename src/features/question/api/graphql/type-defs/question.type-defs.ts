@@ -109,7 +109,6 @@ const questionTypeDefs = gql`
     body: String!
     confidence: QuestionAiAnswerConfidence!
     meta: JSON!
-    isPublished: Boolean
     createdAt: String!
     updatedAt: String
   }
@@ -326,13 +325,12 @@ const questionTypeDefs = gql`
   type AiAnswersCursor {
     id: String!
     createdAt: String!
-    publishedPriority: Int!
   }
 
   type FeedbacksOnAiAnswerCursor {
     id: String!
     createdAt: String!
-    publishedPriority: Int!
+    requesterPriority: Int!
   }
 
   # Cursor Inputs
@@ -394,13 +392,12 @@ const questionTypeDefs = gql`
   input AiAnswersCursorInput {
     id: String!
     createdAt: String!
-    publishedPriority: Int!
   }
 
   input FeedbacksOnAiAnswerCursorInput {
     id: String!
     createdAt: String!
-    publishedPriority: Int!
+    requesterPriority: Int!
   }
 
   extend type Query {

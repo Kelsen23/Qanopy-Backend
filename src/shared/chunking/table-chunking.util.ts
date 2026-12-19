@@ -1,18 +1,18 @@
-import type { KnowledgeBaseTokenizer } from "./knowledge-base-tokenizer.util.js";
+import type { EmbeddingTokenizer } from "../../infrastructure/llm-gateway/utils/embedding-tokenizer.util.js";
 
-type KnowledgeBaseTableChunk = {
+type TableChunk = {
   text: string;
   prefix: string;
 };
 
-type ParsedKnowledgeBaseTable = {
+type ParsedTable = {
   headerRows: string[];
   separator: string | null;
   headerCells: string[];
   rows: string[][];
 };
 
-const parseKnowledgeBaseTable = (text: string): ParsedKnowledgeBaseTable => {
+const parseTable = (text: string): ParsedTable => {
   const lines = text
     .split(/\r?\n/)
     .map((line) => line.trim())
@@ -85,7 +85,7 @@ const fitPrefixToText = (
   prefix: string,
   text: string,
   targetTokens: number,
-  tokenizer: KnowledgeBaseTokenizer,
+  tokenizer: EmbeddingTokenizer,
 ) => {
   const prefixTokens = tokenizer.encode(prefix);
   const textTokenCount = tokenizer.encode(text).length;
@@ -115,7 +115,7 @@ const fitPrefixToText = (
 const splitTextAtTokenBoundaries = (
   text: string,
   tokenLimit: number,
-  tokenizer: KnowledgeBaseTokenizer,
+  tokenizer: EmbeddingTokenizer,
 ) => {
   let remainingTokens = tokenizer.encode(text);
   const parts: string[] = [];
@@ -162,9 +162,9 @@ const splitOversizedRow = ({
   headerCells: string[];
   prefix: string;
   targetTokens: number;
-  tokenizer: KnowledgeBaseTokenizer;
-}): KnowledgeBaseTableChunk[] => {
-  const chunks: KnowledgeBaseTableChunk[] = [];
+  tokenizer: EmbeddingTokenizer;
+}): TableChunk[] => {
+  const chunks: TableChunk[] = [];
 
   row.forEach((cell, columnIndex) => {
     const columnName = headerCells[columnIndex] || `Column ${columnIndex + 1}`;
@@ -251,7 +251,7 @@ const splitOversizedRow = ({
   return chunks;
 };
 
-const splitKnowledgeBaseTable = ({
+const splitTable = ({
   text,
   prefix,
   targetTokens,
@@ -260,9 +260,9 @@ const splitKnowledgeBaseTable = ({
   text: string;
   prefix: string;
   targetTokens: number;
-  tokenizer: KnowledgeBaseTokenizer;
-}): KnowledgeBaseTableChunk[] => {
-  const table = parseKnowledgeBaseTable(text);
+  tokenizer: EmbeddingTokenizer;
+}): TableChunk[] => {
+  const table = parseTable(text);
   const headerText = [
     ...table.headerRows,
     ...(table.separator ? [table.separator] : []),
@@ -306,7 +306,7 @@ const splitKnowledgeBaseTable = ({
     );
   }
 
-  const chunks: KnowledgeBaseTableChunk[] = [];
+  const chunks: TableChunk[] = [];
   let currentRows: string[] = [];
 
   const getChunkText = (rows: string[]) =>
@@ -363,5 +363,5 @@ const splitKnowledgeBaseTable = ({
   return chunks;
 };
 
-export { splitKnowledgeBaseTable };
-export type { KnowledgeBaseTableChunk };
+export { splitTable };
+export type { TableChunk };

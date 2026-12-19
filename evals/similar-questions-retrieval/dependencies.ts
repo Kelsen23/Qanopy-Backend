@@ -26,7 +26,7 @@ import findDenseRerankerQuestionCandidates from "../../src/features/question/ser
 import findSpladeQuestionCandidates from "../../src/features/question/services/similar-questions/retrieval/splade/splade-retrieval.service.js";
 
 import { closeColbertEmbeddingWorker } from "../../src/features/question/services/embedding/colbert/colbert-embedding-worker.service.js";
-import { closeRerankerWorker } from "../../src/features/question/services/embedding/reranker/reranker-worker.service.js";
+import { closeRerankerWorker } from "../../src/infrastructure/retrieval/reranker/reranker-worker.service.js";
 import { closeSparseEmbeddingWorker } from "../../src/infrastructure/retrieval/splade/splade-embedding-worker.service.js";
 
 import { loadRetrievalCorpus, loadRetrievalEvalDataset } from "./load.js";

@@ -5,7 +5,6 @@ import type {
 } from "./retrieval.types.js";
 
 const knowledgeBaseRetrievalCandidateDepth = 100;
-const knowledgeBaseRrfK = 60;
 
 const matchesKnowledgeBaseRetrievalFilters = (
   document: KnowledgeBaseRetrievalDocument,
@@ -95,7 +94,6 @@ const validateRetrievalInput = ({
 export {
   compareKnowledgeBaseCandidates,
   knowledgeBaseRetrievalCandidateDepth,
-  knowledgeBaseRrfK,
   matchesKnowledgeBaseRetrievalFilters,
   toKnowledgeBaseRetrievalCandidate,
   validateRetrievalInput,

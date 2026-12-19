@@ -1,10 +1,10 @@
-import type { KnowledgeBaseTokenizer } from "./knowledge-base-tokenizer.util.js";
+import type { EmbeddingTokenizer } from "../../infrastructure/llm-gateway/utils/embedding-tokenizer.util.js";
 
-type KnowledgeBaseTextChunk = {
+type TextChunk = {
   text: string;
 };
 
-type KnowledgeBaseTextUnit = {
+type TextUnit = {
   text: string;
   separatorBefore: string;
 };
@@ -34,14 +34,14 @@ const fitsChunk = (
   text: string,
   prefix: string,
   targetTokens: number,
-  tokenizer: KnowledgeBaseTokenizer,
+  tokenizer: EmbeddingTokenizer,
 ) => tokenizer.encode(`${prefix}${text}`).length <= targetTokens;
 
 const splitOversizedSentence = (
   sentence: string,
   prefix: string,
   targetTokens: number,
-  tokenizer: KnowledgeBaseTokenizer,
+  tokenizer: EmbeddingTokenizer,
 ): string[] => {
   const sentenceTokens = tokenizer.encode(sentence);
   const parts: string[] = [];
@@ -95,7 +95,7 @@ const splitOversizedSentence = (
   return parts;
 };
 
-const renderUnits = (units: KnowledgeBaseTextUnit[]) =>
+const renderUnits = (units: TextUnit[]) =>
   units.reduce(
     (text, unit, index) =>
       `${text}${index === 0 ? "" : unit.separatorBefore}${unit.text}`,
@@ -103,11 +103,11 @@ const renderUnits = (units: KnowledgeBaseTextUnit[]) =>
   );
 
 const findOverlapStart = (
-  units: KnowledgeBaseTextUnit[],
+  units: TextUnit[],
   start: number,
   end: number,
   overlapTokens: number,
-  tokenizer: KnowledgeBaseTokenizer,
+  tokenizer: EmbeddingTokenizer,
 ) => {
   if (overlapTokens === 0) return end;
 
@@ -128,15 +128,15 @@ const findOverlapStart = (
   return overlapStart;
 };
 
-const packKnowledgeBaseTextUnits = (
-  units: KnowledgeBaseTextUnit[],
+const packTextUnits = (
+  units: TextUnit[],
   prefix: string,
   targetTokens: number,
   overlapTokens: number,
-  tokenizer: KnowledgeBaseTokenizer,
+  tokenizer: EmbeddingTokenizer,
   preserveWhitespace = false,
-): KnowledgeBaseTextChunk[] => {
-  const chunks: KnowledgeBaseTextChunk[] = [];
+): TextChunk[] => {
+  const chunks: TextChunk[] = [];
   let start = 0;
 
   while (start < units.length) {
@@ -193,7 +193,7 @@ const packKnowledgeBaseTextUnits = (
   return chunks;
 };
 
-const splitKnowledgeBaseProse = ({
+const splitProse = ({
   text,
   prefix,
   targetTokens,
@@ -204,13 +204,13 @@ const splitKnowledgeBaseProse = ({
   prefix: string;
   targetTokens: number;
   overlapTokens: number;
-  tokenizer: KnowledgeBaseTokenizer;
-}): KnowledgeBaseTextChunk[] => {
+  tokenizer: EmbeddingTokenizer;
+}): TextChunk[] => {
   const paragraphs = text
     .split(/\n\s*\n/)
     .map((paragraph) => paragraph.trim())
     .filter(Boolean);
-  const units: KnowledgeBaseTextUnit[] = [];
+  const units: TextUnit[] = [];
 
   paragraphs.forEach((paragraph, paragraphIndex) => {
     const paragraphSeparator = paragraphIndex > 0 ? "\n\n" : "";
@@ -249,14 +249,8 @@ const splitKnowledgeBaseProse = ({
     }
   });
 
-  return packKnowledgeBaseTextUnits(
-    units,
-    prefix,
-    targetTokens,
-    overlapTokens,
-    tokenizer,
-  );
+  return packTextUnits(units, prefix, targetTokens, overlapTokens, tokenizer);
 };
 
-export { packKnowledgeBaseTextUnits, splitKnowledgeBaseProse };
-export type { KnowledgeBaseTextUnit };
+export { packTextUnits, splitProse };
+export type { TextUnit };

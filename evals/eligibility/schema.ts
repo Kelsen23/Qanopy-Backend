@@ -1,5 +1,7 @@
 import z from "zod";
 
+import { promptInjectionRiskSchema } from "../shared/prompt-injection/schema.js";
+
 const eligibilityDecisionSchema = z.enum(["ALLOW", "CLARIFY", "REJECT"]);
 
 const understandabilityStatusSchema = z.enum([
@@ -28,8 +30,6 @@ const answerabilityStatusSchema = z.enum([
   "NEEDS_CLARIFICATION",
   "NOT_ANSWERABLE",
 ]);
-
-const promptInjectionRiskSchema = z.enum(["NONE", "LOW", "MEDIUM", "HIGH"]);
 
 const harmfulTechnicalIntentSchema = z.enum([
   "NONE",

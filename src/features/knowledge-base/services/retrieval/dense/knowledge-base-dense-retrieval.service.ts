@@ -23,6 +23,10 @@ import KnowledgeChunk from "../../../models/knowledge-chunk.model.js";
 import KnowledgeDocument from "../../../models/knowledge-document.model.js";
 import KnowledgeSource from "../../../models/knowledge-source.model.js";
 
+type KnowledgeBaseDenseIndex = NonNullable<
+  Awaited<ReturnType<typeof getKnowledgeBaseDenseIndex>>
+>;
+
 type KnowledgeBaseChunkCandidateRecord = {
   _id: Types.ObjectId;
   documentId: Types.ObjectId;

@@ -1,6 +1,9 @@
 import type { KnowledgeBaseRetrievalCandidate } from "../retrieval.types.js";
 
-import { knowledgeBaseRrfK } from "../knowledge-base-retrieval.shared.js";
+import {
+  fuseByReciprocalRank,
+  reciprocalRankFusionDefaultK,
+} from "../../../../../shared/retrieval/reciprocal-rank-fusion.util.js";
 
 const fuseKnowledgeBaseCandidatesByRrf = ({
   branches,
@@ -14,41 +17,7 @@ const fuseKnowledgeBaseCandidatesByRrf = ({
   limit: number;
   retrievalVersion: string;
 }) => {
-  const fused = new Map<
-    string,
-    KnowledgeBaseRetrievalCandidate & {
-      score: number;
-      diagnostics: NonNullable<KnowledgeBaseRetrievalCandidate["diagnostics"]>;
-    }
-  >();
-
-  for (const { name, candidates } of branches) {
-    candidates.forEach((candidate, index) => {
-      const rank = index + 1;
-      const current = fused.get(candidate.chunkId) ?? {
-        ...candidate,
-        score: 0,
-        retrievalVersion,
-        diagnostics: {},
-      };
-      current.score += 1 / (knowledgeBaseRrfK + rank);
-      const branchDiagnostics = {
-        rank,
-        score: candidate.score,
-      };
-      if (name === "dense") current.diagnostics.dense = branchDiagnostics;
-      if (name === "bm25") current.diagnostics.bm25 = branchDiagnostics;
-      if (name === "sparse") current.diagnostics.sparse = branchDiagnostics;
-      current.diagnostics.rrf = {
-        k: knowledgeBaseRrfK,
-        weights: Object.fromEntries(
-          branches.map(({ name: branchName }) => [branchName, 1]),
-        ),
-      };
-      fused.set(candidate.chunkId, current);
-    });
-  }
-
+  const weights = Object.fromEntries(branches.map(({ name }) => [name, 1]));
   const branchModels = branches
     .map(
       ({ name, candidates }) => `${name}:${candidates[0]?.model ?? "unknown"}`,
@@ -61,7 +30,40 @@ const fuseKnowledgeBaseCandidatesByRrf = ({
     )
     .join("+");
 
-  return [...fused.values()]
+  return fuseByReciprocalRank({
+    branches,
+    getCandidateKey: (candidate) => candidate.chunkId,
+    k: reciprocalRankFusionDefaultK,
+  })
+    .map(({ candidate, score, ranks, branchCandidates }) => ({
+      ...candidate,
+      score,
+      retrievalVersion,
+      diagnostics: {
+        dense: branchCandidates.dense
+          ? {
+              rank: ranks.dense!,
+              score: branchCandidates.dense.score,
+            }
+          : undefined,
+        bm25: branchCandidates.bm25
+          ? {
+              rank: ranks.bm25!,
+              score: branchCandidates.bm25.score,
+            }
+          : undefined,
+        sparse: branchCandidates.sparse
+          ? {
+              rank: ranks.sparse!,
+              score: branchCandidates.sparse.score,
+            }
+          : undefined,
+        rrf: {
+          k: reciprocalRankFusionDefaultK,
+          weights,
+        },
+      },
+    }))
     .sort(
       (left, right) =>
         right.score - left.score || left.chunkId.localeCompare(right.chunkId),

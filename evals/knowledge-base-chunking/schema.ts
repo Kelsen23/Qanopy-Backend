@@ -1,5 +1,16 @@
 import z from "zod";
 
+import {
+  chunkingContentBlockSchema,
+  chunkingContentTypeSchema,
+  chunkingJudgeCriticalFailureSchema,
+  chunkingJudgeDimensionJudgmentSchema,
+  chunkingJudgeDimensionSchema,
+  chunkingJudgeOverlapJudgmentSchema,
+  chunkingJudgeResultSchema,
+  chunkingJudgeScoreSchema,
+} from "../shared/chunking-judge/schema.js";
+
 const nonEmptyTextSchema = z.string().trim().min(1, "Text must not be empty");
 
 const uniqueStrings = (name: string) =>
@@ -9,24 +20,6 @@ const uniqueStrings = (name: string) =>
       (values) => new Set(values).size === values.length,
       `${name} must be unique`,
     );
-
-const knowledgeBaseChunkingContentTypeSchema = z.enum([
-  "PROSE",
-  "CODE",
-  "TABLE",
-  "WARNING",
-  "LIST",
-  "OTHER",
-]);
-
-const knowledgeBaseChunkingContentBlockSchema = z
-  .object({
-    blockId: nonEmptyTextSchema,
-    type: knowledgeBaseChunkingContentTypeSchema,
-    headingPath: z.array(nonEmptyTextSchema),
-    text: z.string(),
-  })
-  .strict();
 
 const knowledgeBaseChunkingPurposeBuiltSourceSchema = z
   .object({
@@ -55,12 +48,11 @@ const knowledgeBaseChunkingEvalInputSchema = z
   .object({
     documentId: nonEmptyTextSchema,
     title: nonEmptyTextSchema,
-    blocks: z.array(knowledgeBaseChunkingContentBlockSchema),
+    blocks: z.array(chunkingContentBlockSchema),
   })
   .strict()
   .superRefine(({ blocks }, context) => {
     const blockIds = blocks.map(({ blockId }) => blockId);
-
     if (new Set(blockIds).size !== blockIds.length) {
       context.addIssue({
         code: z.ZodIssueCode.custom,
@@ -94,7 +86,6 @@ const knowledgeBaseChunkingEvalCaseSetSchema = z
           message: `Duplicate case ID: ${id}`,
         });
       }
-
       if (documentIds.has(input.documentId)) {
         context.addIssue({
           code: z.ZodIssueCode.custom,
@@ -102,122 +93,22 @@ const knowledgeBaseChunkingEvalCaseSetSchema = z
           message: `Duplicate document ID: ${input.documentId}`,
         });
       }
-
       caseIds.add(id);
       documentIds.add(input.documentId);
     });
   });
 
-const knowledgeBaseChunkingQualityScoreSchema = z.union([
-  z.literal(0),
-  z.literal(1),
-  z.literal(2),
-  z.literal(3),
-]);
-
-const knowledgeBaseChunkingDimensionSchema = z.enum([
-  "meaningAndContentPreservation",
-  "boundaryCoherence",
-  "contextSufficiency",
-  "structureHandling",
-  "overlapUsefulness",
-  "semanticFocus",
-]);
-
-const knowledgeBaseChunkingDimensionJudgmentSchema = z
-  .object({
-    score: knowledgeBaseChunkingQualityScoreSchema,
-    evidence: nonEmptyTextSchema.max(600),
-    chunkIndices: z.array(z.number().int().nonnegative()),
-    sourceBlockIds: uniqueStrings("Source block IDs"),
-  })
-  .strict()
-  .superRefine(({ chunkIndices }, context) => {
-    if (new Set(chunkIndices).size !== chunkIndices.length) {
-      context.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["chunkIndices"],
-        message: "Chunk indices must be unique",
-      });
-    }
-  });
-
-const knowledgeBaseChunkingOverlapJudgmentSchema = z
-  .object({
-    score: knowledgeBaseChunkingQualityScoreSchema.nullable(),
-    evidence: nonEmptyTextSchema.max(600),
-    chunkIndices: z.array(z.number().int().nonnegative()),
-    sourceBlockIds: uniqueStrings("Source block IDs"),
-    notApplicableReason: nonEmptyTextSchema.max(300).nullable(),
-  })
-  .strict()
-  .superRefine(({ score, notApplicableReason, chunkIndices }, context) => {
-    if (new Set(chunkIndices).size !== chunkIndices.length) {
-      context.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["chunkIndices"],
-        message: "Chunk indices must be unique",
-      });
-    }
-
-    if (score === null && notApplicableReason === null) {
-      context.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["notApplicableReason"],
-        message: "A not-applicable judgment requires a reason",
-      });
-    }
-
-    if (score !== null && notApplicableReason !== null) {
-      context.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["notApplicableReason"],
-        message: "A not-applicable reason requires a NOT_APPLICABLE score",
-      });
-    }
-  });
-
-const knowledgeBaseChunkingCriticalFailureSchema = z
-  .object({
-    dimension: knowledgeBaseChunkingDimensionSchema,
-    finding: nonEmptyTextSchema.max(600),
-    chunkIndices: z.array(z.number().int().nonnegative()),
-    sourceBlockIds: uniqueStrings("Source block IDs"),
-  })
-  .strict()
-  .superRefine(({ chunkIndices, sourceBlockIds }, context) => {
-    if (new Set(chunkIndices).size !== chunkIndices.length) {
-      context.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["chunkIndices"],
-        message: "Chunk indices must be unique",
-      });
-    }
-
-    if (chunkIndices.length === 0 && sourceBlockIds.length === 0) {
-      context.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: "A critical failure must reference a chunk or source block",
-      });
-    }
-  });
-
-const knowledgeBaseChunkingJudgeResultSchema = z
-  .object({
-    dimensions: z
-      .object({
-        meaningAndContentPreservation:
-          knowledgeBaseChunkingDimensionJudgmentSchema,
-        boundaryCoherence: knowledgeBaseChunkingDimensionJudgmentSchema,
-        contextSufficiency: knowledgeBaseChunkingDimensionJudgmentSchema,
-        structureHandling: knowledgeBaseChunkingDimensionJudgmentSchema,
-        overlapUsefulness: knowledgeBaseChunkingOverlapJudgmentSchema,
-        semanticFocus: knowledgeBaseChunkingDimensionJudgmentSchema,
-      })
-      .strict(),
-    criticalFailures: z.array(knowledgeBaseChunkingCriticalFailureSchema),
-  })
-  .strict();
+const knowledgeBaseChunkingContentTypeSchema = chunkingContentTypeSchema;
+const knowledgeBaseChunkingContentBlockSchema = chunkingContentBlockSchema;
+const knowledgeBaseChunkingQualityScoreSchema = chunkingJudgeScoreSchema;
+const knowledgeBaseChunkingDimensionSchema = chunkingJudgeDimensionSchema;
+const knowledgeBaseChunkingDimensionJudgmentSchema =
+  chunkingJudgeDimensionJudgmentSchema;
+const knowledgeBaseChunkingOverlapJudgmentSchema =
+  chunkingJudgeOverlapJudgmentSchema;
+const knowledgeBaseChunkingCriticalFailureSchema =
+  chunkingJudgeCriticalFailureSchema;
+const knowledgeBaseChunkingJudgeResultSchema = chunkingJudgeResultSchema;
 
 type KnowledgeBaseChunkingContentType = z.infer<
   typeof knowledgeBaseChunkingContentTypeSchema

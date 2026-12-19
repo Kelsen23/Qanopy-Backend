@@ -1,9 +1,6 @@
-import type { KnowledgeBaseTokenizer } from "./knowledge-base-tokenizer.util.js";
+import type { EmbeddingTokenizer } from "../../infrastructure/llm-gateway/utils/embedding-tokenizer.util.js";
 
-import {
-  packKnowledgeBaseTextUnits,
-  splitKnowledgeBaseProse,
-} from "./knowledge-base-prose-chunking.util.js";
+import { packTextUnits, splitProse } from "./prose-chunking.util.js";
 
 const getListIndentation = (line: string) =>
   (line.match(/^\s*/) ?? [""])[0].replace(/\t/g, "  ").length;
@@ -11,7 +8,7 @@ const getListIndentation = (line: string) =>
 const isListItem = (line: string) =>
   /^\s*(?:[-*+]\s+|\d+[.)]\s+|[A-Za-z][.)]\s+)/.test(line);
 
-const splitKnowledgeBaseList = ({
+const splitList = ({
   text,
   prefix,
   targetTokens,
@@ -22,7 +19,7 @@ const splitKnowledgeBaseList = ({
   prefix: string;
   targetTokens: number;
   overlapTokens: number;
-  tokenizer: KnowledgeBaseTokenizer;
+  tokenizer: EmbeddingTokenizer;
 }) => {
   const items: string[] = [];
   let currentLines: string[] = [];
@@ -69,7 +66,7 @@ const splitKnowledgeBaseList = ({
       ];
     }
 
-    return splitKnowledgeBaseProse({
+    return splitProse({
       text: item,
       prefix,
       targetTokens,
@@ -81,13 +78,7 @@ const splitKnowledgeBaseList = ({
     }));
   });
 
-  return packKnowledgeBaseTextUnits(
-    units,
-    prefix,
-    targetTokens,
-    overlapTokens,
-    tokenizer,
-  );
+  return packTextUnits(units, prefix, targetTokens, overlapTokens, tokenizer);
 };
 
-export { splitKnowledgeBaseList };
+export { splitList };

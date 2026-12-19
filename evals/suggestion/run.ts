@@ -8,6 +8,8 @@ import generateQuestionImprovementSuggestion from "../../src/features/question/s
 import { llmGatewayConfig } from "../../src/infrastructure/llm-gateway/llm-gateway.config.js";
 import { suggestionEvalJudgeEnvSchema } from "../../src/infrastructure/llm-gateway/validations/llm-gateway.schema.js";
 
+import { parseArgument } from "../shared/cli/parse-argument.js";
+import { parseDatasetArgument } from "../shared/cli/parse-dataset.js";
 import { loadSuggestionEvalCases } from "./load.js";
 import {
   runSuggestionEval,
@@ -38,37 +40,16 @@ const datasetConfigs: Record<DatasetName, DatasetConfig> = {
   },
 };
 
-const parseArgument = (args: string[], name: string) => {
-  const argumentIndex = args.findIndex((arg) => arg === name);
-  if (argumentIndex >= 0) {
-    const value = args[argumentIndex + 1];
-    if (!value || value.startsWith("--") || !value.trim()) {
-      throw new Error(`Missing value for ${name}`);
-    }
-    return value;
-  }
-
-  const inlineArgument = args.find((arg) => arg.startsWith(`${name}=`));
-  const inlineValue = inlineArgument?.slice(name.length + 1);
-
-  if (inlineArgument && !inlineValue?.trim()) {
-    throw new Error(`Missing value for ${name}`);
-  }
-
-  return inlineValue;
-};
-
-const parseDatasetName = (args: string[]): DatasetName => {
-  const dataset = parseArgument(args, "--dataset") ?? "dev";
-
-  if (dataset === "dev" || dataset === "holdout" || dataset === "regression") {
-    return dataset;
-  }
-
-  throw new Error(
-    `Unsupported suggestion eval dataset: ${dataset}. Expected dev, holdout, or regression.`,
-  );
-};
+const parseDatasetName = (args: string[]): DatasetName =>
+  parseDatasetArgument({
+    args,
+    supportedDatasets: ["dev", "holdout", "regression"],
+    defaultDataset: "dev",
+    missingValueMessage:
+      "Missing value for --dataset. Expected dev, holdout, or regression.",
+    unsupportedValueMessage: (value) =>
+      `Unsupported suggestion eval dataset: ${value}. Expected dev, holdout, or regression.`,
+  });
 
 const getGitCommit = () => {
   try {

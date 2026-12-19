@@ -8,12 +8,12 @@ import { indexKnowledgeBaseRevision } from "../services/indexing/knowledge-base-
 import connectMongoDB from "../../../infrastructure/database/mongodb.config.js";
 import { redisMessagingClientConnection } from "../../../infrastructure/redis/redis.config.js";
 
-import { loadKnowledgeBaseTokenizer } from "../utils/knowledge-base-tokenizer.util.js";
+import { loadEmbeddingTokenizer } from "../../../infrastructure/llm-gateway/utils/embedding-tokenizer.util.js";
 import { createWorkerEventHandlers } from "../../../infrastructure/queues/utils/shared.js";
 
 const startWorker = async () => {
   await connectMongoDB(process.env.MONGO_URI as string);
-  await loadKnowledgeBaseTokenizer();
+  await loadEmbeddingTokenizer();
   await startKnowledgeBaseIndexReconciliation();
 
   const handlers = createWorkerEventHandlers("knowledgeBaseIndex");

@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { getKnowledgeBaseChunkerVersion } from "../../src/features/knowledge-base/services/indexing/knowledge-base-chunking.service.js";
 import knowledgeBaseIndexConfig from "../../src/features/knowledge-base/config/knowledge-base-index.config.js";
 import { getLlmFeatureRoute } from "../../src/infrastructure/llm-gateway/llm-gateway.config.js";
-import { loadKnowledgeBaseTokenizer } from "../../src/features/knowledge-base/utils/knowledge-base-tokenizer.util.js";
+import { loadEmbeddingTokenizer } from "../../src/infrastructure/llm-gateway/utils/embedding-tokenizer.util.js";
 
 import {
   KNOWLEDGE_BASE_CHUNKING_JUDGE_MAX_TOKENS,
@@ -139,23 +139,24 @@ const run = async () => {
 
   const embeddingRoute = getLlmFeatureRoute("embeddings").primary;
   const judgeRoute = getLlmFeatureRoute(
-    "knowledgeBaseChunkingEvalJudge",
+    "chunkingEvalJudge",
   ).primary;
   const settings = {
     chunkTargetTokens: options.chunkTargetTokens,
     chunkOverlapTokens: options.chunkOverlapTokens,
   };
-  const tokenizer =
-    cases.length > 0 ? await loadKnowledgeBaseTokenizer() : null;
+  const tokenizer = cases.length > 0 ? await loadEmbeddingTokenizer() : null;
   const preparedDataset = tokenizer
     ? prepareKnowledgeBaseChunkingDataset({ cases, tokenizer, settings })
     : { chunkerVersion: getKnowledgeBaseChunkerVersion(settings), cases: [] };
   const preparation = createKnowledgeBaseChunkingPreparation({
     dataset: options.dataset,
     datasetSha256: createHash("sha256").update(datasetContents).digest("hex"),
-    gitRevision: execFileSync("git", ["rev-parse", "HEAD"], {
-      encoding: "utf8",
-    }).trim(),
+    gitRevision:
+      process.env.GIT_REVISION ??
+      execFileSync("git", ["rev-parse", "HEAD"], {
+        encoding: "utf8",
+      }).trim(),
     tokenizer: {
       provider: embeddingRoute.provider,
       model: embeddingRoute.model,

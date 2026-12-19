@@ -94,13 +94,12 @@ type UnansweredQuestionsByUserCursor = {
 type AiAnswersCursor = {
   id: string;
   createdAt: string;
-  publishedPriority: number;
 };
 
 type FeedbacksOnAiAnswerCursor = {
   id: string;
   createdAt: number;
-  publishedPriority: number;
+  requesterPriority: number;
 };
 
 interface SearchQuestionStage {
@@ -493,27 +492,19 @@ const questionResolver = {
         };
       }
 
-      const [question, aiAnswer] = await Promise.all([
-        Question.aggregate([
-          {
-            $match: {
-              _id: new mongoose.Types.ObjectId(id),
-              isActive: true,
-              isDeleted: false,
-            },
+      const [question] = await Question.aggregate([
+        {
+          $match: {
+            _id: new mongoose.Types.ObjectId(id),
+            isActive: true,
+            isDeleted: false,
           },
-          ...buildProcessingStateLookupStages({
-            preserveMissing: true,
-            requireCurrentVersion: false,
-          }),
-          { $limit: 1 },
-        ]).then((questions) => questions[0] ?? null),
-        AiAnswer.findOne({
-          questionId: new mongoose.Types.ObjectId(id),
-          isPublished: true,
-        })
-          .select("questionVersion body confidence meta")
-          .lean(),
+        },
+        ...buildProcessingStateLookupStages({
+          preserveMissing: true,
+          requireCurrentVersion: false,
+        }),
+        { $limit: 1 },
       ]);
 
       if (!question) return null;
@@ -526,6 +517,14 @@ const questionResolver = {
       ) {
         throw new Error("Question processing state is stale");
       }
+
+      const aiAnswer = await AiAnswer.findOne({
+        questionId: new mongoose.Types.ObjectId(id),
+        questionVersion: question.currentVersion,
+      })
+        .sort({ aiAnswerVersion: -1 })
+        .select("questionVersion body confidence meta")
+        .lean();
 
       const owner = question.userId
         ? await loaders.userLoader.load(question.userId.toString())
@@ -2423,28 +2422,14 @@ const questionResolver = {
           : 10;
 
       const cursorCacheKey = cursor
-        ? [
-            cursor.id,
-            cursor.createdAt ?? "",
-            cursor.publishedPriority ?? "",
-          ].join(":")
+        ? [cursor.id, cursor.createdAt ?? ""].join(":")
         : "initial";
 
       const cacheKey = `aiAnswers:${questionId}:${sortOption}:${cursorCacheKey}:${normalizedLimitCount}`;
       const cached = await getRedisCacheClient().get(cacheKey);
       if (cached) return JSON.parse(cached);
 
-      const pipeline: any[] = [
-        { $match: { questionId } },
-
-        {
-          $addFields: {
-            publishedPriority: {
-              $cond: [{ $eq: ["$isPublished", true] }, 0, 1],
-            },
-          },
-        },
-      ];
+      const pipeline: any[] = [{ $match: { questionId } }];
 
       if (cursor) {
         if (!mongoose.isValidObjectId(cursor.id))
@@ -2455,21 +2440,13 @@ const questionResolver = {
         pipeline.push({
           $match: {
             $or: [
-              { publishedPriority: { $gt: cursor.publishedPriority ?? 0 } },
-
               {
-                publishedPriority: cursor.publishedPriority ?? 0,
                 createdAt:
                   sortOption === "NEWEST"
                     ? { $lt: cursor.createdAt }
                     : { $gt: cursor.createdAt },
               },
-
-              {
-                publishedPriority: cursor.publishedPriority ?? 0,
-                createdAt: cursor.createdAt,
-                _id: { $lt: cursorObjectId },
-              },
+              { createdAt: cursor.createdAt, _id: { $lt: cursorObjectId } },
             ],
           },
         });
@@ -2477,7 +2454,6 @@ const questionResolver = {
 
       pipeline.push({
         $sort: {
-          publishedPriority: 1,
           createdAt: sortOption === "NEWEST" ? -1 : 1,
           _id: -1,
         },
@@ -2493,7 +2469,6 @@ const questionResolver = {
           body: 1,
           confidence: 1,
           meta: 1,
-          isPublished: 1,
           createdAt: 1,
           updatedAt: 1,
         },
@@ -2511,7 +2486,6 @@ const questionResolver = {
         ? {
             id: lastAnswer.id,
             createdAt: lastAnswer.createdAt,
-            publishedPriority: lastAnswer.isPublished ? 0 : 1,
           }
         : null;
 
@@ -2560,22 +2534,10 @@ const questionResolver = {
         );
 
       const foundAiAnswer = await AiAnswer.findById(aiAnswerId)
-        .select("questionId isPublished")
+        .select("questionId")
         .lean();
 
       if (!foundAiAnswer) throw new HttpError("Ai answer not found", 404);
-
-      if (!foundAiAnswer.isPublished) {
-        const cachedQuestion = await getRedisCacheClient().get(
-          `question:${foundAiAnswer.questionId}`,
-        );
-        const foundQuestion = cachedQuestion
-          ? JSON.parse(cachedQuestion)
-          : await Question.findById(foundAiAnswer.questionId).select("userId");
-
-        if (foundQuestion.userId !== user.id)
-          throw new HttpError("Forbidden to access this route", 403);
-      }
 
       const normalizedLimitCount =
         Number.isInteger(limitCount) && Number(limitCount) > 0
@@ -2587,13 +2549,13 @@ const questionResolver = {
       const cursorCacheKey = cursor
         ? [
             cursor.id,
-            cursor.publishedPriority ?? "",
+            cursor.requesterPriority ?? "",
             cursor.createdAt ?? "",
           ].join(":")
         : "initial";
 
       const cached = await getRedisCacheClient().get(
-        `aiAnswerFeedbacks:${aiAnswerId}:${sortOption}:${requesterUserId}:${cursorCacheKey}:${normalizedLimitCount}`,
+        `aiAnswerFeedbacksV2:${aiAnswerId}:${sortOption}:${requesterUserId}:${cursorCacheKey}:${normalizedLimitCount}`,
       );
 
       if (cached) return JSON.parse(cached);
@@ -2612,7 +2574,7 @@ const questionResolver = {
 
       pipeline.push({
         $addFields: {
-          publishedPriority: {
+          requesterPriority: {
             $cond: [{ $eq: ["$userId", requesterUserId] }, 0, 1],
           },
         },
@@ -2621,7 +2583,7 @@ const questionResolver = {
       if (cursor) {
         if (
           !mongoose.isValidObjectId(cursor.id) ||
-          !Number.isFinite(cursor.publishedPriority) ||
+          !Number.isFinite(cursor.requesterPriority) ||
           !Number.isFinite(cursor.createdAt)
         )
           throw new HttpError("Invalid cursor", 400);
@@ -2631,10 +2593,10 @@ const questionResolver = {
         pipeline.push({
           $match: {
             $or: [
-              { publishedPriority: { $gt: cursor.publishedPriority } },
+              { requesterPriority: { $gt: cursor.requesterPriority } },
 
               {
-                publishedPriority: cursor.publishedPriority,
+                requesterPriority: cursor.requesterPriority,
                 createdAt:
                   sortOption === "NEWEST"
                     ? { $lt: new Date(cursor.createdAt) }
@@ -2642,7 +2604,7 @@ const questionResolver = {
               },
 
               {
-                publishedPriority: cursor.publishedPriority,
+                requesterPriority: cursor.requesterPriority,
                 createdAt: new Date(cursor.createdAt),
                 _id: { $lt: cursorObjectId },
               },
@@ -2653,7 +2615,7 @@ const questionResolver = {
 
       pipeline.push({
         $sort: {
-          publishedPriority: 1,
+          requesterPriority: 1,
           createdAt: sortOption === "NEWEST" ? -1 : 1,
           _id: -1,
         },
@@ -2703,7 +2665,7 @@ const questionResolver = {
         nextCursor: hasMore
           ? {
               id: last.id,
-              publishedPriority: last.userId === requesterUserId ? 0 : 1,
+              requesterPriority: last.userId === requesterUserId ? 0 : 1,
               createdAt: last.createdAt,
             }
           : null,
@@ -2711,7 +2673,7 @@ const questionResolver = {
       };
 
       await getRedisCacheClient().set(
-        `aiAnswerFeedbacks:${aiAnswerId}:${sortOption}:${requesterUserId}:${cursorCacheKey}:${normalizedLimitCount}`,
+        `aiAnswerFeedbacksV2:${aiAnswerId}:${sortOption}:${requesterUserId}:${cursorCacheKey}:${normalizedLimitCount}`,
         JSON.stringify(result),
         "EX",
         60 * 15,
