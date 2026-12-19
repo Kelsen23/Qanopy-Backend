@@ -10,6 +10,7 @@ import type { KnowledgeBaseRetrievalCandidate } from "../../../../../knowledge-b
 
 import { searchKnowledgeBase } from "../../../../../knowledge-base/services/retrieval/knowledge-base-search.service.js";
 import { KnowledgeBaseIndexUnavailableError } from "../../../../../knowledge-base/services/retrieval/knowledge-base-search.error.js";
+import aiAnswerRetrievalLimits from "../../../../config/ai-answer-retrieval.config.js";
 
 import {
   parseKnowledgeBaseSearchInput,
@@ -295,12 +296,16 @@ const executeKnowledgeBaseSearchToolCall = async ({
   evidenceTokenLimit: number;
   countEvidenceTokens: KnowledgeBaseEvidenceTokenCounter;
 }): Promise<KnowledgeBaseSearchToolExecutionResult> => {
+  const sourceLimits = aiAnswerRetrievalLimits.sources.KNOWLEDGE_BASE;
   const budgetResult = prepareKnowledgeBaseSearchCall({
     input,
     callsUsed,
-    callLimit,
+    callLimit: Math.min(callLimit, sourceLimits.maxCalls),
     evidenceTokensUsed,
-    evidenceTokenLimit,
+    evidenceTokenLimit: Math.min(
+      evidenceTokenLimit,
+      sourceLimits.maxEvidenceTokens,
+    ),
   });
 
   if (budgetResult.status !== "READY") {
