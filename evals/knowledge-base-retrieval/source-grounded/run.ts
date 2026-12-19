@@ -39,7 +39,7 @@ import {
 import {
   getCodeRevisionMetadata,
   getFileSha256,
-} from "../shared/reproducibility.js";
+} from "../../shared/reproducibility.js";
 import { calculateFactNdcgAtK } from "./metrics.js";
 import type { SourceDocument, SourceRetrievalCase } from "./schema.js";
 import { sourceDocumentSchema, sourceRetrievalCaseSchema } from "./schema.js";

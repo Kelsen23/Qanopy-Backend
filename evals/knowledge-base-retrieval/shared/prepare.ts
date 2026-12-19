@@ -15,7 +15,7 @@ import { getLlmFeatureRoute } from "../../../src/infrastructure/llm-gateway/llm-
 import {
   createDenseEmbeddingCache,
   fingerprintDenseEmbeddings,
-} from "./embedding-cache.js";
+} from "../../shared/dense-embedding-cache.js";
 
 type RetrievalCorpusPassage = Omit<
   KnowledgeBaseRetrievalDocument,
