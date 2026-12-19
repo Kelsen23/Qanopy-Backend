@@ -12,7 +12,7 @@ const internalKnowledgeIndexEnvSchema = z
       .number()
       .int()
       .min(0)
-      .default(64),
+      .default(32),
     AI_ANSWER_INTERNAL_KNOWLEDGE_EMBEDDING_BATCH_SIZE: z.coerce
       .number()
       .int()

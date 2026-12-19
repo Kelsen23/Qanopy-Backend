@@ -33,7 +33,7 @@ type MarkdownBlock = {
   language?: string;
 };
 
-const INTERNAL_KNOWLEDGE_CHUNK_OVERLAP_TOKENS = 64;
+const INTERNAL_KNOWLEDGE_CHUNK_OVERLAP_TOKENS = 32;
 const INTERNAL_KNOWLEDGE_CHUNK_TARGET_TOKENS = 512;
 const markdownHeadingPattern = /^\s{0,3}(#{1,6})\s+(.+?)\s*#*\s*$/;
 const markdownListPattern = /^\s*(?:[-+*]|\d+[.)])\s+/;
