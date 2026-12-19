@@ -23,6 +23,11 @@ type InternalKnowledgeEmbeddingResult = {
   dimensions: number | undefined;
 };
 
+type InternalKnowledgeEmbeddingOptions = {
+  batchSize?: number;
+  assertLease: () => Promise<void>;
+};
+
 const isValidVector = (vector: unknown): vector is number[] =>
   Array.isArray(vector) &&
   vector.length > 0 &&
@@ -30,7 +35,10 @@ const isValidVector = (vector: unknown): vector is number[] =>
 
 const createInternalKnowledgeEmbeddings = async (
   chunks: InternalKnowledgeEmbeddingChunk[],
-  batchSize = internalKnowledgeIndexConfig.embeddingBatchSize,
+  {
+    batchSize = internalKnowledgeIndexConfig.embeddingBatchSize,
+    assertLease,
+  }: InternalKnowledgeEmbeddingOptions,
 ): Promise<InternalKnowledgeEmbeddingResult> => {
   if (chunks.length === 0) {
     return {
@@ -82,6 +90,9 @@ const createInternalKnowledgeEmbeddings = async (
 
   for (let offset = 0; offset < missingChunks.length; offset += batchSize) {
     const batch = missingChunks.slice(offset, offset + batchSize);
+
+    await assertLease();
+
     const result = await llmGateway.embedBatch({
       input: batch.map(({ embeddingInput }) => embeddingInput),
       inputType: "document",
@@ -134,6 +145,8 @@ const createInternalKnowledgeEmbeddings = async (
       };
     });
 
+    await assertLease();
+
     await AiAnswerChunkEmbedding.bulkWrite(operations, { ordered: false });
     generated += batch.length;
   }
@@ -151,6 +164,7 @@ export {
   INTERNAL_KNOWLEDGE_EMBEDDING_REPRESENTATION_VERSION,
 };
 export type {
+  InternalKnowledgeEmbeddingOptions,
   InternalKnowledgeEmbeddingChunk,
   InternalKnowledgeEmbeddingResult,
 };

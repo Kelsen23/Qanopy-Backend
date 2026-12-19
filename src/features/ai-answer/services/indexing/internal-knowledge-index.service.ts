@@ -269,6 +269,7 @@ const indexAiAnswer = async (jobData: AiAnswerIndexJobData) => {
         ...chunks[chunkIndex],
         chunkId: String(_id),
       })),
+      { assertLease: renewLease },
     );
     await renewLease();
 
