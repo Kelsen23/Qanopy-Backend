@@ -23,9 +23,48 @@ type InternalKnowledgeAnswerCandidate = {
   answer: InternalKnowledgeAnswerSnapshot;
 };
 
+type InternalKnowledgeCodeFragment = {
+  blockId: string;
+  language?: string;
+  startOffset: number;
+  endOffset: number;
+  fragmentIndex: number;
+  fragmentCount: number;
+};
+
+type InternalKnowledgePassage = {
+  chunkId: string;
+  chunkIndex: number;
+  text: string;
+  headingPath: string[];
+  vector?: number[];
+  model?: string;
+  dimensions?: number;
+  codeFragment?: InternalKnowledgeCodeFragment;
+  contextChunkIds?: string[];
+};
+
+type InternalKnowledgeEvidence = {
+  questionId: string;
+  questionVersion: number;
+  aiAnswerId: string;
+  aiAnswerVersion: number;
+  chunkId: string;
+  chunkIndex: number;
+  headingPath: string[];
+  contextChunkIds?: string[];
+  similarQuestionRank: number;
+  similarQuestionScore: number;
+  text: string;
+  score: number;
+};
+
 export type {
   InternalKnowledgeAnswerCandidate,
   InternalKnowledgeAnswerSnapshot,
+  InternalKnowledgeCodeFragment,
+  InternalKnowledgeEvidence,
+  InternalKnowledgePassage,
   InternalKnowledgeQuestionVersion,
   InternalKnowledgeSimilarQuestionEdge,
 };
