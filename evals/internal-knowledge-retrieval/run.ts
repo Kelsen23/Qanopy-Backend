@@ -1,4 +1,4 @@
-import { closeRerankerWorker } from "../../src/features/question/services/embedding/reranker/reranker-worker.service.js";
+import { closeRerankerWorker } from "../../src/infrastructure/retrieval/reranker/reranker-worker.service.js";
 import { runInternalKnowledgeRetrievalEval } from "./runner.js";
 
 const run = async () => {

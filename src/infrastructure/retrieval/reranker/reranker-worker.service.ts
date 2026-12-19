@@ -1,7 +1,7 @@
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { createInterface } from "node:readline";
 
-import rerankerConfig from "../../../../../infrastructure/retrieval/reranker/reranker.config.js";
+import rerankerConfig from "./reranker.config.js";
 
 type RerankerResponse = {
   id: string;

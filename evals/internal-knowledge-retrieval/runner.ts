@@ -18,7 +18,7 @@ import {
 } from "../../src/features/ai-answer/services/indexing/internal-knowledge-chunking.service.js";
 import { executeInternalKnowledgeSearch } from "../../src/features/ai-answer/services/answer/tools/internal-knowledge/internal-knowledge-search.service.js";
 import { aiAnswerSimilarQuestionResultLimit } from "../../src/features/question/services/similar-questions/similar-questions.shared.js";
-import { scoreRerankerTextPairs } from "../../src/features/question/services/embedding/reranker/reranker.service.js";
+import { scoreRerankerTextPairs } from "../../src/infrastructure/retrieval/reranker/reranker.service.js";
 import llmGateway from "../../src/infrastructure/llm-gateway/services/llm-gateway.service.js";
 import rerankerConfig from "../../src/infrastructure/retrieval/reranker/reranker.config.js";
 
@@ -151,7 +151,9 @@ const selectEvidenceWithinBudget = (
   const evidence: InternalKnowledgeEvidence[] = [];
 
   for (const item of rankedEvidence) {
-    if (item.score < threshold) {
+    const relevanceScore = item.relevanceScore ?? item.score;
+
+    if (relevanceScore < threshold) {
       continue;
     }
 
@@ -778,7 +780,11 @@ const runInternalKnowledgeRetrievalEval = async () => {
       );
       const scores = [
         ...new Set(
-          outputs.flatMap(({ evidence }) => evidence.map(({ score }) => score)),
+          outputs.flatMap(({ evidence }) =>
+            evidence.map(
+              ({ score, relevanceScore }) => relevanceScore ?? score,
+            ),
+          ),
         ),
       ];
       const maximumScore = scores.length ? Math.max(...scores) : 0;
@@ -1556,7 +1562,9 @@ const runInternalKnowledgeRetrievalEval = async () => {
         },
         thresholdPolicy: isUnthresholdedRrfDiagnostic
           ? "Relevance threshold is disabled to expose the raw fused ranking before abstention calibration."
-          : "This method's threshold is calibrated on dev to minimize unsupported returns, then maximize covered required facts; holdout and regression load this method's frozen dev threshold.",
+          : method === "dense-bm25-rrf-v1"
+            ? "RRF orders passages by reciprocal-rank fusion; abstention uses the Dense similarity relevance score. The relevance threshold is calibrated on dev to minimize unsupported returns, then maximize covered required facts; holdout and regression load this method's frozen dev threshold."
+            : "This method's threshold is calibrated on dev to minimize unsupported returns, then maximize covered required facts; holdout and regression load this method's frozen dev threshold.",
       },
       summary,
       cases: methodCaseResults.map((evalCase) => {

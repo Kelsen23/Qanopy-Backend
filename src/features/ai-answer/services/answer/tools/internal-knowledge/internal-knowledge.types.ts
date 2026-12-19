@@ -57,6 +57,7 @@ type InternalKnowledgeEvidence = {
   similarQuestionScore: number;
   text: string;
   score: number;
+  relevanceScore?: number;
 };
 
 export type {

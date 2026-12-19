@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 const MAX_INTERNAL_KNOWLEDGE_SEARCH_QUERY_LENGTH = 400;
+const MAX_INTERNAL_KNOWLEDGE_SEARCH_RESULTS = 10;
 
 const internalKnowledgeSearchToolInputSchema = z
   .object({
@@ -27,7 +28,12 @@ const internalKnowledgeSearchExecutionInputSchema = z
     ]),
     relevanceThreshold: z.number().finite(),
     remainingEvidenceTokens: z.number().int().nonnegative(),
-    resultLimit: z.number().int().min(1).max(10).optional(),
+    resultLimit: z
+      .number()
+      .int()
+      .min(1)
+      .max(MAX_INTERNAL_KNOWLEDGE_SEARCH_RESULTS)
+      .optional(),
   })
   .strict();
 
@@ -68,6 +74,7 @@ const internalKnowledgeSearchEvidenceSchema = z
     similarQuestionScore: z.number().finite(),
     text: z.string().min(1),
     score: z.number().finite(),
+    relevanceScore: z.number().finite().optional(),
   })
   .strict();
 
@@ -77,7 +84,10 @@ const internalKnowledgeSearchAdapterResultSchema = z.discriminatedUnion(
     z
       .object({
         status: z.literal("SEARCH_COMPLETE"),
-        evidence: z.array(internalKnowledgeSearchEvidenceSchema).min(1).max(10),
+        evidence: z
+          .array(internalKnowledgeSearchEvidenceSchema)
+          .min(1)
+          .max(MAX_INTERNAL_KNOWLEDGE_SEARCH_RESULTS),
         evidenceTokensUsed: z.number().int().nonnegative(),
         retrievedAt: z.string().datetime(),
         retrievalMethod: z.enum([
@@ -113,6 +123,7 @@ const internalKnowledgeSearchToolExecutionResultSchema = z.union([
 
 export {
   MAX_INTERNAL_KNOWLEDGE_SEARCH_QUERY_LENGTH,
+  MAX_INTERNAL_KNOWLEDGE_SEARCH_RESULTS,
   internalKnowledgeSearchAdapterResultSchema,
   internalKnowledgeSearchExecutionInputSchema,
   internalKnowledgeSearchEvidenceSchema,

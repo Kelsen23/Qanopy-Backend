@@ -1,5 +1,8 @@
-import type { InternalKnowledgeSearchExecutionInput } from "../../../../validations/internal-knowledge-search.schema.js";
-import { internalKnowledgeSearchExecutionInputSchema } from "../../../../validations/internal-knowledge-search.schema.js";
+import {
+  internalKnowledgeSearchExecutionInputSchema,
+  MAX_INTERNAL_KNOWLEDGE_SEARCH_RESULTS,
+  type InternalKnowledgeSearchExecutionInput,
+} from "../../../../validations/internal-knowledge-search.schema.js";
 
 import type {
   InternalKnowledgeAnswerCandidate,
@@ -7,10 +10,14 @@ import type {
   InternalKnowledgePassage,
 } from "./internal-knowledge.types.js";
 
+import {
+  fuseByReciprocalRank,
+  reciprocalRankFusionDefaultK,
+} from "../../../../../../shared/retrieval/reciprocal-rank-fusion.util.js";
 import llmGateway from "../../../../../../infrastructure/llm-gateway/services/llm-gateway.service.js";
 import { getReadyInternalKnowledgeChunks } from "../../../indexing/get-ready-internal-knowledge-chunks.service.js";
 import { loadInternalKnowledgeAnswerCandidates } from "./internal-knowledge-source.service.js";
-import { scoreRerankerTextPairs } from "../../../../../question/services/embedding/reranker/reranker.service.js";
+import { scoreRerankerTextPairs } from "../../../../../../infrastructure/retrieval/reranker/reranker.service.js";
 
 type InternalKnowledgeRetrievalMethod =
   | "bm25-v1"
@@ -105,14 +112,17 @@ const scoreBm25 = (query: string, passages: InternalKnowledgePassage[]) => {
   return documents
     .map(({ passage, terms }) => {
       const frequencies = new Map<string, number>();
+
       for (const term of terms) {
         frequencies.set(term, (frequencies.get(term) ?? 0) + 1);
       }
 
       let score = 0;
+
       for (const term of queryTerms) {
         const frequency = frequencies.get(term) ?? 0;
         const inDocuments = documentFrequency.get(term) ?? 0;
+
         if (!frequency || !inDocuments) continue;
 
         const idf = Math.log(
@@ -120,6 +130,7 @@ const scoreBm25 = (query: string, passages: InternalKnowledgePassage[]) => {
         );
         const normalization =
           1.2 * (1 - 0.75 + 0.75 * (terms.length / Math.max(averageLength, 1)));
+
         score += idf * ((frequency * 2.2) / (frequency + normalization));
       }
 
@@ -136,12 +147,15 @@ const cosineSimilarity = (left: number[], right: number[]) => {
   let dot = 0;
   let leftNorm = 0;
   let rightNorm = 0;
+
   for (let index = 0; index < left.length; index += 1) {
     const leftValue = left[index]!;
     const rightValue = right[index]!;
+
     if (!Number.isFinite(leftValue) || !Number.isFinite(rightValue)) {
       throw new Error("Internal knowledge vectors contain invalid values");
     }
+
     dot += leftValue * rightValue;
     leftNorm += leftValue * leftValue;
     rightNorm += rightValue * rightValue;
@@ -154,26 +168,24 @@ const fuseRrf = (
   dense: Array<{ passage: InternalKnowledgePassage; score: number }>,
   bm25: Array<{ passage: InternalKnowledgePassage; score: number }>,
 ) => {
-  const fused = new Map<
-    string,
-    { passage: InternalKnowledgePassage; score: number }
-  >();
-  for (const branch of [dense, bm25]) {
-    branch.forEach(({ passage }, index) => {
-      const previous = fused.get(passage.chunkId);
-      fused.set(passage.chunkId, {
-        passage,
-        score: (previous?.score ?? 0) + 1 / (60 + index + 1),
-      });
-    });
-  }
-  return [...fused.values()];
+  return fuseByReciprocalRank({
+    branches: [
+      { name: "dense", candidates: dense },
+      { name: "bm25", candidates: bm25 },
+    ],
+    getCandidateKey: ({ passage }) => passage.chunkId,
+    k: reciprocalRankFusionDefaultK,
+  }).map(({ candidate, score }) => ({
+    passage: candidate.passage,
+    score,
+  }));
 };
 
 const makeEvidence = (
   candidate: InternalKnowledgeAnswerCandidate,
   passage: InternalKnowledgePassage,
   score: number,
+  relevanceScore: number,
 ): InternalKnowledgeEvidence => ({
   questionId: candidate.question.questionId,
   questionVersion: candidate.question.questionVersion,
@@ -189,6 +201,7 @@ const makeEvidence = (
   similarQuestionScore: candidate.question.similarQuestionScore,
   text: passage.text,
   score,
+  ...(score === relevanceScore ? {} : { relevanceScore }),
 });
 
 const expandCodeFragmentContext = (
@@ -203,6 +216,7 @@ const expandCodeFragmentContext = (
   }>,
 ) => {
   const fragment = selected.passage.codeFragment;
+
   if (!fragment) return selected;
 
   const adjacent = prepared
@@ -227,8 +241,10 @@ const expandCodeFragmentContext = (
     adjacent[0]!.passage.chunkId === selected.passage.chunkId
       ? []
       : [adjacent[0]!.passage.chunkId];
+
   for (const item of adjacent.slice(1)) {
     const itemFragment = item.passage.codeFragment!;
+
     if (
       itemFragment.startOffset > endOffset ||
       itemFragment.endOffset <= endOffset
@@ -237,8 +253,10 @@ const expandCodeFragmentContext = (
     }
 
     const overlapLength = endOffset - itemFragment.startOffset;
+
     text += item.passage.text.slice(overlapLength);
     endOffset = itemFragment.endOffset;
+
     if (item.passage.chunkId !== selected.passage.chunkId) {
       contextChunkIds.push(item.passage.chunkId);
     }
@@ -254,8 +272,9 @@ const expandCodeFragmentContext = (
 
 const executeInternalKnowledgeSearch = async (
   input: InternalKnowledgeSearchInput,
-  dependencies: InternalKnowledgeSearchDependencies = defaultDependencies,
+  dependencies: Partial<InternalKnowledgeSearchDependencies> = {},
 ): Promise<InternalKnowledgeSearchResult> => {
+  const searchDependencies = { ...defaultDependencies, ...dependencies };
   const parsedInput =
     internalKnowledgeSearchExecutionInputSchema.safeParse(input);
 
@@ -265,6 +284,7 @@ const executeInternalKnowledgeSearch = async (
       message: "Invalid internal knowledge search arguments.",
     };
   }
+
   input = parsedInput.data;
 
   if (input.remainingEvidenceTokens < 1) {
@@ -285,7 +305,7 @@ const executeInternalKnowledgeSearch = async (
   if (
     !Number.isSafeInteger(resultLimit) ||
     resultLimit < 1 ||
-    resultLimit > 10
+    resultLimit > MAX_INTERNAL_KNOWLEDGE_SEARCH_RESULTS
   ) {
     return {
       status: "RETRIEVAL_UNAVAILABLE",
@@ -294,7 +314,7 @@ const executeInternalKnowledgeSearch = async (
   }
 
   try {
-    const source = await dependencies.loadCandidates({
+    const source = await searchDependencies.loadCandidates({
       sourceQuestionId: input.sourceQuestionId,
       sourceQuestionVersion: input.sourceQuestionVersion,
       retrievalVersion: input.retrievalVersion,
@@ -317,7 +337,8 @@ const executeInternalKnowledgeSearch = async (
     const answerCandidates =
       input.retrievalMethod === "full-answer-v1"
         ? []
-        : await dependencies.loadPassages(source.candidates);
+        : await searchDependencies.loadPassages(source.candidates);
+
     const prepared = answerCandidates.flatMap(({ candidate, passages }) =>
       passages
         .filter((passage) => passage.text.trim())
@@ -335,31 +356,38 @@ const executeInternalKnowledgeSearch = async (
       candidate: InternalKnowledgeAnswerCandidate;
       passage: InternalKnowledgePassage;
       score: number;
+      relevanceScore: number;
     }>;
 
     if (input.retrievalMethod === "full-answer-v1") {
       const fullAnswerCandidates = source.candidates.filter(({ answer }) =>
         answer.body.trim(),
       );
-      const scores = await dependencies.rerank(
+      const scores = await searchDependencies.rerank(
         fullAnswerCandidates.map(({ answer }) => [input.query, answer.body]),
       );
+
       if (
         scores.length !== fullAnswerCandidates.length ||
         scores.some((score) => !Number.isFinite(score))
       ) {
         throw new Error("Cross-encoder returned invalid full-answer scores");
       }
-      ranked = fullAnswerCandidates.map((candidate, index) => ({
-        candidate,
-        passage: {
-          chunkId: `answer:${candidate.answer.id}`,
-          chunkIndex: 0,
-          text: candidate.answer.body,
-          headingPath: [],
-        },
-        score: scores[index]!,
-      }));
+      ranked = fullAnswerCandidates.map((candidate, index) => {
+        const score = scores[index]!;
+
+        return {
+          candidate,
+          passage: {
+            chunkId: `answer:${candidate.answer.id}`,
+            chunkIndex: 0,
+            text: candidate.answer.body,
+            headingPath: [],
+          },
+          score,
+          relevanceScore: score,
+        };
+      });
     } else {
       const candidateAndPassageById = new Map(
         prepared.map(({ candidate, passage }) => {
@@ -367,10 +395,12 @@ const executeInternalKnowledgeSearch = async (
           return [retrievalId, { candidate, passage }];
         }),
       );
+
       const passages = prepared.map(({ candidate, passage }) => ({
         ...passage,
         chunkId: `${candidate.answer.id}::${passage.chunkId}`,
       }));
+
       let dense: Array<{ passage: InternalKnowledgePassage; score: number }> =
         [];
       let bm25: Array<{ passage: InternalKnowledgePassage; score: number }> =
@@ -380,10 +410,12 @@ const executeInternalKnowledgeSearch = async (
         input.retrievalMethod === "dense-v1" ||
         input.retrievalMethod === "dense-bm25-rrf-v1"
       ) {
-        const queryVector = await dependencies.embedQuery(input.query);
+        const queryVector = await searchDependencies.embedQuery(input.query);
+
         const passageModels = new Set(
           passages.filter(({ vector }) => vector).map(({ model }) => model),
         );
+
         if (
           passageModels.size > 1 ||
           (passageModels.size === 1 && !passageModels.has(queryVector.model))
@@ -392,6 +424,7 @@ const executeInternalKnowledgeSearch = async (
             `Internal knowledge query model ${queryVector.model} does not match passage vectors`,
           );
         }
+
         if (
           passages.some(
             (passage) =>
@@ -404,6 +437,7 @@ const executeInternalKnowledgeSearch = async (
             "Internal knowledge query and passage embedding dimensions differ",
           );
         }
+
         dense = passages
           .filter((passage) => passage.vector)
           .map((passage) => ({
@@ -423,19 +457,22 @@ const executeInternalKnowledgeSearch = async (
       }
 
       if (input.retrievalMethod === "cross-encoder-v1") {
-        const scores = await dependencies.rerank(
+        const scores = await searchDependencies.rerank(
           prepared.map(({ passage }) => [input.query, passage.text]),
         );
+
         if (
           scores.length !== prepared.length ||
           scores.some((score) => !Number.isFinite(score))
         ) {
           throw new Error("Cross-encoder returned invalid passage scores");
         }
+
         ranked = prepared.map(({ candidate, passage }, index) => ({
           candidate,
           passage,
           score: scores[index]!,
+          relevanceScore: scores[index]!,
         }));
       } else {
         const strategyResults =
@@ -444,13 +481,23 @@ const executeInternalKnowledgeSearch = async (
             : input.retrievalMethod === "bm25-v1"
               ? bm25
               : fuseRrf(dense, bm25);
+        const denseScoreByPassageId = new Map(
+          dense.map(({ passage, score }) => [passage.chunkId, score]),
+        );
+
         ranked = strategyResults.flatMap(({ passage, score }) => {
           const source = candidateAndPassageById.get(passage.chunkId);
+
           return source
             ? [
                 {
                   ...source,
                   score,
+                  relevanceScore:
+                    input.retrievalMethod === "dense-bm25-rrf-v1"
+                      ? (denseScoreByPassageId.get(passage.chunkId) ??
+                        Number.NEGATIVE_INFINITY)
+                      : score,
                 },
               ]
             : [];
@@ -459,41 +506,48 @@ const executeInternalKnowledgeSearch = async (
     }
 
     const uniqueByIdentity = new Map<string, (typeof ranked)[number]>();
+
     for (const result of ranked) {
       const key = `${result.candidate.answer.id}:${result.passage.chunkId}`;
       const current = uniqueByIdentity.get(key);
+
       if (!current || current.score < result.score) {
         uniqueByIdentity.set(key, result);
       }
     }
+
     const sorted = [...uniqueByIdentity.values()];
 
     sorted.sort((left, right) => right.score - left.score);
+
     const evidence: InternalKnowledgeEvidence[] = [];
     const seenText = new Set<string>();
     let evidenceTokensUsed = 0;
 
     for (const result of sorted) {
-      if (result.score < input.relevanceThreshold) continue;
+      if (result.relevanceScore < input.relevanceThreshold) continue;
+
       const expandedResult =
-        dependencies.expandCodeFragments === false
+        searchDependencies.expandCodeFragments === false
           ? result
           : expandCodeFragmentContext(result, prepared);
       const normalizedText = expandedResult.passage.text
         .trim()
         .replace(/\s+/g, " ")
         .toLowerCase();
+
       if (!normalizedText || seenText.has(normalizedText)) continue;
 
       const candidateEvidence = makeEvidence(
         expandedResult.candidate,
         expandedResult.passage,
         expandedResult.score,
+        result.relevanceScore,
       );
       let candidateTokens: number;
 
       try {
-        candidateTokens = dependencies.countEvidenceTokens([
+        candidateTokens = searchDependencies.countEvidenceTokens([
           ...evidence,
           candidateEvidence,
         ]);
@@ -511,11 +565,13 @@ const executeInternalKnowledgeSearch = async (
           message: "Internal knowledge evidence token count is invalid.",
         };
       }
+
       if (candidateTokens > input.remainingEvidenceTokens) continue;
 
       evidence.push(candidateEvidence);
       evidenceTokensUsed = candidateTokens;
       seenText.add(normalizedText);
+
       if (evidence.length >= resultLimit) break;
     }
 
