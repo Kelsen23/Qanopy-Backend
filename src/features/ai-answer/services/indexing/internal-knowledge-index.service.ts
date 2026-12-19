@@ -29,8 +29,25 @@ type AiAnswerIndexJobData = {
   representationVersion: string;
 };
 
+type AiAnswerIndexResult =
+  | { status: "READY"; chunkCount?: number; model?: string }
+  | { status: "STALE" }
+  | { status: "IN_PROGRESS"; retryAfterMs: number };
+
 const AI_ANSWER_INDEX_LEASE_MS = 5 * 60 * 1000;
 const AI_ANSWER_INDEX_HEARTBEAT_MS = 30 * 1000;
+const AI_ANSWER_INDEX_MIN_RETRY_DELAY_MS = 1 * 1000;
+
+const getIndexRetryDelayMs = (leaseExpiresAt?: Date) => {
+  if (!leaseExpiresAt) return AI_ANSWER_INDEX_HEARTBEAT_MS;
+
+  const remainingLeaseMs = leaseExpiresAt.getTime() - Date.now();
+
+  return Math.max(
+    AI_ANSWER_INDEX_MIN_RETRY_DELAY_MS,
+    Math.min(remainingLeaseMs, AI_ANSWER_INDEX_HEARTBEAT_MS),
+  );
+};
 
 const createContentHash = (title: string, body: string) =>
   createHash("sha256").update(`${title}\0${body}`).digest("hex");
@@ -72,7 +89,9 @@ const createAiAnswerIndexJobData = async (
   };
 };
 
-const indexAiAnswer = async (jobData: AiAnswerIndexJobData) => {
+const indexAiAnswer = async (
+  jobData: AiAnswerIndexJobData,
+): Promise<AiAnswerIndexResult> => {
   const { aiAnswerId } = jobData;
   if (!Types.ObjectId.isValid(aiAnswerId)) {
     throw new Error("AI Answer index job requires a valid aiAnswerId");
@@ -139,7 +158,10 @@ const indexAiAnswer = async (jobData: AiAnswerIndexJobData) => {
     existingState.indexingLeaseExpiresAt &&
     existingState.indexingLeaseExpiresAt > new Date()
   ) {
-    return { status: "IN_PROGRESS" };
+    return {
+      status: "IN_PROGRESS",
+      retryAfterMs: getIndexRetryDelayMs(existingState.indexingLeaseExpiresAt),
+    };
   }
 
   const leaseId = randomUUID();
@@ -167,7 +189,18 @@ const indexAiAnswer = async (jobData: AiAnswerIndexJobData) => {
     { upsert: !existingState, returnDocument: "after" },
   );
 
-  if (!claimedState) return { status: "IN_PROGRESS" };
+  if (!claimedState) {
+    const currentState = await AiAnswerIndexState.findOne(stateIdentity)
+      .select("status indexingLeaseExpiresAt")
+      .lean<{ status: string; indexingLeaseExpiresAt?: Date }>();
+
+    if (currentState?.status === "READY") return { status: "READY" };
+
+    return {
+      status: "IN_PROGRESS",
+      retryAfterMs: getIndexRetryDelayMs(currentState?.indexingLeaseExpiresAt),
+    };
+  }
 
   const renewLease = async () => {
     const result = await AiAnswerIndexState.updateOne(

@@ -1,4 +1,4 @@
-import { Worker } from "bullmq";
+import { DelayedError, Worker } from "bullmq";
 
 import {
   indexAiAnswer,
@@ -17,7 +17,7 @@ const startWorker = async () => {
   const handlers = createWorkerEventHandlers("aiAnswerIndex");
   const worker = new Worker(
     "aiAnswerIndexQueue",
-    async (job) => {
+    async (job, token) => {
       const jobData = job.data as Partial<AiAnswerIndexJobData>;
       const {
         aiAnswerId,
@@ -44,7 +44,20 @@ const startWorker = async () => {
         throw new Error("AI Answer index job has an invalid job ID");
       }
 
-      return indexAiAnswer(jobData as AiAnswerIndexJobData);
+      const result = await indexAiAnswer(jobData as AiAnswerIndexJobData);
+
+      if (result.status === "IN_PROGRESS") {
+        if (!token) {
+          throw new Error(
+            "AI Answer index job cannot be delayed without a lock",
+          );
+        }
+
+        await job.moveToDelayed(Date.now() + result.retryAfterMs, token);
+        throw new DelayedError();
+      }
+
+      return result;
     },
     {
       connection: redisMessagingClientConnection,
