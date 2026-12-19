@@ -41,6 +41,7 @@ type InternalKnowledgeSearchResult =
     };
 
 type InternalKnowledgeSearchDependencies = {
+  expandCodeFragments?: boolean;
   loadCandidates: typeof loadInternalKnowledgeAnswerCandidates;
   loadPassages: (candidates: InternalKnowledgeAnswerCandidate[]) => Promise<
     Array<{
@@ -474,7 +475,10 @@ const executeInternalKnowledgeSearch = async (
 
     for (const result of sorted) {
       if (result.score < input.relevanceThreshold) continue;
-      const expandedResult = expandCodeFragmentContext(result, prepared);
+      const expandedResult =
+        dependencies.expandCodeFragments === false
+          ? result
+          : expandCodeFragmentContext(result, prepared);
       const normalizedText = expandedResult.passage.text
         .trim()
         .replace(/\s+/g, " ")
