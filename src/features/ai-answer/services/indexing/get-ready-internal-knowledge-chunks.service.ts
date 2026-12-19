@@ -19,6 +19,14 @@ type ReadyInternalKnowledgeChunk = {
   chunkIndex: number;
   text: string;
   headingPath: string[];
+  codeFragment?: {
+    blockId: string;
+    language?: string;
+    startOffset: number;
+    endOffset: number;
+    fragmentIndex: number;
+    fragmentCount: number;
+  };
   vector: number[];
   model: string;
   dimensions: number;
@@ -71,7 +79,7 @@ const getReadyInternalKnowledgeChunks = async (aiAnswerId: string) => {
     contentHash,
     chunkerVersion,
   })
-    .select("_id chunkIndex text headingPath")
+    .select("_id chunkIndex text headingPath codeFragment")
     .sort({ chunkIndex: 1 })
     .lean<
       {
@@ -79,6 +87,14 @@ const getReadyInternalKnowledgeChunks = async (aiAnswerId: string) => {
         chunkIndex: number;
         text: string;
         headingPath: string[];
+        codeFragment?: {
+          blockId: string;
+          language?: string;
+          startOffset: number;
+          endOffset: number;
+          fragmentIndex: number;
+          fragmentCount: number;
+        };
       }[]
     >();
 
@@ -126,6 +142,7 @@ const getReadyInternalKnowledgeChunks = async (aiAnswerId: string) => {
       chunkIndex: chunk.chunkIndex,
       text: chunk.text,
       headingPath: chunk.headingPath,
+      ...(chunk.codeFragment ? { codeFragment: chunk.codeFragment } : {}),
       vector: embedding.vector,
       model,
       dimensions: embedding.dimensions,
