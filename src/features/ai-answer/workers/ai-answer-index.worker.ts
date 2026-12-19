@@ -1,8 +1,9 @@
 import { Worker } from "bullmq";
 
-import type { AiAnswerIndexJobData } from "../ai-answer-index.type.js";
-
-import { indexAiAnswer } from "../services/indexing/internal-knowledge-index.service.js";
+import {
+  indexAiAnswer,
+  type AiAnswerIndexJobData,
+} from "../services/indexing/internal-knowledge-index.service.js";
 
 import connectMongoDB from "../../../infrastructure/database/mongodb.config.js";
 import { redisMessagingClientConnection } from "../../../infrastructure/redis/redis.config.js";

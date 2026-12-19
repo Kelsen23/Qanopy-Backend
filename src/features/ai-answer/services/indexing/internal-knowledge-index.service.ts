@@ -2,8 +2,6 @@ import { createHash, randomUUID } from "node:crypto";
 
 import { Types } from "mongoose";
 
-import type { AiAnswerIndexJobData } from "../../ai-answer-index.type.js";
-
 import {
   createInternalKnowledgeEmbeddings,
   INTERNAL_KNOWLEDGE_EMBEDDING_REPRESENTATION_VERSION,
@@ -23,6 +21,14 @@ import AiAnswerChunkEmbedding from "../../models/ai-answer-chunk-embedding.model
 import AiAnswerIndexState from "../../models/ai-answer-index-state.model.js";
 import QuestionVersion from "../../../question/models/question-version.model.js";
 
+type AiAnswerIndexJobData = {
+  aiAnswerId: string;
+  contentHash: string;
+  chunkerVersion: string;
+  model: string;
+  representationVersion: string;
+};
+
 const AI_ANSWER_INDEX_LEASE_MS = 5 * 60 * 1000;
 const AI_ANSWER_INDEX_HEARTBEAT_MS = 30 * 1000;
 
@@ -40,7 +46,9 @@ const createAiAnswerIndexJobData = async (
       questionVersion: number;
       body: string;
     }>();
-  if (!answer) throw new Error("Cannot enqueue an unknown AI Answer");
+  if (!answer) {
+    throw new Error("Cannot enqueue an unknown AI Answer");
+  }
 
   const questionVersion = await QuestionVersion.findOne({
     questionId: answer.questionId,
@@ -48,8 +56,9 @@ const createAiAnswerIndexJobData = async (
   })
     .select("title")
     .lean<{ title: string }>();
-  if (!questionVersion)
+  if (!questionVersion) {
     throw new Error("AI Answer question version was not found");
+  }
 
   return {
     aiAnswerId,
@@ -124,6 +133,7 @@ const indexAiAnswer = async (jobData: AiAnswerIndexJobData) => {
     .lean<{ status: string; indexingLeaseExpiresAt?: Date }>();
 
   if (existingState?.status === "READY") return { status: "READY" };
+
   if (
     existingState?.status === "PROCESSING" &&
     existingState.indexingLeaseExpiresAt &&
@@ -171,8 +181,9 @@ const indexAiAnswer = async (jobData: AiAnswerIndexJobData) => {
       },
     );
 
-    if (result.matchedCount !== 1)
+    if (result.matchedCount !== 1) {
       throw new Error("AI Answer index lease was lost");
+    }
   };
   const heartbeat = setInterval(() => {
     renewLease().catch((error: unknown) => {
@@ -194,8 +205,9 @@ const indexAiAnswer = async (jobData: AiAnswerIndexJobData) => {
     };
     const chunks = createInternalKnowledgeStructureAwareChunks(chunkInput);
 
-    if (chunks.length === 0)
+    if (chunks.length === 0) {
       throw new Error("AI Answer produced no indexable chunks");
+    }
 
     await renewLease();
     await AiAnswerChunk.bulkWrite(
@@ -289,8 +301,9 @@ const indexAiAnswer = async (jobData: AiAnswerIndexJobData) => {
       },
     );
 
-    if (completion.matchedCount !== 1)
+    if (completion.matchedCount !== 1) {
       throw new Error("AI Answer index lease was lost");
+    }
 
     return { status: "READY", chunkCount: chunks.length, model };
   } catch (error) {
@@ -311,3 +324,4 @@ const indexAiAnswer = async (jobData: AiAnswerIndexJobData) => {
 };
 
 export { createAiAnswerIndexJobData, indexAiAnswer };
+export type { AiAnswerIndexJobData };
