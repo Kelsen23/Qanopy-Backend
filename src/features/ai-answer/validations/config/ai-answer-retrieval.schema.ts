@@ -54,10 +54,10 @@ const relevanceThresholdEnv = (name: string, fallback: number) =>
 
       const parsed = Number(value);
 
-      if (!Number.isFinite(parsed) || parsed < 0 || parsed > 1) {
+      if (!value || !Number.isFinite(parsed) || parsed < 0 || parsed > 1) {
         ctx.addIssue({
           code: "custom",
-          message: `${name} must be a number between 0 and 1`,
+          message: `${name} must be a non-empty number between 0 and 1`,
         });
 
         return z.NEVER;
